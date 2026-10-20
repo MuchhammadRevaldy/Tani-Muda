@@ -1,8 +1,11 @@
 /**
- * Bagian halaman depan di bawah hero (papan 01): tiga pilar, cara kerja Pesan Sebelum Tanam lima
- * langkah, bagian pembeli, dan tanya jawab. Angka dari konfigurasi dan fungsi src/lib (D-08).
+ * Bagian halaman depan di bawah hero [AG-54]: Masalah, Siklus Tani Muda (menggantikan tiga pilar),
+ * cara kerja Pesan Sebelum Tanam, fitur pendukung, pembeli, tanya jawab, dan ajakan penutup.
+ * Setiap bagian punya id (tautan navbar), latar berselang-seling embun-pagi dan putih dengan lengkung
+ * bukit sebagai pemisah. Angka dari konfigurasi dan fungsi src/lib (D-08). Gambar hanya aset yang
+ * sudah ada di public/ (ilustrasi, lencana, foto komoditas).
  */
-import type { ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChipStatus } from '../../komponen/chip-status';
 import { cx } from '../../komponen/gabung-kelas';
@@ -15,21 +18,99 @@ import { useLayarLebar } from '../../komponen/use-layar-lebar';
 import { CONTOH_LANDING } from '../../lib/contoh-landing';
 import { teksLanding as t } from '../../teks/landing';
 import { kelasWadah } from '../statis/kerangka-publik';
+import { AngkaNaik } from './angka-naik';
 import type { DataLanding } from './data-landing';
+import { FITUR_LANDING, idBagian, type IdBagian } from './gulir';
+import { usePutaranLangkah } from './putaran';
+
+export type Latar = 'putih' | 'embun';
+
+const KELAS_LATAR: Record<Latar, string> = { putih: 'bg-putih', embun: 'bg-embun-pagi' };
+const ISI_LATAR: Record<Latar, string> = { putih: 'fill-putih', embun: 'fill-embun-pagi' };
+
+/** Urutan gaya bergiliran (--urutan) untuk kelas `giliran` / `garis-tumbuh`. */
+const urutan = (i: number) => ({ '--urutan': i }) as CSSProperties;
+
+/** Lengkung bukit di atas bagian: warna bagian sebelumnya di atas, warna bagian ini di bawah. */
+function PemisahBukit({ dari, ke, varian }: { dari: Latar; ke: Latar; varian: number }) {
+  const d =
+    varian % 2
+      ? 'M0 22 C 260 58 560 60 860 34 S 1300 4 1440 30 V64 H0 Z'
+      : 'M0 40 C 240 4 480 4 720 28 S 1200 64 1440 16 V64 H0 Z';
+  return (
+    <div aria-hidden="true" className={KELAS_LATAR[dari]}>
+      <svg
+        viewBox="0 0 1440 64"
+        preserveAspectRatio="none"
+        className={cx('block h-10 w-full lg:h-16', ISI_LATAR[ke])}
+      >
+        <path d={d} />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Bungkus satu bagian: pemisah bukit, lalu `<section>` berid (bisa difokus setelah tautan navbar
+ * dipilih) dengan isi yang muncul saat digulir (D-61).
+ */
+export function BagianLanding({
+  id,
+  latar,
+  urut,
+  judulId,
+  children,
+}: {
+  id: string;
+  latar: Latar;
+  urut: number;
+  judulId?: string;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <PemisahBukit dari={latar === 'putih' ? 'embun' : 'putih'} ke={latar} varian={urut} />
+      <section
+        id={id}
+        tabIndex={-1}
+        aria-labelledby={judulId}
+        className={cx('scroll-mt-18 outline-none', KELAS_LATAR[latar])}
+      >
+        <div
+          className={cx(
+            kelasWadah,
+            'muncul-gulir flex flex-col gap-8 pb-14 pt-6 lg:gap-12 lg:pb-20',
+          )}
+        >
+          {children}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export const judulIdBagian = (k: IdBagian | 'ajakan') =>
+  `judul-${k === 'ajakan' ? k : idBagian(k)}`;
 
 function KepalaBagian({
+  id,
   sapaan,
   judul,
   ket,
   nadaSapaan = 'daun',
+  tengah,
 }: {
+  id: string;
   sapaan?: string;
   judul: string;
   ket?: string;
   nadaSapaan?: 'daun' | 'tanah';
+  tengah?: boolean;
 }) {
   return (
-    <div className="flex max-w-teks flex-col gap-3">
+    <div
+      className={cx('flex max-w-teks flex-col gap-3', tengah && 'mx-auto items-center text-center')}
+    >
       {sapaan ? (
         <p
           className={cx(
@@ -40,117 +121,157 @@ function KepalaBagian({
           {sapaan}
         </p>
       ) : null}
-      <h2 className="m-0 text-tampil-2 font-semibold tracking-rapat lg:text-tampil-4">{judul}</h2>
+      <h2 id={id} className="m-0 text-tampil-2 font-semibold tracking-rapat lg:text-tampil-4">
+        {judul}
+      </h2>
       {ket ? <p className="m-0 text-judul-bagian text-teks-pendukung">{ket}</p> : null}
     </div>
   );
 }
 
-function KartuPilar({
-  ikon,
-  nadaIkon,
-  judul,
-  isi,
-  children,
-}: {
-  ikon: NamaIkon;
-  nadaIkon: 'daun' | 'tanah';
-  judul: string;
-  isi: string;
-  children?: ReactNode;
-}) {
+// ---------------------------------------------------------------- Masalah
+
+const GAMBAR_MASALAH = [
+  '/lencana/level-tunas.svg',
+  '/lencana/level-benih.svg',
+  '/lencana/tepat-waktu-7-hari.svg',
+  '/lencana/panen-pertama.svg',
+];
+
+export function BagianMasalah() {
   return (
-    <article className="flex flex-col gap-4 rounded-lg border border-garis bg-putih p-4 lg:p-6">
-      <div className="flex items-center gap-3">
-        <span
-          className={cx(
-            'grid h-12 w-12 place-items-center rounded-md',
-            nadaIkon === 'daun' ? 'bg-daun-lembut text-daun-tua' : 'bg-tanah-lembut text-tanah',
-          )}
-        >
-          <Ikon nama={ikon} />
-        </span>
-        <h3 className="m-0 text-tampil-1 font-medium">{judul}</h3>
+    <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <div className="flex flex-col gap-6 lg:col-span-5">
+        <KepalaBagian
+          id={judulIdBagian('masalah')}
+          sapaan={t.sapaanMasalah}
+          judul={t.judulMasalah}
+          nadaSapaan="tanah"
+        />
+        <div className="flex flex-col gap-2">
+          <p className="m-0 text-tampil-5 font-bold tracking-rapat text-tanah lg:text-angka-besar">
+            <AngkaNaik nilai={t.angkaMasalah} desimal={2} akhiran="%" />
+          </p>
+          <p className="m-0 text-judul-bagian">{t.ketAngkaMasalah}</p>
+          <p className="m-0 text-keterangan text-teks-pendukung">{t.sumberAngkaMasalah}</p>
+        </div>
+        <p className="m-0 text-judul-bagian text-teks-pendukung">{t.ketMasalah}</p>
       </div>
-      <p className="m-0">{isi}</p>
-      <div className="flex-1" />
-      {children}
-    </article>
+      <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:col-span-7">
+        {t.masalah.map((m, i) => (
+          <li
+            key={m.judul}
+            className="giliran flex gap-4 rounded-lg border border-garis bg-embun-pagi p-4 lg:flex-col lg:p-5"
+            style={urutan(i)}
+          >
+            <img
+              src={GAMBAR_MASALAH[i]}
+              alt=""
+              width={64}
+              height={64}
+              className="block h-16 w-16 flex-none"
+            />
+            <div className="flex flex-col gap-1">
+              <h3 className="m-0 text-judul-bagian font-semibold">{m.judul}</h3>
+              <p className="m-0 text-teks-pendukung">{m.isi}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
-export function Pilar({ d }: { d: DataLanding }) {
+// ---------------------------------------------------------------- Siklus Tani Muda
+
+/**
+ * Medali 3D seragam untuk keempat langkah siklus [AG-55]: lingkaran bergradasi (token `medali-*`),
+ * kilap di atas, dan ikon garis putih dari komponen/ikon.tsx. Ukuran dan bingkai sama untuk semua.
+ */
+export type WarnaMedali = 'daun' | 'matahari' | 'limau' | 'oranye';
+const KELAS_MEDALI: Record<WarnaMedali, string> = {
+  daun: 'bg-medali-daun',
+  matahari: 'bg-medali-matahari',
+  limau: 'bg-medali-limau',
+  oranye: 'bg-medali-oranye',
+};
+
+export function Medali({ ikon, warna }: { ikon: NamaIkon; warna: WarnaMedali }) {
   return (
-    <section className={cx(kelasWadah, 'flex flex-col gap-8 pb-14 lg:pb-20')}>
-      <KepalaBagian judul={t.judulPilar} ket={t.ketPilar} />
-      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
-        <KartuPilar ikon="belajar" nadaIkon="daun" judul={t.belajar} isi={t.isiBelajar}>
-          <div className="flex items-center gap-3 rounded-md bg-embun-pagi p-3">
-            <span className="grid h-11 w-16 flex-none place-items-center rounded-sm bg-daun-tua text-putih">
-              <Ikon nama="putar" ukuran={20} className="fill-current" />
-            </span>
-            <div className="min-w-0">
-              <p className="m-0 font-semibold">{t.contohModul}</p>
-              <p className="m-0 text-keterangan text-teks-pendukung">{t.ketModul}</p>
-            </div>
-          </div>
-        </KartuPilar>
-        <KartuPilar ikon="uang" nadaIkon="tanah" judul={t.hitung} isi={t.isiHitung}>
-          {d.hitung.length ? (
-            <div className="rounded-md bg-tanah-lembut">
-              <ul className="m-0 list-none p-0">
-                {d.hitung.map((b, i) => {
-                  const a = t.modalImpas(
-                    b.angka.modal,
-                    b.angka.titikImpasKg,
-                    b.komoditas.satuan_panen,
-                  );
-                  return (
-                    <li
-                      key={b.komoditas.id}
-                      className={cx('px-3 py-3', i > 0 && 'border-t border-garis')}
-                    >
-                      <p className="m-0 font-semibold">
-                        {t.barisHitung(b.komoditas.nama, b.luasM2)}
-                      </p>
-                      <p className="m-0 text-teks-pendukung">
-                        {t.modal} <span className="font-semibold text-tanah">{a.modal}</span> ·{' '}
-                        {a.impas}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="m-0 border-t border-garis px-3 py-2 text-keterangan text-teks-pendukung">
-                {t.tanpaSubsidi}
-              </p>
-            </div>
-          ) : null}
-        </KartuPilar>
-        <KartuPilar ikon="pesanan" nadaIkon="daun" judul={t.jual} isi={t.isiJual}>
-          <ul className="m-0 list-none rounded-md bg-embun-pagi p-0">
-            {CONTOH_LANDING.pesanan.map((p, i) => (
-              <li
-                key={p.nama}
-                className={cx('flex flex-col gap-2 p-3', i > 0 && 'border-t border-garis')}
-              >
-                <div>
-                  <p className="m-0 font-semibold">{p.nama}</p>
-                  <p className="m-0 text-teks-pendukung">
-                    {p.jenis === 'rutin'
-                      ? t.ketPembeliRutin(d.namaKomoditas(p.komoditas), p.kg)
-                      : t.ketPembeliSekali(p.kg)}
-                  </p>
-                </div>
-                <ChipStatus status="uang-muka-ditahan" className="self-start" />
-              </li>
-            ))}
-          </ul>
-        </KartuPilar>
-      </div>
-    </section>
+    <span
+      className={cx(
+        'relative grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-full border-4 border-putih text-putih shadow-ikon lg:h-24 lg:w-24',
+        KELAS_MEDALI[warna],
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute left-3 right-3 top-1.5 h-6 rounded-full bg-putih opacity-30"
+      />
+      <Ikon nama={ikon} ukuran={40} tebal={2} className="relative" />
+    </span>
   );
 }
+
+const SIKLUS: { ikon: NamaIkon; warna: WarnaMedali; judul: string; isi: string }[] = [
+  { ikon: 'belajar', warna: 'daun', judul: t.belajar, isi: t.isiBelajar },
+  { ikon: 'uang', warna: 'matahari', judul: t.hitung, isi: t.isiHitung },
+  { ikon: 'kebun', warna: 'limau', judul: t.rawat, isi: t.isiRawat },
+  { ikon: 'panen', warna: 'oranye', judul: t.jual, isi: t.isiJual },
+];
+
+export function BagianSiklus({ d }: { d: DataLanding }) {
+  const contoh = d.hitung[0];
+  return (
+    <>
+      <KepalaBagian
+        id={judulIdBagian('siklus')}
+        sapaan={t.sapaanSiklus}
+        judul={t.judulPilar}
+        ket={t.ketPilar}
+      />
+      <ol className="m-0 grid list-none p-0 lg:grid-cols-4">
+        {SIKLUS.map((s, i) => (
+          <li
+            key={s.judul}
+            className="giliran relative flex gap-4 pb-8 lg:flex-col lg:items-center lg:px-3 lg:pb-0"
+            style={urutan(i)}
+          >
+            {i < SIKLUS.length - 1 ? (
+              // Garis ke langkah berikutnya: tegak di HP (dari bawah medali), mendatar di desktop
+              // (dari tengah medali ke tengah medali berikutnya). Tergambar bergiliran.
+              <span
+                aria-hidden="true"
+                className="garis-tumbuh absolute bottom-0 left-10 top-20 w-1 -translate-x-1/2 rounded-full bg-limau lg:left-1/2 lg:top-12 lg:h-1 lg:w-full lg:translate-x-0"
+                style={urutan(i + 1)}
+              />
+            ) : null}
+            <div className="relative">
+              <Medali ikon={s.ikon} warna={s.warna} />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2 lg:items-center lg:text-center">
+              <p className="m-0 font-semibold text-daun-tua">{t.langkahKe(i + 1)}</p>
+              <h3 className="m-0 text-tampil-1 font-semibold">{s.judul}</h3>
+              <p className="m-0 text-teks-pendukung">{s.isi}</p>
+              {i === 1 && contoh ? (
+                <p className="m-0 text-keterangan text-tanah">
+                  {t.barisContohHitung(
+                    contoh.komoditas.nama,
+                    contoh.luasM2,
+                    contoh.angka.titikImpasKg,
+                    contoh.komoditas.satuan_panen,
+                  )}
+                </p>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Cara kerja
 
 const LANGKAH: { ikon: NamaIkon; kelas: string }[] = [
   { ikon: 'pesanan', kelas: 'border-2 border-garis-kuat bg-putih text-teks' },
@@ -161,51 +282,191 @@ const LANGKAH: { ikon: NamaIkon; kelas: string }[] = [
 ];
 
 export function CaraKerja({ d }: { d: DataLanding }) {
-  if (!d.konfigurasi) return null;
-  const langkah = t.langkah(d.konfigurasi.persen_uang_muka, d.konfigurasi.jam_periksa_rutin);
+  const langkah = d.konfigurasi
+    ? t.langkah(d.konfigurasi.persen_uang_muka, d.konfigurasi.jam_periksa_rutin)
+    : null;
+  const ref = useRef<HTMLOListElement>(null);
+  const putaran = usePutaranLangkah(ref, langkah?.length ?? 0);
   return (
-    <section className="border-y border-garis bg-putih">
-      <div className={cx(kelasWadah, 'flex flex-col gap-8 py-12 lg:gap-10 lg:py-20')}>
-        <KepalaBagian sapaan={t.sapaanCara} judul={t.judulCara} />
-        <ol className="relative m-0 grid list-none gap-6 p-0 lg:grid-cols-5 lg:gap-4">
-          {/* Garis penghubung: tegak di HP, mendatar di desktop. */}
+    <>
+      <KepalaBagian id={judulIdBagian('caraKerja')} sapaan={t.sapaanCara} judul={t.judulCara} />
+      {langkah ? (
+        <ol ref={ref} className="relative m-0 grid list-none gap-6 p-0 lg:grid-cols-5 lg:gap-4">
+          {/* Garis penghubung: alur abu-abu, isi hijau yang berjalan dari langkah 1 ke 5 [AG-55].
+              Tegak di HP, mendatar di desktop. */}
           <span
             aria-hidden="true"
-            className="absolute bottom-6 left-6 top-6 w-0.5 bg-garis lg:bottom-auto lg:left-24 lg:right-24 lg:top-6 lg:h-0.5 lg:w-auto"
-          />
-          {langkah.map((l, i) => (
+            className="absolute bottom-6 left-6 top-6 w-1 -translate-x-1/2 overflow-hidden rounded-full bg-garis lg:bottom-auto lg:left-24 lg:right-24 lg:top-6 lg:h-1 lg:w-auto lg:translate-x-0"
+          >
+            <span
+              className="isi-putaran absolute inset-0 rounded-full bg-limau"
+              style={
+                {
+                  '--kemajuan': putaran.kemajuan,
+                  transitionDuration: `${putaran.lamaMs}ms`,
+                } as CSSProperties
+              }
+            />
+          </span>
+          {langkah.map((l, i) => {
+            const sampai = putaran.langkah >= i;
+            const aktif = putaran.langkah === i;
+            return (
+              <li
+                key={l.judul}
+                className="giliran relative flex gap-4 lg:flex-col lg:items-center lg:gap-3 lg:text-center"
+                style={urutan(i + 1)}
+              >
+                <span className="relative grid h-12 w-12 flex-none place-items-center">
+                  {/* Cahaya lembut di belakang lingkaran saat garis sampai. */}
+                  <span
+                    aria-hidden="true"
+                    className={cx(
+                      'absolute inset-0 rounded-full bg-limau transition-[opacity,transform] duration-cepat ease-keluar',
+                      sampai ? 'scale-150 opacity-30' : 'scale-100 opacity-0',
+                    )}
+                  />
+                  <span
+                    className={cx(
+                      'relative grid h-12 w-12 place-items-center rounded-full transition-transform duration-cepat ease-keluar',
+                      LANGKAH[i]?.kelas,
+                      sampai ? 'scale-110' : 'scale-100',
+                    )}
+                  >
+                    <Ikon nama={LANGKAH[i]?.ikon ?? 'centang'} />
+                  </span>
+                </span>
+                <div className="flex flex-col gap-1">
+                  <p className="m-0 text-teks-pendukung">{t.langkahKe(i + 1)}</p>
+                  <h3
+                    className={cx(
+                      'm-0 text-judul-bagian',
+                      aktif ? 'font-bold text-daun-tua' : 'font-semibold',
+                    )}
+                  >
+                    {l.judul}
+                  </h3>
+                  <p className={cx('m-0', aktif ? 'font-semibold text-teks' : 'text-teks-pendukung')}>
+                    {l.isi}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Fitur pendukung
+
+const LEVEL = ['level-benih', 'level-tunas', 'level-daun', 'level-berbunga', 'level-panen-raya'] as const;
+
+type FiturKartu = Exclude<(typeof FITUR_LANDING)[number], 'level'>;
+
+/** Ikon garis untuk setiap kartu fitur [AG-55]; semua dari komponen/ikon.tsx. */
+const IKON_FITUR: Record<FiturKartu, NamaIkon> = {
+  deteksi: 'kamera',
+  asisten: 'info',
+  cuaca: 'pengukur',
+  peta: 'peta',
+  stok: 'panen',
+  chat: 'chat',
+};
+
+/**
+ * Warna lembut kartu bergantian (urutan diagonal supaya kolom tidak sewarna). Lingkaran ikon memakai
+ * warna lembut yang sama dengan cincin putih, ikonnya warna tua sekeluarga (kontras teks terjaga).
+ */
+const NADA_FITUR = [
+  { kartu: 'bg-daun-lembut', ikon: 'bg-daun-lembut text-daun-tua' },
+  { kartu: 'bg-matahari-lembut', ikon: 'bg-matahari-lembut text-matahari-teks' },
+  { kartu: 'bg-tanah-lembut', ikon: 'bg-tanah-lembut text-tanah' },
+] as const;
+const URUT_NADA = [0, 1, 2, 1, 2, 0];
+
+export function BagianFitur() {
+  const kartu = FITUR_LANDING.filter((f): f is FiturKartu => f !== 'level');
+  const level = FITUR_LANDING.includes('level');
+  return (
+    <>
+      <KepalaBagian id={judulIdBagian('fitur')} sapaan={t.sapaanFitur} judul={t.judulFitur} />
+      <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {kartu.map((f, i) => {
+          const isi = t.fitur[f];
+          const nada = NADA_FITUR[URUT_NADA[i % URUT_NADA.length] ?? 0] ?? NADA_FITUR[0];
+          return (
             <li
-              key={l.judul}
-              className="relative flex gap-4 lg:flex-col lg:items-center lg:gap-3 lg:text-center"
+              key={f}
+              className={cx('giliran flex flex-col gap-4 rounded-lg p-5', nada.kartu)}
+              style={urutan(i)}
             >
               <span
                 className={cx(
-                  'grid h-12 w-12 flex-none place-items-center rounded-full',
-                  LANGKAH[i]?.kelas,
+                  'grid h-14 w-14 flex-none place-items-center rounded-full border-3 border-putih shadow-ikon',
+                  nada.ikon,
                 )}
               >
-                <Ikon nama={LANGKAH[i]?.ikon ?? 'centang'} />
+                <Ikon nama={IKON_FITUR[f]} ukuran={28} tebal={1.9} />
               </span>
               <div className="flex flex-col gap-1">
-                <p className="m-0 text-teks-pendukung">{t.langkahKe(i + 1)}</p>
-                <h3 className="m-0 text-judul-bagian font-semibold">{l.judul}</h3>
-                <p className="m-0 text-teks-pendukung">{l.isi}</p>
+                <h3 className="m-0 text-judul-bagian font-semibold">{isi.judul}</h3>
+                <p className="m-0 text-teks">{isi.isi}</p>
+                {'ket' in isi ? (
+                  <p className="m-0 flex items-start gap-2 pt-1 text-keterangan text-daun-tua">
+                    <Ikon nama="pin" ukuran={20} className="mt-0.5" />
+                    <span>{isi.ket}</span>
+                  </p>
+                ) : null}
               </div>
             </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+          );
+        })}
+      </ul>
+      {level ? (
+        <div
+          className="giliran flex flex-col gap-5 rounded-lg border border-garis bg-putih p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6"
+          style={urutan(kartu.length)}
+        >
+          <div className="flex max-w-teks flex-col gap-1">
+            <h3 className="m-0 text-judul-bagian font-semibold">{t.fitur.level.judul}</h3>
+            <p className="m-0 text-teks-pendukung">{t.fitur.level.isi}</p>
+          </div>
+          <ul className="m-0 grid list-none grid-cols-5 gap-2 p-0 lg:gap-4">
+            {LEVEL.map((l, i) => (
+              <li key={l} className="flex flex-col items-center gap-1 text-center">
+                <img
+                  src={`/lencana/${l}.svg`}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="block h-14 w-14 lg:h-16 lg:w-16"
+                />
+                <span className="text-keterangan text-teks-pendukung">{t.namaLevel[i]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </>
   );
 }
+
+// ---------------------------------------------------------------- Pembeli
 
 export function BagianPembeli({ d }: { d: DataLanding }) {
   const lebar = useLayarLebar();
   const c = d.pembeli;
   return (
-    <section className={cx(kelasWadah, 'grid gap-6 py-12 lg:grid-cols-2 lg:gap-12 lg:py-20')}>
+    <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
       <div className="flex flex-col gap-6">
-        <KepalaBagian sapaan={t.sapaanPembeli} judul={t.judulPembeli} nadaSapaan="tanah" />
+        <KepalaBagian
+          id={judulIdBagian('pembeli')}
+          sapaan={t.sapaanPembeli}
+          judul={t.judulPembeli}
+          nadaSapaan="tanah"
+        />
         <DaftarSyarat butir={[...t.keunggulan]} />
         {lebar ? (
           <Link to="/masuk?peran=pembeli" className={cx(kelasTombol('utama'), 'self-start')}>
@@ -214,7 +475,7 @@ export function BagianPembeli({ d }: { d: DataLanding }) {
         ) : null}
       </div>
       {c ? (
-        <div className="flex flex-col gap-3 self-center">
+        <div className="giliran flex flex-col gap-3 self-center" style={urutan(1)}>
           <article className="flex flex-col gap-3 rounded-lg border border-garis bg-putih p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
@@ -231,6 +492,7 @@ export function BagianPembeli({ d }: { d: DataLanding }) {
               hariPanen={c.resep.umurPanenHari}
               jadwal={c.pin}
               tampilkanDaftar={false}
+              animasi
             />
           </article>
           <LabelKecil nada="contoh" className="self-start">
@@ -243,25 +505,75 @@ export function BagianPembeli({ d }: { d: DataLanding }) {
           {t.daftarPembeli}
         </Link>
       ) : null}
-    </section>
+    </div>
   );
 }
 
+// ---------------------------------------------------------------- Tanya jawab
+
 export function TanyaJawab({ d }: { d: DataLanding }) {
-  if (!d.konfigurasi) return null;
+  const k = d.konfigurasi;
+  const faq = k
+    ? t.faq({
+        persenUangMuka: k.persen_uang_muka,
+        persenLayanan: k.persen_layanan,
+        jamRutin: k.jam_periksa_rutin,
+        jamSekali: k.jam_periksa_sekali_panen,
+        hariKabar: k.hari_kabar_gagal_panen,
+        hariKembali: k.hari_kembali_uang_muka,
+      })
+    : null;
   return (
-    <section className="border-t border-garis bg-putih">
-      <div className={cx(kelasWadah, 'grid gap-6 py-12 lg:grid-cols-3 lg:gap-12 lg:py-16')}>
-        <KepalaBagian judul={t.judulFaq} ket={t.ketFaq} />
-        <div className="lg:col-span-2">
-          <FaqLipat
-            butir={t.faq(
-              d.konfigurasi.hari_kembali_uang_muka,
-              d.konfigurasi.hari_kabar_gagal_panen,
-            )}
-          />
+    <div className="grid gap-6 lg:grid-cols-3 lg:gap-12">
+      <KepalaBagian id={judulIdBagian('tanyaJawab')} judul={t.judulFaq} ket={t.ketFaq} />
+      {faq ? (
+        <div className="flex flex-col gap-8 lg:col-span-2">
+          {(
+            [
+              [t.kelompokPetani, faq.petani],
+              [t.kelompokPembeli, faq.pembeli],
+            ] as const
+          ).map(([judul, butir], i) => (
+            <div key={judul} className="giliran flex flex-col gap-3" style={urutan(i)}>
+              <p className="m-0 text-judul-bagian font-semibold text-daun-tua">{judul}</p>
+              <FaqLipat butir={butir} />
+            </div>
+          ))}
         </div>
+      ) : null}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Ajakan penutup
+
+export function AjakanPenutup() {
+  return (
+    <div className="flex flex-col items-center gap-6 text-center">
+      <img
+        src="/ilustrasi/komoditas/sawi.svg"
+        alt=""
+        width={120}
+        height={120}
+        className="animate-goyang block h-24 w-24 lg:h-26 lg:w-26"
+      />
+      <div className="flex max-w-teks flex-col gap-3">
+        <h2
+          id={judulIdBagian('ajakan')}
+          className="m-0 text-tampil-3 font-bold tracking-rapat lg:text-tampil-5"
+        >
+          {t.judulAjakan}
+        </h2>
+        <p className="m-0 text-judul-bagian text-teks-pendukung">{t.isiAjakan}</p>
       </div>
-    </section>
+      <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row">
+        <Link to="/masuk?peran=petani" className={kelasTombol('utama', true) + ' md:w-auto'}>
+          {t.mulaiPetani}
+        </Link>
+        <Link to="/masuk?peran=pembeli" className={kelasTombol('sekunder', true) + ' md:w-auto'}>
+          {t.sayaPembeli}
+        </Link>
+      </div>
+    </div>
   );
 }

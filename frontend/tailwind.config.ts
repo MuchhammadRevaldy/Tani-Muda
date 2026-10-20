@@ -46,6 +46,10 @@ export const warna = {
   'garis-kuat': '#8A91A0',
 } as const;
 
+/** Gradasi medali 3D: titik terang di kiri atas, warna utama, tepi gelap [AG-55]. */
+const medali = (terang: string, utama: string, gelap: string) =>
+  `radial-gradient(circle at 32% 28%, ${terang} 0%, ${utama} 55%, ${gelap} 100%)`;
+
 /** Bayangan bernama (D-59). Bayangan bawaan Tailwind tetap dilarang (cek-aturan BAYANGAN). */
 const bayangan = {
   kartu: '0 24px 48px rgba(46,53,71,.10)',
@@ -78,11 +82,24 @@ const gerak = {
       to: { opacity: '1', transform: 'none' },
     },
     denyut: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '.55' } },
+    // Ilustrasi halaman depan bergoyang pelan [AG-54]; awal dan akhir `transform: none`.
+    goyang: {
+      '0%, 100%': { transform: 'none' },
+      '25%': { transform: 'rotate(-2deg)' },
+      '75%': { transform: 'rotate(2deg)' },
+    },
+    // Aset di sekitar ilustrasi hero naik-turun pelan [AG-55]; durasi dan jeda per aset di komponen.
+    melayang: {
+      '0%, 100%': { transform: 'none' },
+      '50%': { transform: 'translateY(-12px)' },
+    },
   },
   animasi: {
     'masuk-halaman': `masuk-halaman 600ms ${kurvaKeluar} both`,
     'muncul-bertahap': `muncul-bertahap 700ms ${kurvaKeluar} both`,
     denyut: 'denyut 2.4s ease-in-out infinite',
+    goyang: 'goyang 6s ease-in-out infinite',
+    melayang: 'melayang 6s ease-in-out infinite',
   },
 };
 
@@ -174,6 +191,8 @@ const config: Config = {
       'tampil-3': ['34px', '42px'],
       'tampil-4': ['36px', '44px'],
       'tampil-5': ['52px', '60px'],
+      // Angka sorotan halaman depan (21,93% di bagian Masalah) [AG-54].
+      'angka-besar': ['72px', '76px'],
       // Judul halaman Masuk desktop (papan 02 desktop).
       'judul-masuk': ['32px', '40px'],
       // Hanya untuk halaman /komponen (meniru papan dokumentasi 00).
@@ -254,6 +273,11 @@ const config: Config = {
       'tombol-limau': `linear-gradient(180deg, ${warna['limau-terang']} 0%, ${warna['limau-tekan']} 100%)`,
       'tombol-oranye': `linear-gradient(180deg, ${warna['oranye-terang']} 0%, ${warna['oranye-tekan']} 100%)`,
       'progres-limau': `linear-gradient(90deg, ${warna['limau-tekan']} 0%, ${warna['limau-terang']} 100%)`,
+      // Medali 3D langkah Siklus Tani Muda [AG-55]: terang di kiri atas, gelap di tepi.
+      'medali-daun': medali(warna['limau'], warna['daun'], warna['daun-tekan']),
+      'medali-matahari': medali(warna['matahari'], warna['oranye'], warna['tanah']),
+      'medali-limau': medali(warna['limau-terang'], warna['limau'], warna['limau-tekan']),
+      'medali-oranye': medali(warna['oranye-terang'], warna['oranye'], warna['oranye-tekan']),
     },
     extend: {
       transitionDuration: gerak.durasi,
