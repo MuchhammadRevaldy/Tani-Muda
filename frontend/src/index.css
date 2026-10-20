@@ -207,6 +207,362 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
   transition: none !important;
 }
 
+/* Navbar halaman publik [AG-56]: garis penanda yang meluncur, garis progres gulir, tunas mini di
+   atas tautan aktif, dan logo yang bergoyang saat disorot (hanya perangkat berkursor) atau difokus. */
+.penanda-geser {
+  transition:
+    transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar'),
+    opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+}
+.garis-progres {
+  transform: scaleX(var(--kemajuan-gulir, 0));
+}
+.tunas-mini {
+  translate: -50% 0;
+  transform-origin: 50% 90%;
+  animation:
+    tunas-tumbuh theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar') both,
+    tunas-goyang 3s ease-in-out theme('transitionDuration.sedang') infinite;
+}
+@keyframes tunas-tumbuh {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tunas-goyang {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+.logo-daun-kiri {
+  transform-origin: 49% 47.5%;
+}
+.logo-daun-kanan {
+  transform-origin: 51% 47.5%;
+}
+@keyframes daun-kiri {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes daun-kanan {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: rotate(12deg);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes tunas-pantul {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-3px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+.logo-navbar:focus-visible .logo-daun-kiri {
+  animation: daun-kiri theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+}
+.logo-navbar:focus-visible .logo-daun-kanan {
+  animation: daun-kanan theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+}
+.logo-navbar:focus-visible .logo-tunas {
+  animation: tunas-pantul theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+}
+@media (hover: hover) {
+  .logo-navbar:hover .logo-daun-kiri {
+    animation: daun-kiri theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  }
+  .logo-navbar:hover .logo-daun-kanan {
+    animation: daun-kanan theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  }
+  .logo-navbar:hover .logo-tunas {
+    animation: tunas-pantul theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+  }
+}
+
+/* Kartu masalah yang berbalik [AG-56]: disorot (perangkat berkursor), difokus papan ketik, atau
+   diketuk (.terbalik). Medali miring 3D mengikuti kursor lewat --miring-x/--miring-y. */
+.kartu-balik-isi {
+  transform-style: preserve-3d;
+  transition: transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+}
+.kartu-balik-isi .muka-belakang {
+  transform: rotateY(180deg);
+}
+.kartu-balik-isi.terbalik,
+.kartu-balik:focus-visible .kartu-balik-isi {
+  transform: rotateY(180deg);
+}
+.kartu-balik .medali-miring {
+  transform: perspective(400px) rotateX(var(--miring-y, 0deg)) rotateY(var(--miring-x, 0deg));
+  transition: transform theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+}
+@media (hover: hover) {
+  .kartu-balik:hover .kartu-balik-isi {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Ikon contoh perhitungan di hero bergerak sesuai maknanya saat barisnya disorot [AG-56]. */
+@keyframes koin-jatuh {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(2px);
+  }
+  70% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ganti-lembar {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: perspective(120px) rotateX(90deg);
+  }
+}
+@keyframes naik-turun {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+  65% {
+    transform: translateY(3px);
+  }
+}
+@keyframes keranjang-goyang {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+@media (hover: hover) {
+  .group\/baris:hover .gerak-koin .ikon-gerak {
+    animation: koin-jatuh theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  }
+  .group\/baris:hover .gerak-kalender .ikon-gerak {
+    animation: ganti-lembar theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  }
+  .group\/baris:hover .gerak-impas .ikon-gerak {
+    animation: naik-turun theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  }
+  .group\/baris:hover .gerak-keranjang .ikon-gerak {
+    animation: keranjang-goyang theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  }
+}
+
+/* Siklus: langkah yang disorot, ikon medalinya memantul dan garisnya teraliri cahaya [AG-56]. */
+@keyframes alir {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@media (hover: hover) {
+  .group\/langkah:hover .ikon-medali {
+    animation: tunas-pantul theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .group\/langkah:hover .aliran-cahaya {
+    opacity: 0.7;
+    animation: alir 900ms linear infinite;
+  }
+}
+
+/* Fitur pendukung: ikon beranimasi sesuai fiturnya saat kartu disorot atau tautannya difokus;
+   lencana level berkilau [AG-56]. */
+@keyframes kilat {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+}
+@keyframes titik-ketik {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes putar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes denyut-skala {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+.titik-ketik > span:nth-child(2) {
+  animation-delay: 120ms;
+}
+.titik-ketik > span:nth-child(3) {
+  animation-delay: 240ms;
+}
+.ikon-fitur {
+  transition: transform theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar'), opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+}
+.kilau-lencana {
+  transform: translateX(-120%);
+}
+.group\/fitur:focus-within .fitur-deteksi .kilat {
+  animation: kilat theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+}
+.group\/fitur:focus-within .fitur-chat .ikon-fitur {
+  opacity: 0.35;
+}
+.group\/fitur:focus-within .fitur-chat .titik-ketik {
+  opacity: 1;
+}
+.group\/fitur:focus-within .fitur-stok .ikon-fitur {
+  transform: translateY(-4px);
+}
+@media (hover: hover) {
+  .group\/fitur:hover .fitur-deteksi .kilat {
+    animation: kilat theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+  }
+  .group\/fitur:hover .fitur-chat .ikon-fitur {
+    opacity: 0.35;
+  }
+  .group\/fitur:hover .fitur-chat .titik-ketik,
+  .group\/fitur:focus-within .fitur-chat .titik-ketik {
+    opacity: 1;
+  }
+  .group\/fitur:hover .fitur-chat .titik-ketik > span,
+  .group\/fitur:focus-within .fitur-chat .titik-ketik > span {
+    animation: titik-ketik theme('transitionDuration.sedang') ease-in-out infinite;
+  }
+  .group\/fitur:hover .fitur-cuaca .ikon-fitur,
+  .group\/fitur:focus-within .fitur-cuaca .ikon-fitur {
+    animation: putar 2.4s linear infinite;
+  }
+  .group\/fitur:hover .fitur-peta .ikon-fitur,
+  .group\/fitur:focus-within .fitur-peta .ikon-fitur {
+    animation: tunas-pantul theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar') infinite;
+  }
+  .group\/fitur:hover .fitur-stok .ikon-fitur {
+    transform: translateY(-4px);
+  }
+  .group\/fitur:hover .fitur-asisten .ikon-fitur,
+  .group\/fitur:focus-within .fitur-asisten .ikon-fitur {
+    animation: denyut-skala theme('transitionDuration.sedang') ease-in-out infinite;
+  }
+  .group\/lencana:hover .kilau-lencana {
+    opacity: 0.6;
+    transform: translateX(320%);
+    transition: transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar'), opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+  }
+}
+
+/* Kilau tipis yang menyapu tombol ajakan, dan garis bawah tautan kaki yang tumbuh dari kiri [AG-56]. */
+.kilau-tombol {
+  position: relative;
+  overflow: hidden;
+}
+.kilau-tombol::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, theme('colors.putih') 50%, transparent 65%);
+  opacity: 0;
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.kilau-tombol:focus-visible::after {
+  opacity: 0.45;
+  transform: translateX(100%);
+  transition:
+    transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar'),
+    opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+}
+.tautan-kaki > span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: theme('colors.daun-tua');
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+}
+.tautan-kaki:focus-visible > span::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .kilau-tombol:hover::after {
+    opacity: 0.45;
+    transform: translateX(100%);
+    transition:
+      transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar'),
+      opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+  }
+  .tautan-kaki:hover > span::after {
+    transform: scaleX(1);
+  }
+}
+
 /* Kartu dan baris bertahap: --urutan diisi 0–7 (item ke-8 dan seterusnya 0, langsung). */
 .muncul-bertahap {
   animation: theme('animation.muncul-bertahap');
@@ -316,8 +672,8 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows theme('transitionDuration.lambat') theme('transitionTimingFunction.keluar'),
-    opacity theme('transitionDuration.lambat') theme('transitionTimingFunction.keluar');
+    grid-template-rows theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar'),
+    opacity theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
 }
 .lipatan[data-terbuka='true'] {
   grid-template-rows: 1fr;

@@ -5,7 +5,13 @@
  * bukit sebagai pemisah. Angka dari konfigurasi dan fungsi src/lib (D-08). Gambar hanya aset yang
  * sudah ada di public/ (ilustrasi, lencana, foto komoditas).
  */
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from 'react';
 import { Link } from 'react-router-dom';
 import { ChipStatus } from '../../komponen/chip-status';
 import { cx } from '../../komponen/gabung-kelas';
@@ -131,12 +137,72 @@ function KepalaBagian({
 
 // ---------------------------------------------------------------- Masalah
 
-const GAMBAR_MASALAH = [
-  '/lencana/level-tunas.svg',
-  '/lencana/level-benih.svg',
-  '/lencana/tepat-waktu-7-hari.svg',
-  '/lencana/panen-pertama.svg',
+/** Ikon medali muka (masalah) dan belakang (jawaban Tani Muda) [AG-56]. */
+const IKON_MASALAH: { muka: NamaIkon; belakang: NamaIkon }[] = [
+  { muka: 'cari', belakang: 'belajar' },
+  { muka: 'uang', belakang: 'luas' },
+  { muka: 'jam', belakang: 'lonceng' },
+  { muka: 'pesanan', belakang: 'kunci' },
 ];
+
+/**
+ * Kartu masalah yang bisa dibalik [AG-56]: muka = masalah, belakang = jawaban Tani Muda dalam satu
+ * kalimat. Berbalik saat disorot (perangkat berkursor) atau difokus papan ketik, dan dengan ketukan
+ * di HP (tombol, aria-pressed). Kedua muka menempati sel grid yang sama, jadi tinggi kartu tetap.
+ * Medali miring 3D mengikuti posisi kursor lewat variabel CSS (tanpa render ulang).
+ */
+function KartuMasalah({ i, judul, isi, jawaban }: { i: number; judul: string; isi: string; jawaban: string }) {
+  const [dibalik, setDibalik] = useState(false);
+  const ikon = IKON_MASALAH[i] ?? { muka: 'info', belakang: 'centang' };
+  const miring = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--miring-x', `${((e.clientX - r.left) / r.width - 0.5) * 24}deg`);
+    e.currentTarget.style.setProperty('--miring-y', `${-((e.clientY - r.top) / r.height - 0.5) * 24}deg`);
+  };
+  const lurus = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.currentTarget.style.setProperty('--miring-x', '0deg');
+    e.currentTarget.style.setProperty('--miring-y', '0deg');
+  };
+  const muka = 'col-start-1 row-start-1 flex gap-4 rounded-lg p-4 [backface-visibility:hidden] lg:p-5';
+  return (
+    <button
+      type="button"
+      aria-pressed={dibalik}
+      onClick={() => setDibalik((x) => !x)}
+      onMouseMove={miring}
+      onMouseLeave={lurus}
+      className="kartu-balik fokus-cincin block h-full w-full cursor-pointer rounded-lg border-0 bg-transparent p-0 text-left text-isi text-teks [perspective:1200px]"
+    >
+      <span className={cx('kartu-balik-isi grid h-full', dibalik && 'terbalik')}>
+        <span className={cx(muka, 'border border-garis bg-embun-pagi lg:flex-col')}>
+          <span className="medali-miring block flex-none">
+            <Medali ikon={ikon.muka} warna="oranye" />
+          </span>
+          <span className="flex flex-col gap-1">
+            <span className="text-judul-bagian font-semibold">{judul}</span>
+            <span className="text-teks-pendukung">{isi}</span>
+            <span className="flex items-center gap-1 pt-1 text-keterangan font-medium text-daun-tua">
+              <span>{t.lihatJawaban}</span>
+              <Ikon nama="panah-kanan" ukuran={18} />
+            </span>
+          </span>
+        </span>
+        <span
+          aria-hidden={!dibalik}
+          className={cx(muka, 'muka-belakang border border-limau bg-daun-lembut lg:flex-col')}
+        >
+          <span className="medali-miring block flex-none">
+            <Medali ikon={ikon.belakang} warna="daun" />
+          </span>
+          <span className="flex flex-col gap-1">
+            <span className="text-keterangan font-semibold text-daun-tua">{t.jawabanTaniMuda}</span>
+            <span className="text-judul-bagian font-semibold">{jawaban}</span>
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+}
 
 export function BagianMasalah() {
   return (
@@ -159,22 +225,8 @@ export function BagianMasalah() {
       </div>
       <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:col-span-7">
         {t.masalah.map((m, i) => (
-          <li
-            key={m.judul}
-            className="giliran flex gap-4 rounded-lg border border-garis bg-embun-pagi p-4 lg:flex-col lg:p-5"
-            style={urutan(i)}
-          >
-            <img
-              src={GAMBAR_MASALAH[i]}
-              alt=""
-              width={64}
-              height={64}
-              className="block h-16 w-16 flex-none"
-            />
-            <div className="flex flex-col gap-1">
-              <h3 className="m-0 text-judul-bagian font-semibold">{m.judul}</h3>
-              <p className="m-0 text-teks-pendukung">{m.isi}</p>
-            </div>
+          <li key={m.judul} className="giliran" style={urutan(i)}>
+            <KartuMasalah i={i} judul={m.judul} isi={m.isi} jawaban={m.jawaban} />
           </li>
         ))}
       </ul>
@@ -208,7 +260,7 @@ export function Medali({ ikon, warna }: { ikon: NamaIkon; warna: WarnaMedali }) 
         aria-hidden="true"
         className="absolute left-3 right-3 top-1.5 h-6 rounded-full bg-putih opacity-30"
       />
-      <Ikon nama={ikon} ukuran={40} tebal={2} className="relative" />
+      <Ikon nama={ikon} ukuran={40} tebal={2} className="ikon-medali relative" />
     </span>
   );
 }
@@ -230,11 +282,11 @@ export function BagianSiklus({ d }: { d: DataLanding }) {
         judul={t.judulPilar}
         ket={t.ketPilar}
       />
-      <ol className="m-0 grid list-none p-0 lg:grid-cols-4">
+      <ol className="group/siklus m-0 grid list-none p-0 lg:grid-cols-4">
         {SIKLUS.map((s, i) => (
           <li
             key={s.judul}
-            className="giliran relative flex gap-4 pb-8 lg:flex-col lg:items-center lg:px-3 lg:pb-0"
+            className="giliran group/langkah relative flex gap-4 pb-8 lg:flex-col lg:items-center lg:px-3 lg:pb-0"
             style={urutan(i)}
           >
             {i < SIKLUS.length - 1 ? (
@@ -242,14 +294,21 @@ export function BagianSiklus({ d }: { d: DataLanding }) {
               // (dari tengah medali ke tengah medali berikutnya). Tergambar bergiliran.
               <span
                 aria-hidden="true"
-                className="garis-tumbuh absolute bottom-0 left-10 top-20 w-1 -translate-x-1/2 rounded-full bg-limau lg:left-1/2 lg:top-12 lg:h-1 lg:w-full lg:translate-x-0"
+                className="garis-tumbuh absolute bottom-0 left-10 top-20 w-1 -translate-x-1/2 overflow-hidden rounded-full bg-limau lg:left-1/2 lg:top-12 lg:h-1 lg:w-full lg:translate-x-0"
                 style={urutan(i + 1)}
-              />
+              >
+                {/* Cahaya yang mengalir di garis saat langkah ini disorot [AG-56]. */}
+                <span className="aliran-cahaya absolute inset-y-0 left-0 w-1/3 rounded-full bg-putih opacity-0" />
+              </span>
             ) : null}
             <div className="relative">
-              <Medali ikon={s.ikon} warna={s.warna} />
+              {/* Alas yang tidak ikut meredup, supaya garis tidak terlihat menembus medali. */}
+              <span aria-hidden="true" className="absolute inset-0 rounded-full bg-embun-pagi" />
+              <div className="relative transition duration-cepat ease-keluar group-hover/siklus:opacity-50 group-hover/langkah:!opacity-100 group-hover/langkah:scale-110">
+                <Medali ikon={s.ikon} warna={s.warna} />
+              </div>
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-2 lg:items-center lg:text-center">
+            <div className="flex min-w-0 flex-1 flex-col gap-2 transition duration-cepat ease-keluar group-hover/siklus:opacity-50 group-hover/langkah:!opacity-100 lg:items-center lg:text-center">
               <p className="m-0 font-semibold text-daun-tua">{t.langkahKe(i + 1)}</p>
               <h3 className="m-0 text-tampil-1 font-semibold">{s.judul}</h3>
               <p className="m-0 text-teks-pendukung">{s.isi}</p>
@@ -286,7 +345,7 @@ export function CaraKerja({ d }: { d: DataLanding }) {
     ? t.langkah(d.konfigurasi.persen_uang_muka, d.konfigurasi.jam_periksa_rutin)
     : null;
   const ref = useRef<HTMLOListElement>(null);
-  const putaran = usePutaranLangkah(ref, langkah?.length ?? 0);
+  const [putaran, sorotLangkah] = usePutaranLangkah(ref, langkah?.length ?? 0);
   return (
     <>
       <KepalaBagian id={judulIdBagian('caraKerja')} sapaan={t.sapaanCara} judul={t.judulCara} />
@@ -312,9 +371,15 @@ export function CaraKerja({ d }: { d: DataLanding }) {
             const sampai = putaran.langkah >= i;
             const aktif = putaran.langkah === i;
             return (
+              // Disorot atau difokus: putaran berhenti dan garis melompat ke langkah ini [AG-56].
               <li
                 key={l.judul}
-                className="giliran relative flex gap-4 lg:flex-col lg:items-center lg:gap-3 lg:text-center"
+                tabIndex={0}
+                onMouseEnter={() => sorotLangkah(i)}
+                onMouseLeave={() => sorotLangkah(null)}
+                onFocus={() => sorotLangkah(i)}
+                onBlur={() => sorotLangkah(null)}
+                className="giliran fokus-cincin relative flex gap-4 rounded-md outline-none lg:flex-col lg:items-center lg:gap-3 lg:text-center"
                 style={urutan(i + 1)}
               >
                 <span className="relative grid h-12 w-12 flex-none place-items-center">
@@ -369,8 +434,8 @@ type FiturKartu = Exclude<(typeof FITUR_LANDING)[number], 'level'>;
 const IKON_FITUR: Record<FiturKartu, NamaIkon> = {
   deteksi: 'kamera',
   asisten: 'info',
-  cuaca: 'pengukur',
-  peta: 'peta',
+  cuaca: 'matahari',
+  peta: 'pin',
   stok: 'panen',
   chat: 'chat',
 };
@@ -397,20 +462,45 @@ export function BagianFitur() {
           const isi = t.fitur[f];
           const nada = NADA_FITUR[URUT_NADA[i % URUT_NADA.length] ?? 0] ?? NADA_FITUR[0];
           return (
+            // Disorot atau tautannya difokus: ikon beranimasi sesuai fitur (`fitur-*` di
+            // src/index.css), latar sedikit lebih pekat, panah tautan bergeser masuk [AG-56].
             <li
               key={f}
-              className={cx('giliran flex flex-col gap-4 rounded-lg p-5', nada.kartu)}
+              className={cx(
+                'giliran group/fitur relative flex flex-col gap-4 overflow-hidden rounded-lg p-5',
+                nada.kartu,
+              )}
               style={urutan(i)}
             >
               <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-teks opacity-0 transition-opacity duration-cepat ease-keluar group-focus-within/fitur:opacity-5 group-hover/fitur:opacity-5"
+              />
+              <span
                 className={cx(
-                  'grid h-14 w-14 flex-none place-items-center rounded-full border-3 border-putih shadow-ikon',
+                  'relative grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-full border-3 border-putih shadow-ikon',
                   nada.ikon,
+                  `fitur-${f}`,
                 )}
               >
-                <Ikon nama={IKON_FITUR[f]} ukuran={28} tebal={1.9} />
+                <span className="ikon-fitur relative">
+                  <Ikon nama={IKON_FITUR[f]} ukuran={28} tebal={1.9} />
+                </span>
+                {f === 'deteksi' ? (
+                  <span aria-hidden="true" className="kilat absolute inset-0 bg-putih opacity-0" />
+                ) : null}
+                {f === 'chat' ? (
+                  <span
+                    aria-hidden="true"
+                    className="titik-ketik absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center gap-0.5 opacity-0"
+                  >
+                    {[0, 1, 2].map((n) => (
+                      <span key={n} className="block h-1 w-1 rounded-full bg-current" />
+                    ))}
+                  </span>
+                ) : null}
               </span>
-              <div className="flex flex-col gap-1">
+              <div className="relative flex flex-1 flex-col gap-1">
                 <h3 className="m-0 text-judul-bagian font-semibold">{isi.judul}</h3>
                 <p className="m-0 text-teks">{isi.isi}</p>
                 {'ket' in isi ? (
@@ -419,6 +509,18 @@ export function BagianFitur() {
                     <span>{isi.ket}</span>
                   </p>
                 ) : null}
+                <Link
+                  to="/bantuan"
+                  className="fokus-cincin mt-auto inline-flex min-h-sentuh items-center gap-1 self-start rounded-md pt-2 font-semibold text-daun-tua no-underline"
+                  aria-label={t.lihatCaranyaLabel(isi.judul)}
+                >
+                  <span>{t.lihatCaranya}</span>
+                  <Ikon
+                    nama="panah-kanan"
+                    ukuran={18}
+                    className="-translate-x-1 opacity-0 transition duration-cepat ease-keluar group-focus-within/fitur:translate-x-0 group-focus-within/fitur:opacity-100 group-hover/fitur:translate-x-0 group-hover/fitur:opacity-100"
+                  />
+                </Link>
               </div>
             </li>
           );
@@ -435,15 +537,32 @@ export function BagianFitur() {
           </div>
           <ul className="m-0 grid list-none grid-cols-5 gap-2 p-0 lg:gap-4">
             {LEVEL.map((l, i) => (
-              <li key={l} className="flex flex-col items-center gap-1 text-center">
-                <img
-                  src={`/lencana/${l}.svg`}
-                  alt=""
-                  width={64}
-                  height={64}
-                  className="block h-14 w-14 lg:h-16 lg:w-16"
-                />
-                <span className="text-keterangan text-teks-pendukung">{t.namaLevel[i]}</span>
+              // Disorot: lencana terangkat, kilau tipis menyapu (dibatasi bentuk lencana lewat
+              // mask), dan nama level muncul sebagai keterangan kecil [AG-56].
+              <li key={l} className="group/lencana flex flex-col items-center gap-1 text-center">
+                <span className="relative block transition-transform duration-cepat ease-keluar group-hover/lencana:-translate-y-1">
+                  <img
+                    src={`/lencana/${l}.svg`}
+                    alt=""
+                    width={64}
+                    height={64}
+                    className="block h-14 w-14 lg:h-16 lg:w-16"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 overflow-hidden"
+                    style={{
+                      maskImage: `url(/lencana/${l}.svg)`,
+                      maskSize: 'contain',
+                      maskRepeat: 'no-repeat',
+                    }}
+                  >
+                    <span className="kilau-lencana absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-putih opacity-0" />
+                  </span>
+                </span>
+                <span className="text-keterangan text-teks-pendukung transition-opacity duration-cepat ease-keluar [@media(hover:hover)]:opacity-0 group-hover/lencana:opacity-100">
+                  {t.namaLevel[i]}
+                </span>
               </li>
             ))}
           </ul>
@@ -567,10 +686,20 @@ export function AjakanPenutup() {
         <p className="m-0 text-judul-bagian text-teks-pendukung">{t.isiAjakan}</p>
       </div>
       <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row">
-        <Link to="/masuk?peran=petani" className={kelasTombol('utama', true) + ' md:w-auto'}>
+        {/* Kilau tipis menyapu tombol, tombol terangkat dengan bayangan cahaya token [AG-56]. */}
+        <Link
+          to="/masuk?peran=petani"
+          className={cx(kelasTombol('utama', true), 'kilau-tombol md:w-auto hover:-translate-y-0.5')}
+        >
           {t.mulaiPetani}
         </Link>
-        <Link to="/masuk?peran=pembeli" className={kelasTombol('sekunder', true) + ' md:w-auto'}>
+        <Link
+          to="/masuk?peran=pembeli"
+          className={cx(
+            kelasTombol('sekunder', true),
+            'kilau-tombol md:w-auto hover:-translate-y-0.5 hover:shadow-kartu-angkat',
+          )}
+        >
           {t.sayaPembeli}
         </Link>
       </div>
