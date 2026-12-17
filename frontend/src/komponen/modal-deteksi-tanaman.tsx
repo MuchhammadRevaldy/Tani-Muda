@@ -192,8 +192,8 @@ export function ModalDeteksiTanaman({ terbuka, onTutup, siklusId, tugasId }: Pro
 
             {hasil.hasil.perlu_penyuluh && (
               <Banner jenis="peringatan" judul="Saran Konsultasi">
-                Kondisi ini disarankan untuk dikonfirmasikan dengan Penyuluh Pertanian Lapangan (PPL)
-                desa Anda sebelum memberikan perlakuan obat keras.
+                Kondisi ini disarankan untuk dikonfirmasikan dengan Penyuluh Pertanian Lapangan
+                (PPL) desa Anda sebelum memberikan perlakuan obat keras.
               </Banner>
             )}
 
@@ -237,7 +237,8 @@ export function ModalDeteksiTanaman({ terbuka, onTutup, siklusId, tugasId }: Pro
             ) : (
               <div className="flex flex-col gap-2">
                 <AmbilFoto
-                  label="Ambil Foto Tanaman"
+                  label="Ambil foto"
+                  labelGaleri="Pilih dari galeri"
                   labelMemuat="Mengecilkan foto..."
                   onFoto={setFoto}
                 />

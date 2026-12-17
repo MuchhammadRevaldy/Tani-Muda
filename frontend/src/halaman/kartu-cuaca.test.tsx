@@ -15,9 +15,13 @@ describe('kartu cuaca ringkas di Beranda HP', () => {
       </PenyediaKlienApi>,
     );
     const kartu = await screen.findByRole('region', { name: 'Cuaca dan suhu desa' });
-    const pilih = await within(kartu).findByLabelText('Cek kecocokan suhu untuk tanaman');
-    expect(within(pilih as HTMLSelectElement).getAllByRole('option').length).toBeGreaterThan(5);
-    await userEvent.selectOptions(pilih, 'jagung');
+    await userEvent.click(
+      await within(kartu).findByRole('button', { name: /Cek kecocokan suhu untuk tanaman/ }),
+    );
+    const lembar = await screen.findByRole('dialog', { name: 'Cek kecocokan suhu' });
+    expect(within(lembar).getAllByRole('button', { pressed: false }).length).toBeGreaterThan(5);
+    await userEvent.click(within(lembar).getByRole('button', { name: /Jagung manis/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(kartu).toHaveTextContent(/Jagung manis: (cocok|perhatikan)/);
   });
 });
