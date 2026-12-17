@@ -7,7 +7,7 @@ import { buatKlienTiruan } from '../api/tiruan/klien-tiruan';
 import { daftarRute } from '../rute';
 
 const KET_DIIZINKAN =
-  'Pengingat lewat HP aktif di versi berikutnya. Untuk sekarang, tugas hari ini tampil di Beranda.';
+  'Pengingat lewat HP butuh Tani Muda tersambung ke server. Untuk sekarang, tugas hari ini tampil di Beranda.';
 
 async function buka(
   izin: NotificationPermission,
@@ -16,7 +16,7 @@ async function buka(
   vi.stubGlobal('Notification', { permission: izin, requestPermission });
   const t = buatKlienTiruan({ tampilkanResepContoh: true, kv: null });
   await t.kontrol.masukSebagai('petani-arif');
-  // Langganan push belum tersedia ([AG-21]): halaman tidak boleh memanggilnya.
+  // Data tiruan tidak punya server push ([AG-59]): halaman tidak boleh memanggil langganan.
   const simpan = vi.spyOn(t.klien.notifikasi, 'simpanLangganan');
   render(
     <PenyediaKlienApi klien={t.klien} kontrol={t.kontrol} queryClient={buatQueryClient()}>
@@ -49,14 +49,14 @@ describe('pusat notifikasi ([AG-19])', () => {
     expect(screen.getByText('Belum ditanya')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Izinkan notifikasi' })).toBeEnabled();
   });
-  it('diizinkan: keterangan pengingat HP di versi berikutnya, tanpa memanggil langganan ([AG-21])', async () => {
+  it('diizinkan dengan data tiruan: keterangan butuh server, tanpa memanggil langganan ([AG-59])', async () => {
     const { simpan } = await buka('granted');
     expect(screen.getByText('Diizinkan')).toBeInTheDocument();
     expect(screen.getByText(KET_DIIZINKAN)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Izinkan notifikasi' })).toBeNull();
     expect(simpan).not.toHaveBeenCalled();
   });
-  it('setelah izin diberikan: keterangan yang sama, tanpa memanggil langganan ([AG-21])', async () => {
+  it('setelah izin diberikan dengan data tiruan: keterangan yang sama, tanpa memanggil langganan', async () => {
     const minta = vi.fn(async (): Promise<NotificationPermission> => 'granted');
     const { simpan } = await buka('default', minta);
     expect(screen.queryByText(KET_DIIZINKAN)).toBeNull();

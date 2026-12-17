@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router-dom';
 import { PenyediaKlienApi } from './api/penyedia-klien';
 import { siapkanKlien } from './api/sumber';
 import { tutupLayarMemuat } from './lib/layar-memuat';
+import { daftarkanServiceWorker } from './api/pwa';
 import { router } from './rute';
 import './index.css';
 
@@ -14,6 +15,9 @@ const LabelModeDemo =
 // Sakelar animasi (D-61, [AG-23]): `mati` mematikan semua animasi, setara prefers-reduced-motion.
 if (import.meta.env.VITE_ANIMASI === 'mati')
   document.documentElement.classList.add('tanpa-animasi');
+
+// PWA [AG-59]: service worker untuk push pengingat dan cangkang aplikasi (hanya di build).
+daftarkanServiceWorker();
 
 const akar = document.getElementById('root');
 if (!akar) throw new Error('Elemen #root tidak ditemukan');
