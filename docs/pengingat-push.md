@@ -26,8 +26,14 @@ pengguna:
 - **Pagi:** sejak jam pagi siklus paling awal (bawaan 06.00) sampai sebelum 11.00. Isinya tugas
   terlambat lalu tugas hari ini dari semua siklus aktif; tugas berulang yang tertunggak disebut
   sekali; tipe tugas yang dimatikan di pengaturan siklus tidak ikut.
-- **Sore:** 16.00 sampai sebelum 19.00, hanya bila salah satu siklus menyalakan pengingat sore dan
-  masih ada tugas hari ini yang belum selesai.
+- **Sore:** sejak jam sore paling awal dari siklus yang menyalakannya (diatur petani 12.00–21.00,
+  bawaan 16.00) selama 3 jam, hanya bila masih ada tugas hari ini yang belum selesai.
+- **Pagi** juga dikirim selama 3 jam sejak jam pagi paling awal (diatur petani 04.00–11.00,
+  bisa diketik sendiri di halaman Pengingat per siklus).
+- **Pengingat buatan sendiri** (`pengingat_pribadi`, kartu "Pengingat buatan sendiri" di halaman
+  Pengingat per siklus): judul, catatan, jam, dan sekali/setiap hari/setiap minggu. Dikirim pada
+  harinya, sejak jamnya selama 1 jam, hanya untuk siklus yang masih aktif; setiap kemunculan dicatat
+  di `log_notifikasi` supaya tidak ganda.
 
 Setiap kiriman dicatat dulu di `log_notifikasi` (unik per pengguna, jenis, tanggal), jadi
 pengguna menerima paling banyak satu pengingat pagi dan satu sore per hari. Langganan yang sudah
