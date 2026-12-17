@@ -4,11 +4,7 @@
 import contohAi from '../../../../../shared/data-contoh/ai/contoh-jawaban.json';
 import { GalatApi } from '../../galat';
 import { teksUntukGalat } from '../../../teks/galat-api';
-import type {
-  KlienChatbot,
-  KlienCuaca,
-  KlienDeteksi,
-} from '../../klien';
+import type { KlienChatbot, KlienCuaca, KlienDeteksi } from '../../klien';
 import type {
   CuacaSiklusRingkasan,
   DataCuaca,
@@ -19,6 +15,7 @@ import type {
 } from '../../tipe';
 import { kecocokanSuhu } from '../../../lib/suhu';
 import type { Konteks } from '../konteks';
+import { deteksiLewatJembatan, tanyaLewatJembatan } from '../jembatan-ai';
 
 export function buatKlienDeteksi(k: Konteks): KlienDeteksi {
   const riwayat: DeteksiTanaman[] = [];
@@ -30,7 +27,9 @@ export function buatKlienDeteksi(k: Konteks): KlienDeteksi {
         throw new GalatApi('PERSETUJUAN_AI_WAJIB', teksUntukGalat('PERSETUJUAN_AI_WAJIB'));
       }
 
-      const hasil: HasilDeteksi = {
+      // Situs demo: AI sungguhan lewat jembatan Vercel; jawaban contoh bila tidak tersedia.
+      const asli = await deteksiLewatJembatan(m.foto_base64, m.catatan);
+      const hasil: HasilDeteksi = asli?.hasil ?? {
         dugaan: contohAi.gambar.dugaan.map((d) => ({
           nama: d.nama,
           keyakinan: d.keyakinan as 'rendah' | 'sedang' | 'tinggi',
@@ -49,7 +48,7 @@ export function buatKlienDeteksi(k: Konteks): KlienDeteksi {
         tugas_id: m.tugas_id ?? null,
         berkas_id: 'berkas-foto-tiruan',
         hasil,
-        model: 'tiruan',
+        model: asli?.model ?? 'tiruan',
         dibuat_pada: k.sekarangIso(),
       };
 
@@ -92,14 +91,19 @@ export function buatKlienChatbot(k: Konteks): KlienChatbot {
       };
       sesiObrolan[idSesi].push(pesanUser);
 
-      const sumber = [
-        {
-          judul: 'Resep Tanam Sawi Pakcoy Ramah Lingkungan',
-          potongan: 'Penyiraman dilakukan rutin pagi dan sore hari menjaga kelembapan tanah.',
-        },
-      ];
+      const asli = await tanyaLewatJembatan(pesan);
+      const sumber = asli
+        ? []
+        : [
+            {
+              judul: 'Resep Tanam Sawi Pakcoy Ramah Lingkungan',
+              potongan: 'Penyiraman dilakukan rutin pagi dan sore hari menjaga kelembapan tanah.',
+            },
+          ];
 
-      const teksJawaban = `Terkait "${pesan}": pastikan kelembapan tanah terjaga dengan baik dan cek sirkulasi udara di sekitar bedengan. (Contoh jawaban, mode tanpa internet)`;
+      const teksJawaban =
+        asli?.jawaban ??
+        `Terkait "${pesan}": pastikan kelembapan tanah terjaga dengan baik dan cek sirkulasi udara di sekitar bedengan. (Contoh jawaban, mode tanpa internet)`;
 
       const pesanBot: PesanObrolanBot = {
         id: `pesan-${Date.now()}-a`,

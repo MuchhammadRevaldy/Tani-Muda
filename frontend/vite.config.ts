@@ -44,6 +44,7 @@ export default defineConfig({
             'src/teks/**/*.test.ts',
             'src/api/**/*.test.ts',
             'src/penyedia/**/*.test.ts',
+            'api/**/*.test.ts',
             'scripts/**/*.test.mjs',
           ],
         },
