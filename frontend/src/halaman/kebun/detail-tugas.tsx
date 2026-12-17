@@ -220,12 +220,7 @@ export function HalamanDetailTugas() {
           ) : null}
         </div>
         <div className="mt-3 border-t border-garis/60 pt-3">
-          <Tombol
-            varian="sekunder"
-            ikon="peringatan"
-            penuh
-            onClick={() => setModalDeteksi(true)}
-          >
+          <Tombol varian="sekunder" ikon="peringatan" penuh onClick={() => setModalDeteksi(true)}>
             Deteksi Gejala Tanaman (AI)
           </Tombol>
         </div>

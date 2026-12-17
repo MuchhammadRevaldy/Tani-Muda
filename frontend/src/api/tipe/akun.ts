@@ -6,7 +6,13 @@ export type StatusAkun = 'aktif' | 'dinonaktifkan_sementara';
 
 export interface Pengguna {
   id: string;
-  /** Nomor HP ternormalisasi "+62…". */
+  /** Nama pengguna untuk masuk: huruf kecil, angka, titik, garis bawah, atau strip. */
+  username: string;
+  /** Email untuk masuk dan menerima kode OTP (huruf kecil). */
+  email: string;
+  /** Waktu email dipastikan lewat kode OTP pertama; null bila belum. */
+  email_terverifikasi_pada: WaktuISO | null;
+  /** Nomor HP ternormalisasi "+62…" untuk kontak. */
   nomor_hp: string;
   nama: string | null;
   /** Kosong sampai pengguna memilih peran setelah OTP pertama. */
@@ -103,6 +109,42 @@ export interface Wilayah {
 
 // ---- masukan
 
+/** Daftar akun baru: kode OTP dikirim ke email untuk memastikan email benar. */
+export interface DaftarMasukan {
+  username: string;
+  email: string;
+  nomor_hp: string;
+  sandi: string;
+  /** Wajib true (D-30). */
+  setuju_privasi: boolean;
+}
+/** Masuk dengan username atau email, lalu sandi. */
+export interface MasukMasukan {
+  identitas: string;
+  sandi: string;
+}
+/** Kode OTP sudah dikirim ke email ini. */
+export interface TantanganOtp {
+  email: string;
+  kirim_ulang_dalam_detik: number;
+  kedaluwarsa_dalam_detik: number;
+}
+/**
+ * Sandi benar: akun uji (data contoh) langsung masuk; akun lain menerima kode OTP lewat email
+ * dan menyelesaikan masuk dengan `verifikasiOtp`.
+ */
+export type HasilMasuk =
+  | { perlu_otp: true; tantangan: TantanganOtp }
+  | { perlu_otp: false; akun: Akun; pengguna_baru: boolean };
+export interface EmailMasukan {
+  email: string;
+}
+export interface AturUlangSandiMasukan {
+  email: string;
+  kode: string;
+  sandi_baru: string;
+}
+
 export interface KirimOtpMasukan {
   nomor_hp: string;
 }
@@ -112,11 +154,10 @@ export interface KirimOtpHasil {
   kirim_ulang_dalam_detik: number;
   kedaluwarsa_dalam_detik: number;
 }
+/** Langkah kedua masuk atau daftar: kode dari email, hanya setelah sandi benar. */
 export interface VerifikasiOtpMasukan {
-  nomor_hp: string;
+  email: string;
   kode: string;
-  /** Wajib true untuk pengguna baru (D-30). */
-  setuju_privasi?: boolean;
 }
 export interface VerifikasiOtpHasil {
   akun: Akun;

@@ -177,7 +177,10 @@ export function KartuRingkasan({ r }: { r: Rencana }) {
               </div>
               <ul className="m-0 flex flex-col gap-2 p-0 list-none">
                 {daftar.map((saran, idx) => (
-                  <li key={idx} className="flex flex-col gap-1 border-t border-padi-tua/10 pt-2 text-isi">
+                  <li
+                    key={idx}
+                    className="flex flex-col gap-1 border-t border-padi-tua/10 pt-2 text-isi"
+                  >
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-medium text-teks">{saran.judul}</span>
                       {saran.dampakRupiah > 0 ? (

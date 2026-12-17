@@ -13,7 +13,15 @@ import { muatDataContoh } from './data/muat-data';
 import { selesaikanTanggalRelatif } from './tanggal-relatif';
 
 export interface BasisData extends DataContoh {
-  sesi: { pengguna_id: string | null };
+  /**
+   * `tertunda`: sandi sudah benar (atau baru daftar), menunggu kode OTP dari email ini sampai
+   * waktu `sampai` (ms). Kode OTP hanya bisa menyelesaikan masuk yang tertunda.
+   */
+  sesi: { pengguna_id: string | null; tertunda?: { email: string; sampai: number } | null };
+  /** Hash sandi per pengguna; akun data contoh tanpa baris memakai sandi demo. */
+  sandi: Record<string, string>;
+  /** Waktu (ms) percobaan masuk gagal per identitas, untuk batas percobaan. */
+  gagal_masuk: Record<string, number[]>;
   langganan: (LanggananPush & { pengguna_id: string })[];
   /** Hasil permintaan berkunci idempoten: kunci → hasil. */
   idempoten: Record<string, unknown>;
@@ -62,7 +70,9 @@ export function buatBasisData(sekarangMs: number, data: DataContoh = muatDataCon
   );
   return {
     ...nyata,
-    sesi: { pengguna_id: null },
+    sesi: { pengguna_id: null, tertunda: null },
+    sandi: {},
+    gagal_masuk: {},
     langganan: [],
     idempoten: {},
     pembayaran_tiruan: turunkanKeadaanPembayaran(nyata.pesanan.pembayaran),

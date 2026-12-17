@@ -38,7 +38,7 @@ import { resepDariDomain, tugasDariDomain } from '../../peta';
 import type * as A from '../../tipe';
 import type { DataContoh, DataKebun, DataPesanan, WilayahContoh } from './jenis-data';
 
-export const VERSI_DATA_CONTOH = 17;
+export const VERSI_DATA_CONTOH = 18;
 /** Hari acuan saat menghitung; semua tanggal ditulis relatif terhadapnya. */
 const HARI_DASAR = '2026-10-05';
 
@@ -444,6 +444,9 @@ function pengguna(
 ): A.Pengguna {
   return {
     id,
+    username: id,
+    email: `${id}@contoh.tanimuda.id`,
+    email_terverifikasi_pada: hw(-60, '08:00'),
     nomor_hp: nomor,
     nama,
     peran,

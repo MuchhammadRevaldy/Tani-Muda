@@ -29,6 +29,10 @@
         <!-- Tes memakai MariaDB XAMPP, basis data terpisah dari pengembangan (bukan SQLite:
              lockForUpdate dan fungsi trigonometri harus sama dengan produksi). -->
         <env name="DB_CONNECTION" value="mariadb"/>
+        <!-- Tes selalu ke MariaDB lokal, walau .env sedang menunjuk basis data Railway: tes
+             mengosongkan tabel, jadi tidak boleh pernah menyentuh basis data prod. -->
+        <env name="DB_HOST" value="127.0.0.1" force="true"/>
+        <env name="DB_PORT" value="3306" force="true"/>
         <env name="DB_DATABASE" value="tani_muda_uji"/>
         <env name="TAMPILKAN_RESEP_CONTOH" value="true"/>
         <env name="BERITA_DRIVER" value="tiruan"/>

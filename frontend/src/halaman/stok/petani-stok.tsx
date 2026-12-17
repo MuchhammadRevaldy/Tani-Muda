@@ -141,7 +141,8 @@ export function HalamanStokPetani() {
     <KerangkaPesanan
       keterangan={
         <span>
-          Jual panen berlebih atau panen cepat siap antar ke pembeli sekitar secara langsung termasuk COD.
+          Jual panen berlebih atau panen cepat siap antar ke pembeli sekitar secara langsung
+          termasuk COD.
         </span>
       }
     >
@@ -155,7 +156,8 @@ export function HalamanStokPetani() {
             <div>
               <p className="font-semibold text-isi">Stok siap jual (bukan pesan sebelum tanam)</p>
               <p className="mt-0.5 text-keterangan text-teks-pendukung">
-                Bagian ini khusus untuk hasil panen yang sudah ada atau siap panen sekarang. Pembeli dapat langsung memesan dengan metode Bayar di Tempat (COD) atau Bayar di Aplikasi.
+                Bagian ini khusus untuk hasil panen yang sudah ada atau siap panen sekarang. Pembeli
+                dapat langsung memesan dengan metode Bayar di Tempat (COD) atau Bayar di Aplikasi.
               </p>
             </div>
           </div>
@@ -177,7 +179,7 @@ export function HalamanStokPetani() {
                 'fokus-cincin rounded-full px-5 py-2 font-semibold text-isi transition-all duration-sedang ease-keluar',
                 tabAktif === 'stok'
                   ? 'bg-daun-tua text-putih shadow-kartu'
-                  : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks'
+                  : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks',
               )}
             >
               Stok saya ({daftarStok.length})
@@ -189,7 +191,7 @@ export function HalamanStokPetani() {
                 'fokus-cincin relative rounded-full px-5 py-2 font-semibold text-isi transition-all duration-sedang ease-keluar',
                 tabAktif === 'pesanan'
                   ? 'bg-daun-tua text-putih shadow-kartu'
-                  : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks'
+                  : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks',
               )}
             >
               Pesanan masuk ({daftarPesanan.length})
@@ -244,7 +246,10 @@ export function HalamanStokPetani() {
               />
 
               <div>
-                <label htmlFor="jumlah-stok" className="block text-keterangan font-medium text-teks-pendukung mb-1">
+                <label
+                  htmlFor="jumlah-stok"
+                  className="block text-keterangan font-medium text-teks-pendukung mb-1"
+                >
                   Jumlah Stok (kg)
                 </label>
                 <input
@@ -261,7 +266,10 @@ export function HalamanStokPetani() {
               </div>
 
               <div>
-                <label htmlFor="harga-stok" className="block text-keterangan font-medium text-teks-pendukung mb-1">
+                <label
+                  htmlFor="harga-stok"
+                  className="block text-keterangan font-medium text-teks-pendukung mb-1"
+                >
                   Harga per kg
                 </label>
                 <input
@@ -279,7 +287,10 @@ export function HalamanStokPetani() {
             </div>
 
             <div>
-              <label htmlFor="catatan-stok" className="block text-keterangan font-medium text-teks-pendukung mb-1">
+              <label
+                htmlFor="catatan-stok"
+                className="block text-keterangan font-medium text-teks-pendukung mb-1"
+              >
                 Catatan kualitas atau kemasan (opsional)
               </label>
               <textarea
@@ -339,7 +350,9 @@ export function HalamanStokPetani() {
                 disabled={tambahStok.isPending || unggahBerkas.isPending}
                 className="rounded-lg bg-daun-tua px-5 py-2 text-isi font-semibold text-putih hover:bg-daun-tekan shadow-kartu disabled:opacity-50"
               >
-                {tambahStok.isPending || unggahBerkas.isPending ? 'Menyimpan...' : 'Simpan dan jual'}
+                {tambahStok.isPending || unggahBerkas.isPending
+                  ? 'Menyimpan...'
+                  : 'Simpan dan jual'}
               </button>
             </div>
           </form>
@@ -350,9 +363,12 @@ export function HalamanStokPetani() {
           <div key="stok" className="flex flex-col gap-4 animate-masuk-halaman">
             {daftarStok.length === 0 ? (
               <div className="rounded-xl border border-dashed border-garis bg-putih p-8 text-center">
-                <p className="text-isi font-medium text-teks">Belum ada stok siap jual yang kamu daftarkan.</p>
+                <p className="text-isi font-medium text-teks">
+                  Belum ada stok siap jual yang kamu daftarkan.
+                </p>
                 <p className="mt-1 text-keterangan text-teks-pendukung">
-                  Tambahkan hasil panen siap antar agar pembeli di sekitar desa dapat langsung memesan.
+                  Tambahkan hasil panen siap antar agar pembeli di sekitar desa dapat langsung
+                  memesan.
                 </p>
                 <button
                   type="button"
@@ -391,8 +407,8 @@ export function HalamanStokPetani() {
                             s.status === 'tersedia'
                               ? 'bg-daun-lembut text-daun-tua'
                               : s.status === 'habis'
-                              ? 'bg-garis text-teks-pendukung'
-                              : 'bg-tanah-lembut text-tanah'
+                                ? 'bg-garis text-teks-pendukung'
+                                : 'bg-tanah-lembut text-tanah',
                           )}
                         >
                           {s.status}
@@ -401,16 +417,22 @@ export function HalamanStokPetani() {
 
                       <div className="my-3 flex items-baseline justify-between rounded-lg bg-embun-pagi p-3">
                         <div>
-                          <span className="text-keterangan text-teks-pendukung block">Sisa stok</span>
+                          <span className="text-keterangan text-teks-pendukung block">
+                            Sisa stok
+                          </span>
                           <span className="text-judul-bagian font-bold text-daun-tua">
-                            {s.sisa_kg} <span className="text-keterangan font-normal">/ {s.jumlah_kg} kg</span>
+                            {s.sisa_kg}{' '}
+                            <span className="text-keterangan font-normal">/ {s.jumlah_kg} kg</span>
                           </span>
                         </div>
                         <div className="text-right">
                           <span className="text-keterangan text-teks-pendukung block">Harga</span>
                           <span className="text-judul-bagian font-bold text-teks">
                             {formatRupiah(s.harga_per_kg)}
-                            <span className="text-keterangan font-normal text-teks-pendukung"> /kg</span>
+                            <span className="text-keterangan font-normal text-teks-pendukung">
+                              {' '}
+                              /kg
+                            </span>
                           </span>
                         </div>
                       </div>
@@ -460,7 +482,8 @@ export function HalamanStokPetani() {
                   <div className="flex items-start justify-between border-b border-garis pb-3">
                     <div>
                       <h3 className="text-judul-bagian font-bold text-teks capitalize">
-                        Ubah Stok {stokSedangDiubah.komoditas?.nama ?? stokSedangDiubah.komoditas_id}
+                        Ubah Stok{' '}
+                        {stokSedangDiubah.komoditas?.nama ?? stokSedangDiubah.komoditas_id}
                       </h3>
                       <p className="text-keterangan text-teks-pendukung mt-0.5">
                         Tersedia {stokSedangDiubah.sisa_kg} kg dari {stokSedangDiubah.jumlah_kg} kg
@@ -478,7 +501,10 @@ export function HalamanStokPetani() {
 
                   <form onSubmit={handleSimpanUbahStok} className="mt-4 flex flex-col gap-4">
                     <div>
-                      <label htmlFor="ubah-harga-stok" className="block text-keterangan font-medium text-teks-pendukung mb-1.5">
+                      <label
+                        htmlFor="ubah-harga-stok"
+                        className="block text-keterangan font-medium text-teks-pendukung mb-1.5"
+                      >
                         Harga per kg (Rp)
                       </label>
                       <input
@@ -493,17 +519,17 @@ export function HalamanStokPetani() {
                       />
                     </div>
 
-                      <PilihanDropdown<StatusStok>
-                        id="ubah-status-stok"
-                        label="Status stok"
-                        nilai={statusUbah}
-                        onChange={setStatusUbah}
-                        pilihan={[
-                          { nilai: 'tersedia', label: 'Tersedia untuk dijual' },
-                          { nilai: 'habis', label: 'Habis terjual' },
-                          { nilai: 'ditarik', label: 'Ditarik dari pasar (sementara)' },
-                        ]}
-                      />
+                    <PilihanDropdown<StatusStok>
+                      id="ubah-status-stok"
+                      label="Status stok"
+                      nilai={statusUbah}
+                      onChange={setStatusUbah}
+                      pilihan={[
+                        { nilai: 'tersedia', label: 'Tersedia untuk dijual' },
+                        { nilai: 'habis', label: 'Habis terjual' },
+                        { nilai: 'ditarik', label: 'Ditarik dari pasar (sementara)' },
+                      ]}
+                    />
 
                     <div>
                       <span className="block text-keterangan font-medium text-teks-pendukung mb-1.5">
@@ -571,7 +597,9 @@ export function HalamanStokPetani() {
                         disabled={ubahStok.isPending || unggahBerkas.isPending}
                         className="rounded-xl bg-daun-tua px-5 py-2.5 text-isi font-semibold text-putih hover:bg-daun-tekan shadow-kartu disabled:opacity-50"
                       >
-                        {ubahStok.isPending || unggahBerkas.isPending ? 'Menyimpan...' : 'Simpan perubahan'}
+                        {ubahStok.isPending || unggahBerkas.isPending
+                          ? 'Menyimpan...'
+                          : 'Simpan perubahan'}
                       </button>
                     </div>
                   </form>
@@ -586,9 +614,12 @@ export function HalamanStokPetani() {
           <div key="pesanan" className="flex flex-col gap-4 animate-masuk-halaman">
             {daftarPesanan.length === 0 ? (
               <div className="rounded-xl border border-dashed border-garis bg-putih p-8 text-center">
-                <p className="text-isi font-medium text-teks">Belum ada pesanan masuk untuk stok siap jual.</p>
+                <p className="text-isi font-medium text-teks">
+                  Belum ada pesanan masuk untuk stok siap jual.
+                </p>
                 <p className="mt-1 text-keterangan text-teks-pendukung">
-                  Pesanan dari pembeli akan muncul di sini beserta pilihan metode pembayaran (COD atau bayar di aplikasi).
+                  Pesanan dari pembeli akan muncul di sini beserta pilihan metode pembayaran (COD
+                  atau bayar di aplikasi).
                 </p>
               </div>
             ) : (
@@ -600,14 +631,16 @@ export function HalamanStokPetani() {
                   >
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-teks">{p.komoditas_nama ?? 'Komoditas'}</span>
+                        <span className="font-semibold text-teks">
+                          {p.komoditas_nama ?? 'Komoditas'}
+                        </span>
                         <span className="text-keterangan text-teks-pendukung">· ID: {p.id}</span>
                         <span
                           className={cx(
                             'rounded-full px-2.5 py-0.5 text-keterangan font-semibold uppercase',
                             p.metode_bayar === 'cod'
                               ? 'bg-tanah-lembut text-tanah border border-tanah/30'
-                              : 'bg-daun-lembut text-daun-tua border border-daun/30'
+                              : 'bg-daun-lembut text-daun-tua border border-daun/30',
                           )}
                         >
                           {p.metode_bayar === 'cod' ? 'COD (bayar di tempat)' : 'Bayar di aplikasi'}
@@ -618,10 +651,10 @@ export function HalamanStokPetani() {
                             p.status === 'menunggu'
                               ? 'bg-tanah-lembut text-tanah'
                               : p.status === 'diterima' || p.status === 'dikirim'
-                              ? 'bg-daun-lembut text-daun-tua'
-                              : p.status === 'selesai'
-                              ? 'bg-daun text-putih'
-                              : 'bg-tomat/10 text-tomat'
+                                ? 'bg-daun-lembut text-daun-tua'
+                                : p.status === 'selesai'
+                                  ? 'bg-daun text-putih'
+                                  : 'bg-tomat/10 text-tomat',
                           )}
                         >
                           {p.status}
@@ -636,7 +669,9 @@ export function HalamanStokPetani() {
                       </div>
 
                       <div className="mt-1 text-keterangan text-teks-pendukung">
-                        <p>Pembeli: <strong>{p.nama_pembeli ?? 'Pembeli'}</strong></p>
+                        <p>
+                          Pembeli: <strong>{p.nama_pembeli ?? 'Pembeli'}</strong>
+                        </p>
                         <p>Alamat antar: {p.alamat_antar}</p>
                         {p.alasan_batal ? (
                           <p className="text-tomat mt-0.5">Alasan: {p.alasan_batal}</p>
@@ -658,7 +693,10 @@ export function HalamanStokPetani() {
                           <button
                             type="button"
                             onClick={() => {
-                              const alasan = prompt('Alasan menolak pesanan:', 'Stok tidak memadai');
+                              const alasan = prompt(
+                                'Alasan menolak pesanan:',
+                                'Stok tidak memadai',
+                              );
                               if (alasan) tolakPesanan.mutate({ id: p.id, alasan });
                             }}
                             disabled={tolakPesanan.isPending}

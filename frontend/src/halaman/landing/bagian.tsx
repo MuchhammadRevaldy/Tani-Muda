@@ -5,12 +5,7 @@
  * bukit sebagai pemisah. Angka dari konfigurasi dan fungsi src/lib (D-08). Gambar hanya aset yang
  * sudah ada di public/ (ilustrasi, lencana, foto komoditas).
  */
-import {
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChipStatus } from '../../komponen/chip-status';
 import { cx } from '../../komponen/gabung-kelas';
@@ -398,7 +393,9 @@ export function CaraKerja({ d }: { d: DataLanding }) {
                   >
                     {l.judul}
                   </h3>
-                  <p className={cx('m-0', aktif ? 'font-semibold text-teks' : 'text-teks-pendukung')}>
+                  <p
+                    className={cx('m-0', aktif ? 'font-semibold text-teks' : 'text-teks-pendukung')}
+                  >
                     {l.isi}
                   </p>
                 </div>
@@ -413,7 +410,13 @@ export function CaraKerja({ d }: { d: DataLanding }) {
 
 // ---------------------------------------------------------------- Fitur pendukung
 
-const LEVEL = ['level-benih', 'level-tunas', 'level-daun', 'level-berbunga', 'level-panen-raya'] as const;
+const LEVEL = [
+  'level-benih',
+  'level-tunas',
+  'level-daun',
+  'level-berbunga',
+  'level-panen-raya',
+] as const;
 
 type FiturKartu = Exclude<(typeof FITUR_LANDING)[number], 'level'>;
 
@@ -476,7 +479,10 @@ export function BagianFitur() {
                     <Ikon nama={IKON_FITUR[f]} ukuran={24} tebal={1.9} />
                   </span>
                   {f === 'deteksi' ? (
-                    <span aria-hidden="true" className="kilat absolute inset-0 bg-putih opacity-0" />
+                    <span
+                      aria-hidden="true"
+                      className="kilat absolute inset-0 bg-putih opacity-0"
+                    />
                   ) : null}
                   {f === 'chat' ? (
                     <span
@@ -673,7 +679,10 @@ export function AjakanPenutup() {
         {/* Kilau tipis menyapu tombol, tombol terangkat dengan bayangan cahaya token [AG-56]. */}
         <Link
           to="/masuk?peran=petani"
-          className={cx(kelasTombol('utama', true), 'kilau-tombol md:w-auto hover:-translate-y-0.5')}
+          className={cx(
+            kelasTombol('utama', true),
+            'kilau-tombol md:w-auto hover:-translate-y-0.5',
+          )}
         >
           {t.mulaiPetani}
         </Link>

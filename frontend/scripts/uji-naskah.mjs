@@ -342,19 +342,22 @@ async function naskah(page, langkah) {
 export const NOMOR_PETANI_BARU = '0857 0000 1001';
 const NOMOR_PEMBELI_BARU = '0857 0000 2001';
 
-/** Masuk dengan nomor belum terdaftar: kode dari panel Kode uji, lalu setuju privasi. */
+/** Daftar akun baru (username, email, nomor, sandi, setuju privasi), lalu kode dari panel Kode uji. */
 async function masukNomorBaru(page, nomor) {
-  await page.goto(`${URL_DASAR}/masuk`);
+  const nama = `uji${nomor.replace(/\D/g, '').slice(-4)}`;
+  await page.goto(`${URL_DASAR}/daftar`);
+  await page.getByLabel('Username').fill(nama);
+  await page.getByLabel('Email').fill(`${nama}@contoh.id`);
   await page.getByLabel('Nomor HP').fill(nomor);
-  await klik(page, 'Kirim kode');
+  await page.getByLabel('Sandi', { exact: true }).fill('rahasia-123');
+  await page.getByLabel('Ulangi sandi').fill('rahasia-123');
+  await page.getByLabel('Saya setuju dengan kebijakan privasi Tani Muda').check();
+  await klik(page, 'Daftar');
   const panel = page.getByText(/Kode uji: \d{6}/).first();
   await panel.waitFor({ timeout: TUNGGU });
   const kode = (await panel.textContent()).match(/\d{6}/)[0];
   await page.getByLabel('Angka ke-1').click();
   await page.keyboard.type(kode);
-  await klik(page, 'Masuk');
-  await lihat(page, 'Nomor ini belum punya akun');
-  await page.getByLabel('Saya setuju dengan kebijakan privasi Tani Muda').check();
   await klik(page, 'Masuk');
   await page.getByRole('heading', { name: 'Lengkapi akun' }).waitFor({ timeout: TUNGGU });
 }
@@ -367,7 +370,10 @@ async function pilihWilayahKlaten(page, prefix) {
   if (await inputCari.isVisible().catch(() => false)) {
     await inputCari.fill('Klaten');
   }
-  await page.getByRole('option', { name: /Klaten/i }).first().click();
+  await page
+    .getByRole('option', { name: /Klaten/i })
+    .first()
+    .click();
 
   const kec = page.locator(`#${prefix}-kecamatan-tombol`);
   await kec.waitFor({ state: 'visible', timeout: TUNGGU });
@@ -375,7 +381,10 @@ async function pilihWilayahKlaten(page, prefix) {
   if (await inputCari.isVisible().catch(() => false)) {
     await inputCari.fill('Delanggu');
   }
-  await page.getByRole('option', { name: /Delanggu/i }).first().click();
+  await page
+    .getByRole('option', { name: /Delanggu/i })
+    .first()
+    .click();
 
   const desa = page.locator(`#${prefix}-desa-tombol`);
   await desa.waitFor({ state: 'visible', timeout: TUNGGU });
@@ -383,7 +392,10 @@ async function pilihWilayahKlaten(page, prefix) {
   if (await inputCari.isVisible().catch(() => false)) {
     await inputCari.fill('Delanggu');
   }
-  await page.getByRole('option', { name: /Delanggu/i }).first().click();
+  await page
+    .getByRole('option', { name: /Delanggu/i })
+    .first()
+    .click();
 }
 
 /** Lengkapi akun sebagai petani di desa pilot (nama dan desa sama dengan naskah demo). */
@@ -398,7 +410,7 @@ async function pilihPeranPetani(page) {
 /** Daftar petani baru sampai siklus pertama (T4.33, T4.34, T4.36a). */
 async function daftarPetani(page, langkah) {
   await langkah('0. Atur ulang data demo', () => aturUlang(page));
-  await langkah('1. Masuk dengan nomor baru dan setuju privasi', () =>
+  await langkah('1. Daftar akun baru dan setuju privasi', () =>
     masukNomorBaru(page, NOMOR_PETANI_BARU),
   );
   await langkah('2. Pilih peran petani dan desa', () => pilihPeranPetani(page));
@@ -434,7 +446,7 @@ async function daftarPetani(page, langkah) {
 /** Daftar pembeli baru sampai data usaha menunggu verifikasi (T4.28, T4.33, T4.34). */
 async function daftarPembeli(page, langkah) {
   await langkah('0. Atur ulang data demo', () => aturUlang(page));
-  await langkah('1. Masuk dengan nomor baru dan setuju privasi', () =>
+  await langkah('1. Daftar akun baru dan setuju privasi', () =>
     masukNomorBaru(page, NOMOR_PEMBELI_BARU),
   );
   await langkah('2. Pilih peran pembeli', async () => {
@@ -670,45 +682,54 @@ async function navigasiPembeliHp(page, langkah) {
     const tombolMenuAkun = page.locator('#tombol-menu-akun-pembeli');
     await tombolMenuAkun.waitFor({ state: 'visible', timeout: TUNGGU });
     await tombolMenuAkun.click();
-    await page.getByRole('menuitem', { name: 'Profil' }).waitFor({ state: 'visible', timeout: TUNGGU });
-    await page.getByRole('menuitem', { name: 'Riwayat' }).waitFor({ state: 'visible', timeout: TUNGGU });
-    await page.getByRole('menuitem', { name: 'Keluar' }).waitFor({ state: 'visible', timeout: TUNGGU });
+    await page
+      .getByRole('menuitem', { name: 'Profil' })
+      .waitFor({ state: 'visible', timeout: TUNGGU });
+    await page
+      .getByRole('menuitem', { name: 'Riwayat' })
+      .waitFor({ state: 'visible', timeout: TUNGGU });
+    await page
+      .getByRole('menuitem', { name: 'Keluar' })
+      .waitFor({ state: 'visible', timeout: TUNGGU });
   });
-  await langkah('4. Chatbot di 390px (buka, ketik halo, ketuk contoh pertanyaan, tutup)', async () => {
-    const tombolChatbot = page.locator('#tombol-buka-chatbot');
-    const adaChatbot = await tombolChatbot.isVisible().catch(() => false);
-    if (!adaChatbot) {
+  await langkah(
+    '4. Chatbot di 390px (buka, ketik halo, ketuk contoh pertanyaan, tutup)',
+    async () => {
+      const tombolChatbot = page.locator('#tombol-buka-chatbot');
+      const adaChatbot = await tombolChatbot.isVisible().catch(() => false);
+      if (!adaChatbot) {
+        await page.setViewportSize({ width: LEBAR, height: LEBAR === 390 ? 844 : 900 });
+        return;
+      }
+      await tombolChatbot.click();
+
+      const panel = page.locator('#panel-chatbot');
+      await panel.waitFor({ state: 'visible', timeout: TUNGGU });
+
+      const centang = panel.locator('input[type="checkbox"]');
+      if (await centang.isVisible()) {
+        await centang.check();
+        await klik(page, 'Saya Setuju & Mulai Tanya');
+      }
+
+      const input = page.locator('#input-chatbot');
+      await input.waitFor({ state: 'visible', timeout: TUNGGU });
+      await input.fill('halo');
+      await page.locator('#tombol-kirim-chatbot').click();
+      await lihat(page, /Halo! Senang bisa menyapa Anda/);
+
+      await klik(page, /Kapan pupuk pertama sawi\?/);
+      await lihat(page, /Kapan pupuk pertama sawi\?/);
+      await page.waitForTimeout(600);
+
+      const tombolTutup = page.locator('#tombol-tutup-chatbot');
+      await tombolTutup.waitFor({ state: 'visible', timeout: TUNGGU });
+      await tombolTutup.click();
+      await panel.waitFor({ state: 'hidden', timeout: TUNGGU });
+
       await page.setViewportSize({ width: LEBAR, height: LEBAR === 390 ? 844 : 900 });
-      return;
-    }
-    await tombolChatbot.click();
-
-    const panel = page.locator('#panel-chatbot');
-    await panel.waitFor({ state: 'visible', timeout: TUNGGU });
-
-    const centang = panel.locator('input[type="checkbox"]');
-    if (await centang.isVisible()) {
-      await centang.check();
-      await klik(page, 'Saya Setuju & Mulai Tanya');
-    }
-
-    const input = page.locator('#input-chatbot');
-    await input.waitFor({ state: 'visible', timeout: TUNGGU });
-    await input.fill('halo');
-    await page.locator('#tombol-kirim-chatbot').click();
-    await lihat(page, /Halo! Senang bisa menyapa Anda/);
-
-    await klik(page, /Kapan pupuk pertama sawi\?/);
-    await lihat(page, /Kapan pupuk pertama sawi\?/);
-    await page.waitForTimeout(600);
-
-    const tombolTutup = page.locator('#tombol-tutup-chatbot');
-    await tombolTutup.waitFor({ state: 'visible', timeout: TUNGGU });
-    await tombolTutup.click();
-    await panel.waitFor({ state: 'hidden', timeout: TUNGGU });
-
-    await page.setViewportSize({ width: LEBAR, height: LEBAR === 390 ? 844 : 900 });
-  });
+    },
+  );
 }
 
 // ---------------------------------------------------------------- skenario rekaman teaser

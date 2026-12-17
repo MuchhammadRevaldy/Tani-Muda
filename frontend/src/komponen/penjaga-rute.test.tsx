@@ -63,11 +63,16 @@ describe('PenjagaRute (T4.01)', () => {
 
   it('pengguna baru tanpa peran diarahkan ke pilih peran; yang sudah berperan tidak bisa membukanya', async () => {
     await buka('/beranda', async (t) => {
-      await t.klien.akun.kirimOtp({ nomor_hp: '085700000009' });
-      await t.klien.akun.verifikasiOtp({
+      await t.klien.akun.daftar({
+        username: 'pengguna.baru',
+        email: 'baru@contoh.id',
         nomor_hp: '085700000009',
-        kode: t.kontrol.kodeUji('+6285700000009') as string,
+        sandi: 'rahasia-123',
         setuju_privasi: true,
+      });
+      await t.klien.akun.verifikasiOtp({
+        email: 'baru@contoh.id',
+        kode: t.kontrol.kodeUji('baru@contoh.id') as string,
       });
     });
     expect(await screen.findByText('halaman pilih peran')).toBeInTheDocument();

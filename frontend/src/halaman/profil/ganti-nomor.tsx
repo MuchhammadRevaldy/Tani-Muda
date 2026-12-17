@@ -133,7 +133,7 @@ export function DialogGantiNomor({
         ) : null}
         {PanelPengembangan && terkirim ? (
           <Suspense fallback={null}>
-            <PanelPengembangan nomorHp={terkirim.nomor} />
+            <PanelPengembangan email={terkirim.nomor} jenis="nomor" />
           </Suspense>
         ) : null}
         <Tombol type="submit" penuh disabled={kirim.isPending || ganti.isPending}>

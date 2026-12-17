@@ -123,12 +123,13 @@ export function BarisItem({
   ) : (
     <Uang nilai={subtotal} />
   );
-  const tombolMerek = onPilihMerek && !dilewati ? (
-    <button type="button" onClick={onPilihMerek} className={tautanAksi}>
-      <Ikon nama="label" ukuran={20} />
-      {item.merek ? t.gantiMerek : t.pilihMerek}
-    </button>
-  ) : null;
+  const tombolMerek =
+    onPilihMerek && !dilewati ? (
+      <button type="button" onClick={onPilihMerek} className={tautanAksi}>
+        <Ikon nama="label" ukuran={20} />
+        {item.merek ? t.gantiMerek : t.pilihMerek}
+      </button>
+    ) : null;
   const tombolHapus = onHapus ? (
     <button type="button" onClick={onHapus} className={cx(tautanAksi, 'text-tomat-teks')}>
       <Ikon nama="hapus" ukuran={20} />
@@ -161,7 +162,12 @@ export function BarisItem({
 
   if (lebar) {
     return (
-      <div className={cx("grid grid-cols-12 items-start gap-3 py-4 [&+&]:border-t [&+&]:border-garis", dilewati && "opacity-60")}>
+      <div
+        className={cx(
+          'grid grid-cols-12 items-start gap-3 py-4 [&+&]:border-t [&+&]:border-garis',
+          dilewati && 'opacity-60',
+        )}
+      >
         <div className="col-span-4 flex min-w-0 flex-col gap-1">
           {item.asal === 'tambahan' ? (
             <KolomIsian
@@ -172,7 +178,7 @@ export function BarisItem({
               onChange={(e) => onUbah({ nama: e.target.value })}
             />
           ) : (
-            <span className={cx("font-semibold", dilewati && "line-through")}>
+            <span className={cx('font-semibold', dilewati && 'line-through')}>
               {t.namaJumlah(item.nama, angkaJumlah(item.jumlah), item.satuan)}
             </span>
           )}
@@ -212,9 +218,14 @@ export function BarisItem({
   }
 
   return (
-    <div className={cx("flex flex-col gap-1 px-4 py-4 [&+&]:border-t [&+&]:border-garis", dilewati && "opacity-60")}>
+    <div
+      className={cx(
+        'flex flex-col gap-1 px-4 py-4 [&+&]:border-t [&+&]:border-garis',
+        dilewati && 'opacity-60',
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
-        <span className={cx("font-semibold", dilewati && "line-through")}>
+        <span className={cx('font-semibold', dilewati && 'line-through')}>
           {t.namaJumlah(nama, angkaJumlah(item.jumlah), item.satuan)}
         </span>
         <span className="flex-none">{subtotalTampil}</span>

@@ -11,11 +11,7 @@ import { useKomoditas, useMetode, useResepMentor, useSimpanResep } from '../../a
 import type { DasarDosis, ResepTanam, TipeTugas } from '../../api/tipe';
 import { Ikon } from '../../komponen/ikon';
 import { Kartu } from '../../komponen/kartu';
-import {
-  KolomIsian,
-  KolomTeks,
-  PesanKolom,
-} from '../../komponen/kolom-isian';
+import { KolomIsian, KolomTeks, PesanKolom } from '../../komponen/kolom-isian';
 import { PilihanDropdown } from '../../komponen/pilihan-dropdown';
 import { Kepala, Sel, Tabel } from '../../komponen/tabel';
 import { Tombol } from '../../komponen/tombol';

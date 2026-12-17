@@ -24,37 +24,41 @@ async function buka(alamat: string, siapkan?: (t: Tiruan) => Promise<void>) {
   return { t, router };
 }
 
-async function isiKode(t: Tiruan, nomorNormal: string) {
-  const kode = t.kontrol.kodeUji(nomorNormal) as string;
+async function isiKode(kode: string) {
   await userEvent.click(screen.getByLabelText('Angka ke-1'));
   await userEvent.paste(kode);
 }
 
-describe('Masuk (T4.33)', () => {
-  it('nomor tidak valid ditolak dengan pesan', async () => {
+/** Pengguna baru yang sudah daftar dan memastikan email (belum memilih peran). */
+async function daftarBaru(x: Tiruan) {
+  await x.klien.akun.daftar({
+    username: 'rina.agustina',
+    email: 'rina@contoh.id',
+    nomor_hp: '0857 1234 5678',
+    sandi: 'rahasia-123',
+    setuju_privasi: true,
+  });
+  await x.klien.akun.verifikasiOtp({
+    email: 'rina@contoh.id',
+    kode: x.kontrol.kodeUji('rina@contoh.id') as string,
+  });
+}
+
+describe('Masuk (username/email, sandi, lalu OTP email)', () => {
+  it('isian kosong dan sandi salah ditolak dengan pesan', async () => {
     await buka('/masuk');
-    await userEvent.type(await screen.findByLabelText('Nomor HP'), '12345');
-    await userEvent.click(screen.getByRole('button', { name: 'Kirim kode' }));
-    expect(await screen.findByText(/Nomor HP belum benar/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Masuk' }));
+    expect(await screen.findByText('Isi username atau email dulu')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Username atau email'), 'petani-arif');
+    await userEvent.type(screen.getByLabelText('Sandi'), 'salah-sekali');
+    await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
+    expect(await screen.findByText('Username, email, atau sandi salah')).toBeInTheDocument();
   });
 
-  it('kode salah ditolak; kode benar masuk ke beranda petani yang lama', async () => {
-    const { t, router } = await buka('/masuk');
-    await userEvent.type(await screen.findByLabelText('Nomor HP'), '0812 0000 0001');
-    await userEvent.click(screen.getByRole('button', { name: 'Kirim kode' }));
-    expect(
-      await screen.findByText('Kode sudah dikirim lewat SMS ke nomor ini.'),
-    ).toBeInTheDocument();
-
-    const benar = t.kontrol.kodeUji('+6281200000001') as string;
-    const salah = benar === '000000' ? '111111' : '000000';
-    await userEvent.click(screen.getByLabelText('Angka ke-1'));
-    await userEvent.paste(salah);
-    await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Kode salah');
-
-    await userEvent.click(screen.getByLabelText('Angka ke-1'));
-    await userEvent.paste(benar);
+  it('akun demo langsung masuk dengan sandi demo, tanpa kode', async () => {
+    const { router } = await buka('/masuk');
+    await userEvent.type(await screen.findByLabelText('Username atau email'), 'petani-arif');
+    await userEvent.type(screen.getByLabelText('Sandi'), 'tanimuda123');
     await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
     expect(
       await screen.findByRole('heading', { name: /^Selamat (pagi|siang|sore|malam), Arif$/ }),
@@ -62,45 +66,89 @@ describe('Masuk (T4.33)', () => {
     expect(router.state.location.pathname).toBe('/beranda');
   });
 
-  // Alur pendaftaran dipecah dua tes supaya tiap tes pendek (D-43): masuk dan persetujuan privasi,
-  // lalu pilih peran dan desa mulai dari pengguna baru yang sudah terverifikasi.
-  it('pengguna baru wajib setuju privasi sebelum masuk ke Lengkapi akun', async () => {
-    const { t, router } = await buka('/masuk');
-    await userEvent.type(await screen.findByLabelText('Nomor HP'), '0857 1234 5678');
-    await userEvent.click(screen.getByRole('button', { name: 'Kirim kode' }));
-    await screen.findByText('Kode sudah dikirim lewat SMS ke nomor ini.');
-    await isiKode(t, '+6285712345678');
-
-    await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
-    expect(await screen.findByText('Nomor ini belum punya akun')).toBeInTheDocument();
-    // Tanpa centang tetap ditolak.
+  it('akun biasa: sandi benar lalu kode dari email; kode salah ditolak', async () => {
+    const { t, router } = await buka('/masuk', async (x) => {
+      await daftarBaru(x);
+      await x.klien.akun.keluar();
+    });
+    await userEvent.type(await screen.findByLabelText('Username atau email'), 'rina@contoh.id');
+    await userEvent.type(screen.getByLabelText('Sandi'), 'rahasia-123');
     await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
     expect(
-      await screen.findByText('Centang persetujuan kebijakan privasi dulu'),
+      await screen.findByRole('heading', { name: 'Masukkan kode dari email' }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/ri•+@contoh.id/)).toBeInTheDocument();
+    const benar = t.kontrol.kodeUji('rina@contoh.id') as string;
+    await isiKode(benar === '000000' ? '111111' : '000000');
+    await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Kode salah');
+    await isiKode(benar);
+    await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
+    expect(await screen.findByRole('heading', { name: 'Lengkapi akun' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/pilih-peran');
+  });
+});
 
-    // Teks draf bisa dibaca dan ditandai draf.
+describe('Daftar dan Lupa sandi', () => {
+  it('daftar: isian diperiksa, privasi wajib, lalu kode email membuka Lengkapi akun', async () => {
+    const { t, router } = await buka('/daftar');
+    await userEvent.click(await screen.findByRole('button', { name: 'Daftar' }));
+    expect(screen.getByText(/Username 3–30 karakter/)).toBeInTheDocument();
+    expect(screen.getByText('Centang persetujuan kebijakan privasi dulu')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Username'), 'petani-arif');
+    await userEvent.type(screen.getByLabelText('Email'), 'rina@contoh.id');
+    await userEvent.type(screen.getByLabelText('Nomor HP'), '0857 1234 5678');
+    await userEvent.type(screen.getByLabelText('Sandi'), 'rahasia-123');
+    await userEvent.type(screen.getByLabelText('Ulangi sandi'), 'rahasia-124');
+    await userEvent.click(screen.getByLabelText('Saya setuju dengan kebijakan privasi Tani Muda'));
+    await userEvent.click(screen.getByRole('button', { name: 'Daftar' }));
+    expect(screen.getByText('Sandi dan ulangi sandi belum sama')).toBeInTheDocument();
+
+    // Teks draf kebijakan privasi bisa dibaca.
     await userEvent.click(screen.getByRole('button', { name: 'Baca kebijakan privasi (draf)' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Draf: menunggu tinjauan/)).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
 
-    await userEvent.click(screen.getByLabelText('Saya setuju dengan kebijakan privasi Tani Muda'));
+    await userEvent.clear(screen.getByLabelText('Ulangi sandi'));
+    await userEvent.type(screen.getByLabelText('Ulangi sandi'), 'rahasia-123');
+    await userEvent.click(screen.getByRole('button', { name: 'Daftar' }));
+    expect(await screen.findByText(/Username ini sudah dipakai/)).toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText('Username'));
+    await userEvent.type(screen.getByLabelText('Username'), 'rina.agustina');
+    await userEvent.click(screen.getByRole('button', { name: 'Daftar' }));
+    expect(await screen.findByRole('heading', { name: 'Pastikan emailmu' })).toBeInTheDocument();
+    await isiKode(t.kontrol.kodeUji('rina@contoh.id') as string);
     await userEvent.click(screen.getByRole('button', { name: 'Masuk' }));
     expect(await screen.findByRole('heading', { name: 'Lengkapi akun' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/pilih-peran');
-    expect((await t.klien.akun.ambil())?.pengguna.setuju_privasi_pada).not.toBeNull();
+    const akun = await t.klien.akun.ambil();
+    expect(akun?.pengguna).toMatchObject({ username: 'rina.agustina', email: 'rina@contoh.id' });
+    expect(akun?.pengguna.setuju_privasi_pada).not.toBeNull();
+  });
+
+  it('lupa sandi: kode ke email, sandi baru, lalu masuk dengan sandi baru', async () => {
+    const { t, router } = await buka('/masuk', async (x) => {
+      await daftarBaru(x);
+      await x.klien.akun.keluar();
+    });
+    await userEvent.click(await screen.findByRole('link', { name: 'Lupa sandi?' }));
+    await userEvent.type(await screen.findByLabelText('Email'), 'rina@contoh.id');
+    await userEvent.click(screen.getByRole('button', { name: 'Kirim kode' }));
+    expect(await screen.findByRole('heading', { name: 'Buat sandi baru' })).toBeInTheDocument();
+    await isiKode(t.kontrol.kodeUjiSandi('rina@contoh.id') as string);
+    await userEvent.type(screen.getByLabelText('Sandi baru'), 'sandi-baru-99');
+    await userEvent.click(screen.getByRole('button', { name: 'Simpan sandi baru' }));
+    expect(await screen.findByText(/Sandi baru tersimpan/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/masuk');
+    const r = await t.klien.akun.masuk({ identitas: 'rina.agustina', sandi: 'sandi-baru-99' });
+    expect(r.perlu_otp).toBe(true);
   });
 
   it('pengguna baru memilih peran petani dengan desa (T4.34)', async () => {
-    const { t, router } = await buka('/pilih-peran', async (x) => {
-      await x.klien.akun.kirimOtp({ nomor_hp: '0857 1234 5678' });
-      await x.klien.akun.verifikasiOtp({
-        nomor_hp: '+6285712345678',
-        kode: x.kontrol.kodeUji('+6285712345678') as string,
-        setuju_privasi: true,
-      });
-    });
+    const { t, router } = await buka('/pilih-peran', daftarBaru);
     expect(await screen.findByRole('heading', { name: 'Lengkapi akun' })).toBeInTheDocument();
     // Admin tidak bisa dipilih sendiri.
     expect(screen.queryByRole('radio', { name: /^Admin/ })).not.toBeInTheDocument();
@@ -119,7 +167,9 @@ describe('Masuk (T4.33)', () => {
       const selectDesa = screen.getByLabelText('Desa / Kelurahan') as HTMLSelectElement;
       expect(selectDesa.options.length).toBeGreaterThan(0);
     });
-    fireEvent.change(screen.getByLabelText('Desa / Kelurahan'), { target: { value: '33.10.16.2013' } });
+    fireEvent.change(screen.getByLabelText('Desa / Kelurahan'), {
+      target: { value: '33.10.16.2013' },
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Simpan dan lanjut' }));
     expect(await screen.findByText('Mulai siklus tanam pertamamu')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/beranda');

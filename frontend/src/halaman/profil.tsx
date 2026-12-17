@@ -180,6 +180,8 @@ function KartuAkun({ p }: { p: Pengguna }) {
   return (
     <KartuDaftar judul={t.akun}>
       <Baris label={t.nama} nilai={p.nama} ke="/profil/ubah" />
+      <Baris label={t.username} nilai={p.username} />
+      <Baris label={t.email} nilai={<span className="break-all">{p.email}</span>} />
       <Baris
         label={t.nomorHp}
         nilai={<span className="tabular-nums">{tampilNomorHp(p.nomor_hp)}</span>}

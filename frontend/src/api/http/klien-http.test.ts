@@ -71,13 +71,14 @@ describe('klien HTTP (T6.01)', () => {
 
   it('galat kontrak menjadi GalatApi dengan kode, pesan, rincian, dan coba lagi', async () => {
     const p = fetchPalsu({
-      'POST /api/v1/auth/otp/kirim': [
+      'POST /api/v1/auth/masuk': [
         [429, { galat: { kode: 'TERLALU_SERING', pesan: 'Tunggu', coba_lagi_dalam: 42 } }],
-        [422, { galat: { kode: 'VALIDASI', pesan: 'Salah', rincian: { nomor_hp: ['x'] } } }],
+        [422, { galat: { kode: 'VALIDASI', pesan: 'Salah', rincian: { identitas: ['x'] } } }],
       ],
     });
     const { klien } = buatKlienHttp({ fetch: p.f, bacaCookie: (n) => p.cookie.get(n) ?? null });
-    const g1 = await klien.akun.kirimOtp({ nomor_hp: '0812' }).catch((x: unknown) => x);
+    const masuk = { identitas: 'arif', sandi: 'rahasia-123' };
+    const g1 = await klien.akun.masuk(masuk).catch((x: unknown) => x);
     expect(g1).toBeInstanceOf(GalatApi);
     expect(g1).toMatchObject({
       kode: 'TERLALU_SERING',
@@ -85,8 +86,8 @@ describe('klien HTTP (T6.01)', () => {
       cobaLagiDalam: 42,
       message: 'Tunggu',
     });
-    const g2 = await klien.akun.kirimOtp({ nomor_hp: '0812' }).catch((x: unknown) => x);
-    expect(g2).toMatchObject({ kode: 'VALIDASI', rincian: { nomor_hp: ['x'] } });
+    const g2 = await klien.akun.masuk(masuk).catch((x: unknown) => x);
+    expect(g2).toMatchObject({ kode: 'VALIDASI', rincian: { identitas: ['x'] } });
   });
 
   it('419 diulang sekali setelah meminta cookie CSRF baru', async () => {
@@ -141,23 +142,18 @@ describe('klien HTTP (T6.01)', () => {
     await expect(b.klien.lahan.daftar()).rejects.toMatchObject({ kode: 'GALAT_SERVER' });
   });
 
-  it('mode demo: pengguna uji dimuat dan kode uji diambil setelah kirim OTP (kontrak 3.13)', async () => {
+  it('mode demo: pengguna uji dimuat dan kode uji diambil setelah kode dikirim (kontrak 3.13)', async () => {
+    const tantangan = {
+      email: 'arif@contoh.id',
+      kirim_ulang_dalam_detik: 60,
+      kedaluwarsa_dalam_detik: 300,
+    };
     const p = fetchPalsu({
       'GET /api/v1/demo/pengguna': [
         [200, { data: [{ id: 'petani-arif', nama: 'Arif', peran: 'petani', keterangan: 'k' }] }],
       ],
-      'POST /api/v1/auth/otp/kirim': [
-        [
-          200,
-          {
-            data: {
-              nomor_hp: '+6281200000001',
-              kirim_ulang_dalam_detik: 60,
-              kedaluwarsa_dalam_detik: 300,
-            },
-          },
-        ],
-      ],
+      'POST /api/v1/auth/masuk': [[200, { data: { perlu_otp: true, tantangan } }]],
+      'POST /api/v1/auth/sandi/lupa': [[200, { data: tantangan }]],
       'GET /api/v1/demo/kode-otp': [[200, { data: { kode: '123456' } }]],
       'POST /api/v1/demo/masuk': [[200, { data: {} }]],
       'POST /api/v1/demo/atur-ulang': [[204, null]],
@@ -165,9 +161,17 @@ describe('klien HTTP (T6.01)', () => {
     const h = buatKlienHttp({ fetch: p.f, bacaCookie: (n) => p.cookie.get(n) ?? null, demo: true });
     await h.muatDemo();
     expect(h.kontrol.penggunaUji().map((u) => u.id)).toEqual(['petani-arif']);
-    expect(h.kontrol.kodeUji('+6281200000001')).toBeNull();
-    await h.klien.akun.kirimOtp({ nomor_hp: '081200000001' });
-    expect(h.kontrol.kodeUji('+6281200000001')).toBe('123456');
+    expect(h.kontrol.kodeUji('arif@contoh.id')).toBeNull();
+    await h.klien.akun.masuk({ identitas: 'arif', sandi: 'rahasia-123' });
+    expect(h.kontrol.kodeUji('arif@contoh.id')).toBe('123456');
+    expect(p.panggilan.find((x) => x.url.startsWith('/api/v1/demo/kode-otp'))?.url).toContain(
+      'tujuan=arif%40contoh.id',
+    );
+    // Kode atur ulang sandi disimpan terpisah dari kode masuk.
+    p.antre('GET /api/v1/demo/kode-otp', [200, { data: { kode: '777777' } }]);
+    await h.klien.akun.lupaSandi({ email: 'arif@contoh.id' });
+    expect(h.kontrol.kodeUjiSandi('arif@contoh.id')).toBe('777777');
+    expect(h.kontrol.kodeUji('arif@contoh.id')).toBe('123456');
     // Ganti nomor HP juga memakai kode uji (halaman Profil, T4.36).
     p.antre('POST /api/v1/akun/nomor-hp/otp', [
       200,
@@ -189,14 +193,14 @@ describe('klien HTTP (T6.01)', () => {
     await h.kontrol.aturUlang();
   });
 
-  it('di luar mode demo, kirim OTP tidak pernah meminta kode uji', async () => {
+  it('di luar mode demo, kirim kode tidak pernah meminta kode uji', async () => {
     const p = fetchPalsu({
       'POST /api/v1/auth/otp/kirim': [
         [
           200,
           {
             data: {
-              nomor_hp: '+6281200000001',
+              email: 'arif@contoh.id',
               kirim_ulang_dalam_detik: 60,
               kedaluwarsa_dalam_detik: 300,
             },
@@ -205,7 +209,7 @@ describe('klien HTTP (T6.01)', () => {
       ],
     });
     const h = buatKlienHttp({ fetch: p.f, bacaCookie: (n) => p.cookie.get(n) ?? null });
-    await h.klien.akun.kirimOtp({ nomor_hp: '081200000001' });
+    await h.klien.akun.kirimUlangOtp({ email: 'arif@contoh.id' });
     expect(p.panggilan.some((x) => x.url.includes('/demo/'))).toBe(false);
   });
 });

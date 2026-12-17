@@ -15,8 +15,13 @@ export interface Lingkungan {
   klien: KlienApi;
   /** Masuk sebagai pengguna data contoh (tiruan: langsung; HTTP: lewat OTP driver log). */
   masukSebagai(penggunaId: string): Promise<void>;
-  /** Kode OTP terakhir untuk nomor (tiruan: panel kode uji; HTTP: dibaca dari log). */
-  kodeOtp(nomorHp: string): Promise<string | null>;
+  /**
+   * Kode OTP terakhir (tiruan: panel kode uji; HTTP: dibaca dari log): email → kode masuk atau
+   * daftar, nomor HP → kode ganti nomor.
+   */
+  kodeOtp(tujuan: string): Promise<string | null>;
+  /** Kode OTP atur ulang sandi terakhir untuk email ini. */
+  kodeOtpSandi(email: string): Promise<string | null>;
   /** Majukan jam (ms). Bila tidak tersedia, tes yang butuh waktu dilewati. */
   majukanJam?: (ms: number) => void;
   /**
@@ -64,11 +69,26 @@ const kunci = (() => {
 const JPEG_1PX =
   'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDoKKKK+IPPP//Z';
 
+/** Sandi akun data contoh (tiruan: SANDI_DEMO; backend lokal: SANDI_AKUN_DEMO bawaan). */
+const SANDI_UJI = 'tanimuda123';
+
 export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
   describe(`kontrak API: ${nama}`, () => {
     let L: Lingkungan;
     let K: KlienApi;
     const masuk = (id: string) => L.masukSebagai(id);
+    /** Daftar akun baru lalu selesaikan kode OTP dari email; pengguna baru tanpa peran. */
+    async function daftarBaru(username: string, nomor_hp: string) {
+      const email = `${username}@contoh.id`;
+      await K.akun.daftar({
+        username,
+        email,
+        nomor_hp,
+        sandi: 'rahasia-123',
+        setuju_privasi: true,
+      });
+      return K.akun.verifikasiOtp({ email, kode: (await L.kodeOtp(email)) as string });
+    }
     beforeEach(async () => {
       L = await siapkan({ tampilkanResepContoh: true });
       K = L.klien;
@@ -102,63 +122,127 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
 
     // ------------------------------------------------------------ akun
     describe('akun', () => {
-      it('kirim OTP: nomor tidak valid ditolak; respons tidak memuat kode', async () => {
+      it('masuk: sandi salah ditolak; akun uji langsung masuk dengan username atau email', async () => {
         await harapGalat(
-          K.akun.kirimOtp({ nomor_hp: '021-123' }),
-          'NOMOR_HP_TIDAK_VALID',
-          422,
-          'nomor_hp',
+          K.akun.masuk({ identitas: 'petani-arif', sandi: 'salah-sekali' }),
+          'SANDI_SALAH',
+          401,
         );
-        const r = await K.akun.kirimOtp({ nomor_hp: '0812 0000 0001' });
-        expect(r).toEqual({
-          nomor_hp: '+6281200000001',
-          kirim_ulang_dalam_detik: 60,
-          kedaluwarsa_dalam_detik: 300,
-        });
-        const kode = await L.kodeOtp('+6281200000001');
-        expect(JSON.stringify(r)).not.toContain(kode as string);
-        await harapGalat(K.akun.kirimOtp({ nomor_hp: '081200000001' }), 'TERLALU_SERING', 429);
-      });
-      it('pengguna lama masuk dengan OTP; kode salah ditolak', async () => {
-        await K.akun.kirimOtp({ nomor_hp: '081200000001' });
-        const kode = (await L.kodeOtp('+6281200000001')) as string;
-        const salah = kode === '000000' ? '111111' : '000000';
         await harapGalat(
-          K.akun.verifikasiOtp({ nomor_hp: '081200000001', kode: salah }),
-          'OTP_SALAH',
-          422,
+          K.akun.masuk({ identitas: 'tidak-ada', sandi: SANDI_UJI }),
+          'SANDI_SALAH',
+          401,
         );
-        const r = await K.akun.verifikasiOtp({ nomor_hp: '081200000001', kode });
+        const r = await K.akun.masuk({ identitas: 'Petani-Arif', sandi: SANDI_UJI });
+        expect(r.perlu_otp).toBe(false);
+        if (r.perlu_otp) return;
         expect(r.pengguna_baru).toBe(false);
         expect(r.akun.pengguna).toMatchObject({
           id: 'petani-arif',
+          username: 'petani-arif',
+          email: 'petani-arif@contoh.tanimuda.id',
           peran: 'petani',
           zona_waktu: 'Asia/Jakarta',
         });
+        expect(JSON.stringify(r)).not.toMatch(/sandi/);
         expect((await K.akun.ambil())?.pengguna.id).toBe('petani-arif');
         await K.akun.keluar();
         expect(await K.akun.ambil()).toBeNull();
+        const lewatEmail = await K.akun.masuk({
+          identitas: 'petani-arif@contoh.tanimuda.id',
+          sandi: SANDI_UJI,
+        });
+        expect(lewatEmail.perlu_otp).toBe(false);
       });
-      it('pengguna baru wajib setuju privasi (D-30), lalu memilih peran dan desa', async () => {
-        await K.akun.kirimOtp({ nomor_hp: '085700000009' });
-        const kode = (await L.kodeOtp('+6285700000009')) as string;
+      it('masuk: 5 sandi salah berturut-turut membuat percobaan berikutnya ditahan', async () => {
+        for (let i = 0; i < 5; i++) {
+          await harapGalat(
+            K.akun.masuk({ identitas: 'petani-dewi', sandi: `salah-${i}-xx` }),
+            'SANDI_SALAH',
+          );
+        }
         await harapGalat(
-          K.akun.verifikasiOtp({ nomor_hp: '085700000009', kode }),
+          K.akun.masuk({ identitas: 'petani-dewi', sandi: SANDI_UJI }),
+          'TERLALU_SERING',
+          429,
+        );
+      });
+      it('daftar: isian divalidasi, username, email, dan nomor yang terpakai ditolak', async () => {
+        const g = await harapGalat(
+          K.akun.daftar({
+            username: 'a',
+            email: 'bukan-email',
+            nomor_hp: '021-123',
+            sandi: 'pendek',
+            setuju_privasi: false,
+          }),
           'VALIDASI',
           422,
-          'setuju_privasi',
         );
-        const r = await K.akun.verifikasiOtp({
+        expect(Object.keys(g.rincian).sort()).toEqual([
+          'email',
+          'nomor_hp',
+          'sandi',
+          'setuju_privasi',
+          'username',
+        ]);
+        const sah = {
+          username: 'siti.tani',
+          email: 'siti@contoh.id',
           nomor_hp: '085700000009',
-          kode,
+          sandi: 'rahasia-123',
+          setuju_privasi: true,
+        };
+        await harapGalat(
+          K.akun.daftar({ ...sah, username: 'petani-arif' }),
+          'USERNAME_DIPAKAI',
+          409,
+        );
+        await harapGalat(
+          K.akun.daftar({ ...sah, email: 'PETANI-ARIF@contoh.tanimuda.id' }),
+          'EMAIL_DIPAKAI',
+          409,
+        );
+        await harapGalat(
+          K.akun.daftar({ ...sah, nomor_hp: '081200000001' }),
+          'NOMOR_SUDAH_DIPAKAI',
+          409,
+        );
+      });
+      it('daftar: kode OTP ke email, lalu pengguna baru memilih peran dan desa (D-30)', async () => {
+        const t = await K.akun.daftar({
+          username: 'Siti.Tani',
+          email: 'Siti@Contoh.id',
+          nomor_hp: '0857 0000 0009',
+          sandi: 'rahasia-123',
           setuju_privasi: true,
         });
+        expect(t).toEqual({
+          email: 'siti@contoh.id',
+          kirim_ulang_dalam_detik: 60,
+          kedaluwarsa_dalam_detik: 300,
+        });
+        const kode = (await L.kodeOtp('siti@contoh.id')) as string;
+        expect(kode).toMatch(/^\d{6}$/);
+        expect(JSON.stringify(t)).not.toContain(kode);
+        await harapGalat(K.lahan.daftar(), 'BELUM_MASUK', 401);
+        const salah = kode === '000000' ? '111111' : '000000';
+        await harapGalat(
+          K.akun.verifikasiOtp({ email: 'siti@contoh.id', kode: salah }),
+          'OTP_SALAH',
+          422,
+        );
+        const r = await K.akun.verifikasiOtp({ email: 'siti@contoh.id', kode });
         expect(r.pengguna_baru).toBe(true);
         expect(r.akun.pengguna).toMatchObject({
+          username: 'siti.tani',
+          email: 'siti@contoh.id',
+          nomor_hp: '+6285700000009',
           peran: null,
           versi_privasi: 'draf-2026-10',
           zona_waktu: 'Asia/Jakarta',
         });
+        expect(r.akun.pengguna.email_terverifikasi_pada).not.toBeNull();
         expect(r.akun.pengguna.setuju_privasi_pada).not.toBeNull();
         await harapGalat(K.lahan.daftar(), 'PERAN_BELUM_DIPILIH', 403);
         await harapGalat(
@@ -182,6 +266,71 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
           'STATUS_TIDAK_SESUAI',
           409,
         );
+      });
+      it('akun biasa: sandi lalu OTP; kode tidak bisa dipakai tanpa sandi yang benar', async () => {
+        await daftarBaru('budi.baru', '085700000011');
+        await K.akun.keluar();
+        // Tanpa masuk tertunda (sandi belum dicek), kode apa pun tidak berlaku.
+        await harapGalat(
+          K.akun.verifikasiOtp({ email: 'budi.baru@contoh.id', kode: '123456' }),
+          'OTP_KEDALUWARSA',
+        );
+        await harapGalat(K.akun.kirimUlangOtp({ email: 'budi.baru@contoh.id' }), 'OTP_KEDALUWARSA');
+        if (L.majukanJam) L.majukanJam(61_000);
+        const r = await K.akun.masuk({ identitas: 'budi.baru', sandi: 'rahasia-123' });
+        expect(r.perlu_otp).toBe(true);
+        if (!r.perlu_otp) return;
+        expect(r.tantangan.email).toBe('budi.baru@contoh.id');
+        expect(await K.akun.ambil()).toBeNull();
+        const kode = (await L.kodeOtp('budi.baru@contoh.id')) as string;
+        const v = await K.akun.verifikasiOtp({ email: 'budi.baru@contoh.id', kode });
+        expect(v.akun.pengguna.username).toBe('budi.baru');
+        expect((await K.akun.ambil())?.pengguna.username).toBe('budi.baru');
+      });
+      it('lupa sandi: kode ke email, sandi baru berlaku dan sandi lama tidak', async () => {
+        await daftarBaru('rina.tani', '085700000012');
+        await K.akun.keluar();
+        // Email tidak terdaftar: jawaban sama, supaya daftar email tidak bisa ditebak.
+        expect(await K.akun.lupaSandi({ email: 'tidak.ada@contoh.id' })).toEqual({
+          email: 'tidak.ada@contoh.id',
+          kirim_ulang_dalam_detik: 60,
+          kedaluwarsa_dalam_detik: 300,
+        });
+        await K.akun.lupaSandi({ email: 'rina.tani@contoh.id' });
+        const kode = (await L.kodeOtpSandi('rina.tani@contoh.id')) as string;
+        expect(kode).toMatch(/^\d{6}$/);
+        // Kode atur ulang sandi tidak bisa dipakai untuk masuk.
+        await harapGalat(
+          K.akun.verifikasiOtp({ email: 'rina.tani@contoh.id', kode }),
+          'OTP_KEDALUWARSA',
+        );
+        await harapGalat(
+          K.akun.aturUlangSandi({ email: 'rina.tani@contoh.id', kode, sandi_baru: 'pendek' }),
+          'VALIDASI',
+          422,
+          'sandi_baru',
+        );
+        const salah = kode === '000000' ? '111111' : '000000';
+        await harapGalat(
+          K.akun.aturUlangSandi({
+            email: 'rina.tani@contoh.id',
+            kode: salah,
+            sandi_baru: 'sandi-baru-99',
+          }),
+          'OTP_SALAH',
+        );
+        await K.akun.aturUlangSandi({
+          email: 'rina.tani@contoh.id',
+          kode,
+          sandi_baru: 'sandi-baru-99',
+        });
+        await harapGalat(
+          K.akun.masuk({ identitas: 'rina.tani', sandi: 'rahasia-123' }),
+          'SANDI_SALAH',
+        );
+        if (L.majukanJam) L.majukanJam(61_000);
+        const r = await K.akun.masuk({ identitas: 'rina.tani@contoh.id', sandi: 'sandi-baru-99' });
+        expect(r.perlu_otp).toBe(true);
       });
       it('ubah profil: zona waktu divalidasi', async () => {
         await masuk('petani-arif');
@@ -239,14 +388,12 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
         );
         const akun = await K.akun.gantiNomorHp({ nomor_hp: '085711112222', kode });
         expect(akun.pengguna).toMatchObject({ id: 'petani-arif', nomor_hp: '+6285711112222' });
-        // Masuk berikutnya memakai nomor baru (kirim ulang ke nomor yang sama perlu jeda 60 detik).
-        if (!L.majukanJam) return;
-        L.majukanJam(61_000);
+        // Masuk berikutnya tetap dengan username dan sandi yang sama.
         await K.akun.keluar();
-        await K.akun.kirimOtp({ nomor_hp: '085711112222' });
-        const kodeMasuk = (await L.kodeOtp('+6285711112222')) as string;
-        const masukLagi = await K.akun.verifikasiOtp({ nomor_hp: '085711112222', kode: kodeMasuk });
-        expect(masukLagi.akun.pengguna.id).toBe('petani-arif');
+        const masukLagi = await K.akun.masuk({ identitas: 'petani-arif', sandi: SANDI_UJI });
+        expect(masukLagi.perlu_otp ? null : masukLagi.akun.pengguna.nomor_hp).toBe(
+          '+6285711112222',
+        );
       });
       it('catatan petani hanya untuk dirinya (D-03)', async () => {
         await masuk('petani-budi');
@@ -255,12 +402,7 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
         expect(await K.akun.catatanSaya()).toEqual([]);
       });
       it('profil pembeli baru menunggu verifikasi', async () => {
-        await K.akun.kirimOtp({ nomor_hp: '085700000010' });
-        await K.akun.verifikasiOtp({
-          nomor_hp: '085700000010',
-          kode: (await L.kodeOtp('+6285700000010')) as string,
-          setuju_privasi: true,
-        });
+        await daftarBaru('tono.warung', '085700000010');
         await K.akun.pilihPeran({ peran: 'pembeli', nama: 'Tono' });
         await harapGalat(
           K.akun.simpanProfilPembeli({

@@ -22,13 +22,7 @@ describe('AG-38: Urutan gambar di kartu dan detail stok', () => {
   });
 
   it('menampilkan foto bawaan komoditas dengan label "Foto contoh" jika tidak ada foto unggahan', () => {
-    render(
-      <GambarStok
-        foto={null}
-        komoditasId="sawi"
-        namaKomoditas="Sawi hijau"
-      />,
-    );
+    render(<GambarStok foto={null} komoditasId="sawi" namaKomoditas="Sawi hijau" />);
 
     const img = screen.getByRole('img');
     expect(img).toHaveAttribute('src', alamatFotoKomoditas('sawi'));
@@ -59,13 +53,7 @@ describe('AG-38: Urutan gambar di kartu dan detail stok', () => {
   });
 
   it('urutan cadangan: jika foto bawaan gagal (onError), beralih ke ilustrasi 3D komoditas', () => {
-    render(
-      <GambarStok
-        foto={null}
-        komoditasId="tomat"
-        namaKomoditas="Tomat"
-      />,
-    );
+    render(<GambarStok foto={null} komoditasId="tomat" namaKomoditas="Tomat" />);
 
     const img = screen.getByRole('img');
     expect(img).toHaveAttribute('src', alamatFotoKomoditas('tomat'));

@@ -15,7 +15,12 @@ export const useCatatanSaya = (aktif = true) =>
   q(kk('akun', 'catatan'), (k) => k.akun.catatanSaya(), aktif);
 export const useLevelPengguna = (aktif = true) =>
   q(kk('akun', 'level'), (k) => k.akun.level(), aktif);
-export const useKirimOtp = () => m((k, x: T.KirimOtpMasukan) => k.akun.kirimOtp(x), []);
+export const useDaftar = () => m((k, x: T.DaftarMasukan) => k.akun.daftar(x), []);
+export const useMasuk = () => m((k, x: T.MasukMasukan) => k.akun.masuk(x), ['akun']);
+export const useKirimUlangOtp = () => m((k, x: T.EmailMasukan) => k.akun.kirimUlangOtp(x), []);
+export const useLupaSandi = () => m((k, x: T.EmailMasukan) => k.akun.lupaSandi(x), []);
+export const useAturUlangSandi = () =>
+  m((k, x: T.AturUlangSandiMasukan) => k.akun.aturUlangSandi(x), []);
 export const useVerifikasiOtp = () =>
   m((k, x: T.VerifikasiOtpMasukan) => k.akun.verifikasiOtp(x), ['akun']);
 export const usePilihPeran = () => m((k, x: T.PilihPeranMasukan) => k.akun.pilihPeran(x), ['akun']);

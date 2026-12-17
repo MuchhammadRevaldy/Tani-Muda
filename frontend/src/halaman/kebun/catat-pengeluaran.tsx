@@ -93,11 +93,7 @@ export function DialogCatatPengeluaran({
           />
         ) : null}
         <InputRupiah label={t.nominal} nilai={nominal} onUbah={setNominal} />
-        <PilihTanggal
-          label={t.tanggal}
-          nilai={tanggal}
-          onChange={setTanggal}
-        />
+        <PilihTanggal label={t.tanggal} nilai={tanggal} onChange={setTanggal} />
         <div className="flex flex-col gap-2">
           <span className="font-medium">{t.fotoNota}</span>
           {foto ? (

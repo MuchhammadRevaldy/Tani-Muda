@@ -9,6 +9,8 @@ import { VERSI_DATA_CONTOH } from './data/muat-data';
 import { buatKlienAdmin, buatKlienMentor } from './fitur/admin';
 import {
   buatKlienAkun,
+  kunciMasuk,
+  kunciSandi,
   buatKlienBerkas,
   buatKlienNotifikasi,
   buatKlienWilayah,
@@ -90,7 +92,8 @@ export function buatKlienTiruan(opsi: OpsiKlienTiruan): KlienTiruan {
       k.db.sesi.pengguna_id = penggunaId;
       k.simpan();
     },
-    kodeUji: (nomorHp) => otp.kodeUji(nomorHp),
+    kodeUji: (tujuan) => otp.kodeUji(tujuan.includes('@') ? kunciMasuk(tujuan) : tujuan),
+    kodeUjiSandi: (email) => otp.kodeUji(kunciSandi(email)),
     async aturUlang() {
       penyimpanan.aturUlang();
     },

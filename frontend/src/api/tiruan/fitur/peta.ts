@@ -17,11 +17,16 @@ export function buatKlienPetaTiruan(k: Konteks): KlienPeta {
 
       // Cari petani aktif dengan lokasi yang diizinkan
       const petaniList = k.db.pengguna.pengguna.filter(
-        (p) => p.peran === 'petani' && p.tampil_di_peta && p.lokasi_kira_lintang != null && p.lokasi_kira_bujur != null,
+        (p) =>
+          p.peran === 'petani' &&
+          p.tampil_di_peta &&
+          p.lokasi_kira_lintang != null &&
+          p.lokasi_kira_bujur != null,
       );
 
       const stokList =
-        (k.db as unknown as { stok?: { stok?: import('../../tipe').StokRingkas[] } }).stok?.stok ?? [];
+        (k.db as unknown as { stok?: { stok?: import('../../tipe').StokRingkas[] } }).stok?.stok ??
+        [];
 
       return petaniList.map((p) => {
         const stokPetani = stokList
@@ -64,7 +69,10 @@ export async function perbaruiLokasiTiruan(k: Konteks, m: PermintaanPerbaruiLoka
     u.lokasi_kira_lintang = bulatkanLokasi(m.lintang);
     u.lokasi_kira_bujur = bulatkanLokasi(m.bujur);
     u.lokasi_diperbarui_pada = k.sekarangIso();
-    if (m.nama_tempat?.toLowerCase().includes('trucuk') || (u.lokasi_kira_lintang === -7.74 && u.lokasi_kira_bujur === 110.63)) {
+    if (
+      m.nama_tempat?.toLowerCase().includes('trucuk') ||
+      (u.lokasi_kira_lintang === -7.74 && u.lokasi_kira_bujur === 110.63)
+    ) {
       u.wilayah_id = '33.10.06.2003';
     }
   }

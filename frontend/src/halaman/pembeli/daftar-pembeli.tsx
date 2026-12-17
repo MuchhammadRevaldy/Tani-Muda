@@ -7,11 +7,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adalahGalatApi } from '../../api/galat';
-import {
-  useSimpanProfilPembeli,
-  useUnggahBerkas,
-  useWilayahSatu,
-} from '../../api/kueri';
+import { useSimpanProfilPembeli, useUnggahBerkas, useWilayahSatu } from '../../api/kueri';
 import { useSesi } from '../../api/sesi';
 import type { JenisUsaha, Wilayah } from '../../api/tipe';
 import { AmbilFoto, type FotoKecil } from '../../komponen/ambil-foto';

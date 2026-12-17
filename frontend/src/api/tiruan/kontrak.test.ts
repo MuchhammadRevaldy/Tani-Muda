@@ -16,6 +16,7 @@ ujiKontrak('klien tiruan', async ({ tampilkanResepContoh }) => {
     klien: t.klien,
     masukSebagai: (id) => t.kontrol.masukSebagai(id),
     kodeOtp: async (nomor) => t.kontrol.kodeUji(nomor),
+    kodeOtpSandi: async (email) => t.kontrol.kodeUjiSandi(email),
     majukanJam: (ms) => (sekarang += ms),
     periksaInvarian: async () => {
       const dbAny = t.konteks.db as unknown as {

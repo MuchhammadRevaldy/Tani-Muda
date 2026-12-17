@@ -85,15 +85,20 @@ describe('halaman depan (T4.32)', () => {
 
   it('peran dari halaman depan terisi di Lengkapi akun', async () => {
     await buka('/masuk?peran=pembeli');
-    expect(await screen.findByLabelText('Nomor HP')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Username atau email')).toBeInTheDocument();
     expect(sessionStorage.getItem('tani-muda:peran-awal')).toBe('pembeli');
     cleanup();
     await buka('/pilih-peran', async (x) => {
-      await x.klien.akun.kirimOtp({ nomor_hp: '0857 1234 5678' });
-      await x.klien.akun.verifikasiOtp({
-        nomor_hp: '+6285712345678',
-        kode: x.kontrol.kodeUji('+6285712345678') as string,
+      await x.klien.akun.daftar({
+        username: 'pengguna.baru',
+        email: 'baru@contoh.id',
+        nomor_hp: '0857 1234 5678',
+        sandi: 'rahasia-123',
         setuju_privasi: true,
+      });
+      await x.klien.akun.verifikasiOtp({
+        email: 'baru@contoh.id',
+        kode: x.kontrol.kodeUji('baru@contoh.id') as string,
       });
     });
     expect(await screen.findByRole('radio', { name: /^Pembeli/ })).toHaveAttribute(
@@ -149,7 +154,7 @@ describe('navbar dan bagian halaman depan [AG-54]', () => {
       /dibulatkan sekitar 1 km/,
       /berupa dugaan/,
       /uang muka menjadi kompensasi/i,
-      /Kode 6 angka dikirim lewat SMS/,
+      /kode 6 angka yang dikirim ke email/,
     ])
       expect(within(bagian).getAllByText(pola, { exact: false }).length).toBeGreaterThan(0);
     expect(within(bagian).queryByText(/divalidasi penyuluh/)).not.toBeInTheDocument();
@@ -217,7 +222,7 @@ describe('halaman statis (T4.37)', () => {
 });
 
 describe('profil petani (T4.35)', () => {
-  it('statistik dari data, kartu akun dan kebun tanpa kata sandi dan nama pengguna', async () => {
+  it('statistik dari data, kartu akun (username dan email, tanpa sandi) dan kebun', async () => {
     await buka('/profil', sebagai('petani-arif'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Profil' })).toBeInTheDocument();
     // Kiriman diterima per 5 Oktober 08.00 (jam tes); kiriman lewat batas periksa ikut terhitung.
@@ -227,8 +232,9 @@ describe('profil petani (T4.35)', () => {
     expect(screen.getByText('0812••••0001')).toBeInTheDocument();
     expect(await screen.findByText('180 m² · 200 lubang · 2 lahan')).toBeInTheDocument();
     expect(screen.getByText('Belum terdaftar di kelompok tani')).toBeInTheDocument();
-    expect(screen.queryByText(/Kata sandi/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Nama pengguna/)).not.toBeInTheDocument();
+    expect(screen.getByText('petani-arif')).toBeInTheDocument();
+    expect(screen.getByText('petani-arif@contoh.tanimuda.id')).toBeInTheDocument();
+    expect(screen.queryByText(/sandi/i)).not.toBeInTheDocument();
     // Pengingat per siklus aktif, menuju pengaturan siklus itu.
     expect(
       await screen.findByRole('link', {

@@ -7,13 +7,38 @@ import {
   type PeristiwaPoin,
   type StatistikLencana,
 } from '../../../lib/level';
+import {
+  identitasEmail,
+  normalisasiEmail,
+  normalisasiUsername,
+  periksaSandi,
+} from '../../../lib/akun-masuk';
 import { normalisasiNomorHp } from '../../../lib/nomor-hp';
 import { jarakKm } from '../../../lib/jarak';
 import { zonaSah, ZONA_BAWAAN } from '../../../lib/zona-waktu';
 import type { KlienAkun, KlienBerkas, KlienNotifikasi, KlienWilayah } from '../../klien';
-import type { Akun, Pengguna } from '../../tipe';
+import type { KodeGalatApi } from '../../galat';
+import type { Akun, Pengguna, TantanganOtp } from '../../tipe';
 import type { Konteks } from '../konteks';
 import { perbaruiLokasiTiruan } from './peta';
+
+/**
+ * Sandi semua akun data contoh di mode demo (tampil di halaman Akun demo). Pengguna yang daftar
+ * atau mengatur ulang sandi memakai sandinya sendiri (disimpan sebagai hash SHA-256 di peramban).
+ */
+export const SANDI_DEMO = 'tanimuda123';
+/** Paling banyak 5 sandi salah per identitas dalam 15 menit. */
+const MAKS_GAGAL = 5;
+const JENDELA_GAGAL = 15 * 60_000;
+/** Kode OTP masuk dan atur ulang sandi dipisah supaya kode yang satu tidak berlaku untuk yang lain. */
+export const kunciMasuk = (email: string) => `masuk:${email}`;
+export const kunciSandi = (email: string) => `sandi:${email}`;
+
+async function hashSandi(id: string, sandi: string): Promise<string> {
+  const data = new TextEncoder().encode(`${id}:${sandi}`);
+  const hasil = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(hasil)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 /** Batas ukuran foto setelah dikecilkan di HP (arsitektur-backend.md bagian 13). */
 export const BATAS_FOTO_BYTE = 2 * 1024 * 1024;
@@ -28,51 +53,157 @@ export function akunDari(k: Konteks, p: Pengguna): Akun {
 
 export function buatKlienAkun(k: Konteks): KlienAkun {
   const nomor = (masukan: string) => k.dariHasil(normalisasiNomorHp(masukan), 'nomor_hp');
+  const emailWajib = (masukan: string) => k.dariHasil(normalisasiEmail(masukan ?? ''), 'email');
+  const tantanganKosong = (email: string): TantanganOtp => ({
+    email,
+    kirim_ulang_dalam_detik: 60,
+    kedaluwarsa_dalam_detik: 300,
+  });
+  const tantanganDari = (
+    email: string,
+    r: { kirimUlangDalamDetik: number; kedaluwarsaDalamDetik: number } | null,
+  ): TantanganOtp =>
+    r
+      ? {
+          email,
+          kirim_ulang_dalam_detik: r.kirimUlangDalamDetik,
+          kedaluwarsa_dalam_detik: r.kedaluwarsaDalamDetik,
+        }
+      : tantanganKosong(email);
+  const galatKirim = (r: { galat: KodeGalatApi; cobaLagiDalamDetik?: number }): never =>
+    k.galat(
+      r.galat,
+      r.cobaLagiDalamDetik !== undefined ? { cobaLagiDalam: r.cobaLagiDalamDetik } : {},
+    );
+  /**
+   * Kirim kode masuk ke email dan catat masuk tertunda (berlaku 10 menit). `pakaiYangAda`: bila
+   * kode baru saja dikirim (jeda kirim ulang belum lewat), kode itu dipakai lagi tanpa galat, mis.
+   * masuk tepat setelah daftar.
+   */
+  async function kirimTantangan(email: string, pakaiYangAda = false): Promise<TantanganOtp> {
+    const r = await k.otp.kirimKode(kunciMasuk(email));
+    const jeda = !r.ok && r.galat === 'TERLALU_SERING' ? r.cobaLagiDalamDetik : undefined;
+    if (!r.ok && !(pakaiYangAda && jeda !== undefined && jeda <= 60)) galatKirim(r);
+    k.db.sesi.tertunda = { email, sampai: k.jam() + 10 * 60_000 };
+    k.simpan();
+    if (!r.ok) return { ...tantanganKosong(email), kirim_ulang_dalam_detik: jeda ?? 60 };
+    return tantanganDari(email, r.nilai);
+  }
+  async function sandiCocok(id: string, sandi: string): Promise<boolean> {
+    const hash = k.db.sandi[id];
+    return hash ? hash === (await hashSandi(id, sandi)) : sandi === SANDI_DEMO;
+  }
   return {
-    async kirimOtp(m) {
-      const nomorHp = nomor(m.nomor_hp);
-      const r = await k.otp.kirimKode(nomorHp);
-      if (!r.ok)
-        k.galat(
-          r.galat,
-          r.cobaLagiDalamDetik !== undefined ? { cobaLagiDalam: r.cobaLagiDalamDetik } : {},
-        );
-      return {
-        nomor_hp: nomorHp,
-        kirim_ulang_dalam_detik: r.nilai.kirimUlangDalamDetik,
-        kedaluwarsa_dalam_detik: r.nilai.kedaluwarsaDalamDetik,
+    async daftar(m) {
+      const salah: Record<string, KodeGalatApi> = {};
+      const u = normalisasiUsername(m.username ?? '');
+      const e = normalisasiEmail(m.email ?? '');
+      const n = normalisasiNomorHp(m.nomor_hp ?? '');
+      if (!u.ok) salah.username = u.galat;
+      if (!e.ok) salah.email = e.galat;
+      if (!n.ok) salah.nomor_hp = n.galat;
+      if (!periksaSandi(m.sandi ?? '').ok) salah.sandi = 'SANDI_TERLALU_PENDEK';
+      if (m.setuju_privasi !== true) salah.setuju_privasi = 'PRIVASI_WAJIB';
+      if (Object.keys(salah).length) k.validasi(salah);
+      const semua = k.db.pengguna.pengguna;
+      if (u.ok && semua.some((x) => x.username === u.nilai)) k.galat('USERNAME_DIPAKAI');
+      if (e.ok && semua.some((x) => x.email === e.nilai)) k.galat('EMAIL_DIPAKAI');
+      if (n.ok && semua.some((x) => x.nomor_hp === n.nilai)) k.galat('NOMOR_SUDAH_DIPAKAI');
+      const email = (e as { nilai: string }).nilai;
+      const p: Pengguna = {
+        id: k.idBaru('pengguna'),
+        username: (u as { nilai: string }).nilai,
+        email,
+        email_terverifikasi_pada: null,
+        nomor_hp: (n as { nilai: string }).nilai,
+        nama: null,
+        peran: null,
+        wilayah_id: null,
+        foto_profil: null,
+        status_akun: 'aktif',
+        zona_waktu: ZONA_BAWAAN,
+        terdaftar_kelompok_tani: false,
+        setuju_privasi_pada: k.sekarangIso(),
+        versi_privasi: k.db.konfigurasi.versi_privasi,
+        dibuat_pada: k.sekarangIso(),
       };
+      semua.push(p);
+      k.db.sandi[p.id] = await hashSandi(p.id, m.sandi);
+      return kirimTantangan(email);
+    },
+
+    async masuk(m) {
+      const identitas = (m.identitas ?? '').trim().toLowerCase();
+      if (!identitas) k.validasi({ identitas: 'VALIDASI' });
+      if (!m.sandi) k.validasi({ sandi: 'VALIDASI' });
+      const sekarang = k.jam();
+      const gagal = (k.db.gagal_masuk[identitas] ?? []).filter((w) => sekarang - w < JENDELA_GAGAL);
+      if (gagal.length >= MAKS_GAGAL) {
+        k.galat('TERLALU_SERING', {
+          cobaLagiDalam: Math.ceil((JENDELA_GAGAL - (sekarang - gagal[0]!)) / 1000),
+        });
+      }
+      const p = k.db.pengguna.pengguna.find((x) =>
+        identitasEmail(identitas) ? x.email === identitas : x.username === identitas,
+      );
+      if (!p || !(await sandiCocok(p.id, m.sandi))) {
+        k.db.gagal_masuk[identitas] = [...gagal, sekarang];
+        k.simpan();
+        k.galat('SANDI_SALAH');
+      }
+      delete k.db.gagal_masuk[identitas];
+      // Akun uji data contoh langsung masuk supaya juri dan demo bisa masuk cepat.
+      if (k.db.pengguna.pengguna_uji.some((x) => x.pengguna_id === p.id)) {
+        k.db.sesi.pengguna_id = p.id;
+        k.db.sesi.tertunda = null;
+        k.simpan();
+        return { perlu_otp: false, akun: akunDari(k, p), pengguna_baru: p.peran === null };
+      }
+      return { perlu_otp: true, tantangan: await kirimTantangan(p.email, true) };
+    },
+
+    async kirimUlangOtp(m) {
+      const email = emailWajib(m.email);
+      const t = k.db.sesi.tertunda;
+      if (!t || t.email !== email || k.jam() > t.sampai) k.galat('OTP_KEDALUWARSA');
+      return kirimTantangan(email);
     },
 
     async verifikasiOtp(m) {
-      const nomorHp = nomor(m.nomor_hp);
-      let p = k.db.pengguna.pengguna.find((x) => x.nomor_hp === nomorHp) ?? null;
-      // Pengguna baru wajib menyetujui kebijakan privasi (D-30); dicek sebelum kode dipakai.
-      if (!p && m.setuju_privasi !== true) k.validasi({ setuju_privasi: 'PRIVASI_WAJIB' });
-      if (!/^\d{6}$/.test(m.kode)) k.validasi({ kode: 'OTP_SALAH' });
-      const r = await k.otp.verifikasi(nomorHp, m.kode);
+      const email = emailWajib(m.email);
+      if (!/^\d{6}$/.test(m.kode ?? '')) k.validasi({ kode: 'OTP_SALAH' });
+      const t = k.db.sesi.tertunda;
+      if (!t || t.email !== email || k.jam() > t.sampai) k.galat('OTP_KEDALUWARSA');
+      const r = await k.otp.verifikasi(kunciMasuk(email), m.kode);
       if (!r.ok) k.galat(r.galat);
-      const baru = !p;
-      if (!p) {
-        p = {
-          id: k.idBaru('pengguna'),
-          nomor_hp: nomorHp,
-          nama: null,
-          peran: null,
-          wilayah_id: null,
-          foto_profil: null,
-          status_akun: 'aktif',
-          zona_waktu: ZONA_BAWAAN,
-          terdaftar_kelompok_tani: false,
-          setuju_privasi_pada: k.sekarangIso(),
-          versi_privasi: k.db.konfigurasi.versi_privasi,
-          dibuat_pada: k.sekarangIso(),
-        };
-        k.db.pengguna.pengguna.push(p);
-      }
+      const p = k.milik(k.db.pengguna.pengguna, (x) => x.email === email);
+      p.email_terverifikasi_pada ??= k.sekarangIso();
       k.db.sesi.pengguna_id = p.id;
+      k.db.sesi.tertunda = null;
       k.simpan();
-      return { akun: akunDari(k, p), pengguna_baru: baru || p.peran === null };
+      return { akun: akunDari(k, p), pengguna_baru: p.peran === null };
+    },
+
+    async lupaSandi(m) {
+      const email = emailWajib(m.email);
+      const ada = k.db.pengguna.pengguna.some((x) => x.email === email);
+      // Jawaban sama walau email tidak terdaftar, supaya daftar email tidak bisa ditebak.
+      if (!ada) return tantanganKosong(email);
+      const r = await k.otp.kirimKode(kunciSandi(email));
+      if (!r.ok) galatKirim(r);
+      return tantanganDari(email, r.ok ? r.nilai : null);
+    },
+
+    async aturUlangSandi(m) {
+      const email = emailWajib(m.email);
+      if (!/^\d{6}$/.test(m.kode ?? '')) k.validasi({ kode: 'OTP_SALAH' });
+      if (!periksaSandi(m.sandi_baru ?? '').ok) k.validasi({ sandi_baru: 'SANDI_TERLALU_PENDEK' });
+      const p = k.db.pengguna.pengguna.find((x) => x.email === email);
+      if (!p) k.galat('OTP_KEDALUWARSA');
+      const r = await k.otp.verifikasi(kunciSandi(email), m.kode);
+      if (!r.ok) k.galat(r.galat);
+      k.db.sandi[p.id] = await hashSandi(p.id, m.sandi_baru);
+      k.simpan();
     },
 
     async keluar() {
@@ -195,7 +326,9 @@ export function buatKlienAkun(k: Konteks): KlienAkun {
 
       const siklus = k.db.kebun.siklus.filter((s) => s.petani_id === p.id);
       const siklusIds = new Set(siklus.map((s) => s.id));
-      const siklusAktif = siklus.filter((s) => s.status === 'rencana' || s.status === 'aktif').length;
+      const siklusAktif = siklus.filter(
+        (s) => s.status === 'rencana' || s.status === 'aktif',
+      ).length;
       const siklusSelesai = siklus.filter((s) => s.status === 'selesai').length;
 
       const tugasSelesai = k.db.kebun.tugas.filter(
@@ -228,7 +361,8 @@ export function buatKlienAkun(k: Konteks): KlienAkun {
       const alokasiIds = new Set(alokasiPetani.map((a) => a.id));
       const kirimanDiterima = k.db.pesanan.pengiriman.filter(
         (kirim) =>
-          kirim.status === 'diterima' && (alokasiIds.has(kirim.alokasi_id) || kirim.pesanan_id === p.id),
+          kirim.status === 'diterima' &&
+          (alokasiIds.has(kirim.alokasi_id) || kirim.pesanan_id === p.id),
       ).length;
 
       const ulasan = k.db.pesanan.rating.filter((r) => r.penerima_id === p.id);
@@ -341,7 +475,16 @@ export function buatKlienWilayah(k: Konteks): KlienWilayah {
     },
     async kabupaten() {
       k.penggunaMasuk();
-      const petaKab = new Map<string, { id: string; nama: string; provinsi_id: string; lintang: number | null; bujur: number | null }>();
+      const petaKab = new Map<
+        string,
+        {
+          id: string;
+          nama: string;
+          provinsi_id: string;
+          lintang: number | null;
+          bujur: number | null;
+        }
+      >();
       for (const w of k.db.wilayah) {
         if (!w.id.startsWith('33.')) continue;
         const parts = w.id.split('.');
@@ -363,7 +506,17 @@ export function buatKlienWilayah(k: Konteks): KlienWilayah {
       if (!kabupatenId) {
         k.validasi({ kabupaten: 'VALIDASI' });
       }
-      const petaKec = new Map<string, { id: string; nama: string; kabupaten_id: string; lintang: number | null; bujur: number | null; koordinat_perkiraan?: boolean }>();
+      const petaKec = new Map<
+        string,
+        {
+          id: string;
+          nama: string;
+          kabupaten_id: string;
+          lintang: number | null;
+          bujur: number | null;
+          koordinat_perkiraan?: boolean;
+        }
+      >();
       for (const w of k.db.wilayah) {
         if (!w.id.startsWith(`${kabupatenId}.`)) continue;
         const parts = w.id.split('.');

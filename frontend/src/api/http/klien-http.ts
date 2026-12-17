@@ -11,7 +11,7 @@
 import { teksUntukGalat } from '../../teks/galat-api';
 import { GalatApi, type KodeGalatApi } from '../galat';
 import type { KlienApi, KontrolPengembangan } from '../klien';
-import type { Akun, Halaman, KirimOtpHasil, ResponsGalat } from '../tipe';
+import type { Akun, Halaman, HasilMasuk, KirimOtpHasil, ResponsGalat, TantanganOtp } from '../tipe';
 
 export interface OpsiKlienHttp {
   /** Asal backend, mis. "http://localhost:5173"; kosong = asal halaman (bawaan). */
@@ -147,21 +147,39 @@ export function buatKlienHttp(o: OpsiKlienHttp = {}): {
   const h = new PeminjamHttp(o);
   let penggunaUji: ReturnType<KontrolPengembangan['penggunaUji']> = [];
   const kodeTerakhir = new Map<string, string | null>();
-  /** Mode demo: setelah kode dikirim, ambil kode uji dari /demo/kode-otp untuk panel Kode uji. */
+  /**
+   * Mode demo: setelah kode dikirim, ambil kode uji dari /demo/kode-otp untuk panel Kode uji.
+   * `tujuan`: email (kode masuk), "sandi:email" (atur ulang sandi), atau nomor HP (ganti nomor).
+   */
+  async function ambilKodeUji(tujuan: string) {
+    if (!o.demo) return;
+    const r = await h
+      .get<{ kode: string | null }>('/demo/kode-otp', { tujuan })
+      .catch(() => ({ kode: null }));
+    kodeTerakhir.set(tujuan, r.kode);
+  }
   async function denganKodeUji(janji: Promise<KirimOtpHasil>): Promise<KirimOtpHasil> {
     const hasil = await janji;
-    if (o.demo) {
-      const r = await h
-        .get<{ kode: string | null }>('/demo/kode-otp', { nomor_hp: hasil.nomor_hp })
-        .catch(() => ({ kode: null }));
-      kodeTerakhir.set(hasil.nomor_hp, r.kode);
-    }
+    await ambilKodeUji(hasil.nomor_hp);
+    return hasil;
+  }
+  async function denganKodeEmail(janji: Promise<TantanganOtp>, awalan = ''): Promise<TantanganOtp> {
+    const hasil = await janji;
+    await ambilKodeUji(awalan + hasil.email);
     return hasil;
   }
   const klien: KlienApi = {
     akun: {
-      kirimOtp: (m) => denganKodeUji(h.post<KirimOtpHasil>('/auth/otp/kirim', m)),
+      daftar: (m) => denganKodeEmail(h.post<TantanganOtp>('/auth/daftar', m)),
+      async masuk(m) {
+        const r = await h.post<HasilMasuk>('/auth/masuk', m);
+        if (r.perlu_otp) await ambilKodeUji(r.tantangan.email);
+        return r;
+      },
+      kirimUlangOtp: (m) => denganKodeEmail(h.post<TantanganOtp>('/auth/otp/kirim', m)),
       verifikasiOtp: (m) => h.post('/auth/otp/verifikasi', m),
+      lupaSandi: (m) => denganKodeEmail(h.post<TantanganOtp>('/auth/sandi/lupa', m), 'sandi:'),
+      aturUlangSandi: (m) => h.post('/auth/sandi/atur-ulang', m),
       keluar: () => h.post('/auth/keluar'),
       async ambil() {
         try {
@@ -363,7 +381,8 @@ export function buatKlienHttp(o: OpsiKlienHttp = {}): {
     async masukSebagai(penggunaId) {
       await h.post('/demo/masuk', { pengguna_id: penggunaId });
     },
-    kodeUji: (nomorHp) => kodeTerakhir.get(nomorHp) ?? null,
+    kodeUji: (tujuan) => kodeTerakhir.get(tujuan) ?? null,
+    kodeUjiSandi: (email) => kodeTerakhir.get(`sandi:${email}`) ?? null,
     async aturUlang() {
       await h.post('/demo/atur-ulang');
     },

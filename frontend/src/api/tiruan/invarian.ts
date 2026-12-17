@@ -62,9 +62,7 @@ export function periksaInvarianPesanan(d: DataPesanan): string[] {
  */
 export function periksaInvarianStok(
   stokInput:
-    | import('../tipe').StokRingkas[]
-    | { stok: import('../tipe').StokRingkas[] }
-    | undefined = [],
+    import('../tipe').StokRingkas[] | { stok: import('../tipe').StokRingkas[] } | undefined = [],
   pesananStokList: import('../tipe').PesananStok[] = [],
 ): string[] {
   const stokList = Array.isArray(stokInput) ? stokInput : (stokInput?.stok ?? []);
@@ -83,4 +81,3 @@ export function periksaInvarianStok(
   }
   return salah;
 }
-

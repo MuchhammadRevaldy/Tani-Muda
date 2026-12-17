@@ -44,7 +44,12 @@ export class OtpTiruan implements PenyediaOtp {
     const lama = this.keadaan.get(nomorHp);
     const kirimMs = (lama?.kirimMs ?? []).filter((t) => sekarang - t < 3600 * MS);
     const terakhir = kirimMs.at(-1);
-    if (terakhir !== undefined && sekarang - terakhir < ATURAN_OTP.jedaKirimUlangDetik * MS) {
+    // Jeda kirim ulang hanya selama kode terakhir belum dipakai (batas per jam tetap berlaku).
+    if (
+      terakhir !== undefined &&
+      !lama?.dipakai &&
+      sekarang - terakhir < ATURAN_OTP.jedaKirimUlangDetik * MS
+    ) {
       return {
         ok: false,
         galat: 'TERLALU_SERING',

@@ -100,7 +100,8 @@ export function buatKlienChatTiruan(k: Konteks): KlienChat {
       const u = k.penggunaMasuk();
       const { percakapan } = pastikanDb(k);
       const lawan = k.db.pengguna.pengguna.find((p) => p.id === m.lawan_bicara_id);
-      const lawanId = lawan?.id ?? m.lawan_bicara_id ?? (u.peran === 'petani' ? 'pembeli-ratna' : 'petani-arif');
+      const lawanId =
+        lawan?.id ?? m.lawan_bicara_id ?? (u.peran === 'petani' ? 'pembeli-ratna' : 'petani-arif');
 
       const petaniId = u.peran === 'petani' ? u.id : lawanId;
       const pembeliId = u.peran === 'pembeli' ? u.id : lawanId;

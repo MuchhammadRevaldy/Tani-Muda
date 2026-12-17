@@ -2,6 +2,9 @@
   "pengguna": [
     {
       "id": "petani-arif",
+      "username": "petani-arif",
+      "email": "petani-arif@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281200000001",
       "nama": "Arif Setiawan",
       "peran": "petani",
@@ -19,6 +22,9 @@
     },
     {
       "id": "petani-dewi",
+      "username": "petani-dewi",
+      "email": "petani-dewi@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281200000002",
       "nama": "Dewi Lestari",
       "peran": "petani",
@@ -36,6 +42,9 @@
     },
     {
       "id": "petani-cecep",
+      "username": "petani-cecep",
+      "email": "petani-cecep@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281200000006",
       "nama": "Cecep Sunandar",
       "peran": "petani",
@@ -53,6 +62,9 @@
     },
     {
       "id": "petani-yogi",
+      "username": "petani-yogi",
+      "email": "petani-yogi@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281200000005",
       "nama": "Yogi Pratama",
       "peran": "petani",
@@ -70,6 +82,9 @@
     },
     {
       "id": "petani-sari",
+      "username": "petani-sari",
+      "email": "petani-sari@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281200000004",
       "nama": "Sari Wulandari",
       "peran": "petani",
@@ -87,6 +102,9 @@
     },
     {
       "id": "petani-asep",
+      "username": "petani-asep",
+      "email": "petani-asep@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281200000007",
       "nama": "Asep Hendrawan",
       "peran": "petani",
@@ -104,6 +122,9 @@
     },
     {
       "id": "petani-budi",
+      "username": "petani-budi",
+      "email": "petani-budi@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281200000003",
       "nama": "Budi Santoso",
       "peran": "petani",
@@ -121,6 +142,9 @@
     },
     {
       "id": "pembeli-ratna",
+      "username": "pembeli-ratna",
+      "email": "pembeli-ratna@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281300000001",
       "nama": "Ratna Kusuma",
       "peran": "pembeli",
@@ -138,6 +162,9 @@
     },
     {
       "id": "pembeli-imas",
+      "username": "pembeli-imas",
+      "email": "pembeli-imas@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281300000002",
       "nama": "Imas Rohimah",
       "peran": "pembeli",
@@ -155,6 +182,9 @@
     },
     {
       "id": "pembeli-kafe",
+      "username": "pembeli-kafe",
+      "email": "pembeli-kafe@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281300000003",
       "nama": "Galih Ramadhan",
       "peran": "pembeli",
@@ -172,6 +202,9 @@
     },
     {
       "id": "pembeli-koperasi",
+      "username": "pembeli-koperasi",
+      "email": "pembeli-koperasi@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281300000004",
       "nama": "Hendra Wijaya",
       "peran": "pembeli",
@@ -189,6 +222,9 @@
     },
     {
       "id": "pembeli-lestari",
+      "username": "pembeli-lestari",
+      "email": "pembeli-lestari@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281300000005",
       "nama": "Lestari Ayu",
       "peran": "pembeli",
@@ -206,6 +242,9 @@
     },
     {
       "id": "pembeli-baru",
+      "username": "pembeli-baru",
+      "email": "pembeli-baru@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281300000006",
       "nama": "Nina Marlina",
       "peran": "pembeli",
@@ -223,6 +262,9 @@
     },
     {
       "id": "mentor-rahmat",
+      "username": "mentor-rahmat",
+      "email": "mentor-rahmat@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281400000001",
       "nama": "Rahmat Hidayat",
       "peran": "mentor",
@@ -240,6 +282,9 @@
     },
     {
       "id": "admin-tani",
+      "username": "admin-tani",
+      "email": "admin-tani@contoh.tanimuda.id",
+      "email_terverifikasi_pada": "H-60T08:00",
       "nomor_hp": "+6281500000001",
       "nama": "Admin Tani Muda",
       "peran": "admin",

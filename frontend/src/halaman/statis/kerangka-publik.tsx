@@ -203,7 +203,10 @@ function useGarisProgres() {
     const tulis = () => {
       bingkai = 0;
       const maks = document.documentElement.scrollHeight - window.innerHeight;
-      ref.current?.style.setProperty('--kemajuan-gulir', String(maks > 0 ? window.scrollY / maks : 0));
+      ref.current?.style.setProperty(
+        '--kemajuan-gulir',
+        String(maks > 0 ? window.scrollY / maks : 0),
+      );
     };
     const saatGulir = () => {
       if (!bingkai) bingkai = requestAnimationFrame(tulis);
@@ -237,12 +240,17 @@ function TombolMasuk({ ke, label }: { ke: string; label: string }) {
         className="absolute inset-0 origin-left scale-x-0 bg-daun-tua transition-transform duration-cepat ease-keluar group-hover:scale-x-100 group-focus-visible:scale-x-100"
       />
       <span className="relative grid transition-transform duration-cepat ease-keluar group-hover:-translate-x-2 group-focus-visible:-translate-x-2">
-        <span className={cx(tukar, 'text-teks group-hover:opacity-0 group-focus-visible:opacity-0')}>
+        <span
+          className={cx(tukar, 'text-teks group-hover:opacity-0 group-focus-visible:opacity-0')}
+        >
           {label}
         </span>
         <span
           aria-hidden="true"
-          className={cx(tukar, 'text-putih opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100')}
+          className={cx(
+            tukar,
+            'text-putih opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
+          )}
         >
           {label}
         </span>
@@ -258,7 +266,8 @@ function TombolMasuk({ ke, label }: { ke: string; label: string }) {
 
 /** Tiga garis yang berubah menjadi tanda silang. */
 function IkonMenu({ buka }: { buka: boolean }) {
-  const garis = 'absolute left-0 top-1/2 h-0.5 w-5 rounded-full bg-current transition duration-cepat ease-keluar';
+  const garis =
+    'absolute left-0 top-1/2 h-0.5 w-5 rounded-full bg-current transition duration-cepat ease-keluar';
   return (
     <span aria-hidden="true" className="relative block h-5 w-5">
       <span className={cx(garis, buka ? 'rotate-45' : '-translate-y-1.5')} />
@@ -332,7 +341,12 @@ export function KepalaPublik() {
         >
           <ul ref={wadahPenanda} className="relative m-0 flex list-none items-center gap-1 p-0">
             {BAGIAN_LANDING.map((k) => (
-              <li key={k} onMouseEnter={() => setSorot(k)} onFocus={() => setSorot(k)} onBlur={() => setSorot(null)}>
+              <li
+                key={k}
+                onMouseEnter={() => setSorot(k)}
+                onFocus={() => setSorot(k)}
+                onBlur={() => setSorot(null)}
+              >
                 <TautanBagian
                   k={k}
                   diLanding={diLanding}
@@ -384,11 +398,7 @@ export function KepalaPublik() {
           <nav aria-label={teksLanding.navBagian} className={cx(kelasWadah, 'py-3')}>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {BAGIAN_LANDING.map((k, i) => (
-                <li
-                  key={k}
-                  className="muncul-bertahap"
-                  style={{ '--urutan': i } as CSSProperties}
-                >
+                <li key={k} className="muncul-bertahap" style={{ '--urutan': i } as CSSProperties}>
                   <TautanBagian
                     k={k}
                     diLanding={diLanding}
