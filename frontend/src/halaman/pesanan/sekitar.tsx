@@ -50,8 +50,13 @@ export function nilaiPesananPetani(p: PesananUntukPetani, konfigurasi: Konfigura
 export function ChipJenis({ jenis }: { jenis: PesananUntukPetani['jenis'] }) {
   const rutin = jenis === 'rutin';
   return (
-    <span className="inline-flex min-h-chip items-center gap-1.5 whitespace-nowrap rounded-sm border border-garis bg-embun-pagi px-2.5 font-medium text-teks">
-      <Ikon nama={rutin ? 'ulang' : 'panen'} ukuran={18} className="text-daun-tua" />
+    <span
+      className={cx(
+        'inline-flex min-h-chip items-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-medium',
+        rutin ? 'bg-daun-lembut text-daun-tua' : 'bg-matahari-lembut text-matahari-teks',
+      )}
+    >
+      <Ikon nama={rutin ? 'ulang' : 'panen'} ukuran={18} />
       {rutin ? t.rutin : t.sekaliPanen}
     </span>
   );
@@ -90,6 +95,64 @@ function BarisCatatan({ p }: { p: PesananUntukPetani }) {
   );
 }
 
+/** Ilustrasi komoditas di kartu HP: penanda visual paling cepat dibedakan antarkartu. */
+function IlustrasiKomoditas({ id, nama }: { id: string; nama: string }) {
+  const [gagal, setGagal] = useState(false);
+  return (
+    <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-embun-pagi">
+      {gagal ? (
+        <Ikon nama="kebun" className="text-daun-tua" />
+      ) : (
+        <img
+          src={`/ilustrasi/komoditas/${encodeURIComponent(id)}.svg`}
+          alt={nama}
+          width={44}
+          height={44}
+          loading="lazy"
+          onError={() => setGagal(true)}
+          className="h-11 w-11"
+        />
+      )}
+    </span>
+  );
+}
+
+/** Kartu pesanan di HP: kepala (ilustrasi, pembeli, jenis), isi barang, kaki harga dan status. */
+function IsiKartuHp({ p, nama }: { p: PesananUntukPetani; nama: string }) {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex items-start gap-3">
+        <IlustrasiKomoditas id={p.komoditas_id} nama={nama} />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex items-start justify-between gap-2">
+            <span className="text-judul-bagian font-semibold">{p.nama_pembeli}</span>
+            <Ikon nama="panah-kanan" className="panah-geser mt-1 flex-none text-teks-pendukung" />
+          </span>
+          <span className="text-keterangan text-teks-pendukung">
+            {t.subPembeli(p.jenis_usaha, p.desa_antar, p.jarak_km)}
+          </span>
+        </span>
+      </span>
+      <span className="mt-3 flex flex-col gap-2">
+        <span className="self-start">
+          <ChipJenis jenis={p.jenis} />
+        </span>
+        <span className="font-medium">{barang(p, nama)}</span>
+      </span>
+      <span className="mt-3 flex flex-col gap-2 border-t border-garis pt-3">
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          <Uang nilai={p.harga_per_kg} besar />
+          <span className="text-keterangan text-teks-pendukung">{t.perKgDan(waktu(p))}</span>
+        </span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {p.uang_muka_diterima ? <ChipStatus status="uang-muka-ditahan" /> : null}
+          <BarisCatatan p={p} />
+        </span>
+      </span>
+    </span>
+  );
+}
+
 function KartuPesanan({
   p,
   nama,
@@ -104,58 +167,64 @@ function KartuPesanan({
   dipilih?: boolean;
   onPilih?: () => void;
 }) {
-  const isi = (
-    <>
-      {nomor !== undefined ? (
-        <span
-          aria-hidden="true"
-          className={cx(
-            'grid h-8 w-8 flex-none place-items-center rounded-full border-2 border-daun-tua font-semibold',
-            dipilih ? 'bg-daun-tua text-putih' : 'bg-putih text-daun-tua',
-          )}
-        >
-          {nomor}
-        </span>
-      ) : null}
-      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        {nomor === undefined ? (
-          <span className="flex items-center justify-between gap-2">
-            <ChipJenis jenis={p.jenis} />
-            <Ikon nama="panah-kanan" className="panah-geser text-teks-pendukung" />
+  const isi =
+    nomor === undefined ? (
+      <IsiKartuHp p={p} nama={nama} />
+    ) : (
+      <>
+        {nomor !== undefined ? (
+          <span
+            aria-hidden="true"
+            className={cx(
+              'grid h-8 w-8 flex-none place-items-center rounded-full border-2 border-daun-tua font-semibold',
+              dipilih ? 'bg-daun-tua text-putih' : 'bg-putih text-daun-tua',
+            )}
+          >
+            {nomor}
           </span>
         ) : null}
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-judul-bagian font-semibold">{p.nama_pembeli}</span>
-          {nomor !== undefined ? <ChipJenis jenis={p.jenis} /> : null}
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {nomor === undefined ? (
+            <span className="flex items-center justify-between gap-2">
+              <ChipJenis jenis={p.jenis} />
+              <Ikon nama="panah-kanan" className="panah-geser text-teks-pendukung" />
+            </span>
+          ) : null}
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-judul-bagian font-semibold">{p.nama_pembeli}</span>
+            {nomor !== undefined ? <ChipJenis jenis={p.jenis} /> : null}
+          </span>
+          <span className="text-keterangan text-teks-pendukung">
+            {t.subPembeli(p.jenis_usaha, p.desa_antar, p.jarak_km)}
+          </span>
+          <span>
+            {barang(p, nama)}
+            {nomor !== undefined ? (
+              <span className="text-teks-pendukung"> · {waktu(p)}</span>
+            ) : null}
+          </span>
+          {nomor === undefined ? (
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <Uang nilai={p.harga_per_kg} besar />
+              <span className="text-keterangan text-teks-pendukung">{t.perKgDan(waktu(p))}</span>
+            </span>
+          ) : null}
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {p.uang_muka_diterima ? <ChipStatus status="uang-muka-ditahan" /> : null}
+            <BarisCatatan p={p} />
+          </span>
         </span>
-        <span className="text-keterangan text-teks-pendukung">
-          {t.subPembeli(p.jenis_usaha, p.desa_antar, p.jarak_km)}
-        </span>
-        <span>
-          {barang(p, nama)}
-          {nomor !== undefined ? <span className="text-teks-pendukung"> · {waktu(p)}</span> : null}
-        </span>
-        {nomor === undefined ? (
-          <span className="flex flex-wrap items-baseline gap-x-2">
+        {nomor !== undefined ? (
+          <span className="flex flex-none flex-col items-end">
             <Uang nilai={p.harga_per_kg} besar />
-            <span className="text-keterangan text-teks-pendukung">{t.perKgDan(waktu(p))}</span>
+            <span className="text-keterangan text-teks-pendukung">{t.perKg}</span>
           </span>
         ) : null}
-        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {p.uang_muka_diterima ? <ChipStatus status="uang-muka-ditahan" /> : null}
-          <BarisCatatan p={p} />
-        </span>
-      </span>
-      {nomor !== undefined ? (
-        <span className="flex flex-none flex-col items-end">
-          <Uang nilai={p.harga_per_kg} besar />
-          <span className="text-keterangan text-teks-pendukung">{t.perKg}</span>
-        </span>
-      ) : null}
-    </>
-  );
+      </>
+    );
   const kelas = cx(
     'kartu-interaktif fokus-cincin flex w-full items-start gap-4 rounded-lg bg-putih p-4 text-left text-teks no-underline',
+    nomor === undefined && 'shadow-kartu',
     dipilih ? 'border-2 border-daun-tua' : 'border border-garis hover:border-garis-kuat',
   );
   if (onPilih)
@@ -346,7 +415,7 @@ export function HalamanPesananSekitar() {
   else {
     const dipilih = tampil.find((p) => p.id === pilihId) ?? tampil[0] ?? null;
     const daftar = (
-      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+      <ul className={cx('m-0 flex list-none flex-col p-0', lebar ? 'gap-3' : 'gap-5')}>
         {tampil.map((p) => (
           <li key={p.id}>
             <KartuPesanan

@@ -5,6 +5,7 @@ import { PenyediaKlienApi } from './api/penyedia-klien';
 import { siapkanKlien } from './api/sumber';
 import { tutupLayarMemuat } from './lib/layar-memuat';
 import { daftarkanServiceWorker } from './api/pwa';
+import { pantauTemaSistem } from './api/tema';
 import { router } from './rute';
 import './index.css';
 
@@ -18,6 +19,8 @@ if (import.meta.env.VITE_ANIMASI === 'mati')
 
 // PWA [AG-59]: service worker untuk push pengingat dan cangkang aplikasi (hanya di build).
 daftarkanServiceWorker();
+// Tema terang/gelap: skrip di index.html sudah memasangnya; ini menjaga tetap sinkron.
+pantauTemaSistem();
 
 const akar = document.getElementById('root');
 if (!akar) throw new Error('Elemen #root tidak ditemukan');

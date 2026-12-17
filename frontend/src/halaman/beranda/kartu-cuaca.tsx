@@ -134,19 +134,36 @@ export function KartuCuaca() {
   }));
 
   return (
-    <Kartu id="kartu-cuaca" judul="Cuaca dan suhu desa" keterangan={data.desa} className="overflow-visible">
+    <Kartu
+      id="kartu-cuaca"
+      judul="Cuaca dan suhu desa"
+      keterangan={data.desa}
+      className="overflow-visible"
+    >
       <div className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between border-b border-garis pb-3">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-matahari-lembut text-matahari-teks">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                 <circle cx="12" cy="12" r="4" />
               </svg>
             </div>
             <div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-judul-halaman font-bold text-teks">{data.suhu_sekarang}°C</span>
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="text-judul-halaman font-bold text-teks">
+                  {data.suhu_sekarang}°C
+                </span>
                 <span className="text-keterangan text-teks-pendukung">
                   {data.suhu_min}°C – {data.suhu_maks}°C
                 </span>
@@ -183,20 +200,18 @@ export function KartuCuaca() {
                     : 'border-garis bg-matahari-lembut text-matahari-teks'
                 }`}
               >
-                <div className="flex items-center justify-between font-medium">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 font-medium">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-semibold text-teks">{itemAktif.nama}</span>
                     {itemAktif.aktifDiKebun ? (
-                      <span className="rounded bg-daun-tua/10 px-1.5 py-0.5 text-keterangan font-semibold text-daun-tua">
+                      <span className="whitespace-nowrap rounded bg-daun-tua/10 px-1.5 py-0.5 text-keterangan font-semibold text-daun-tua">
                         Aktif di Kebun
                       </span>
                     ) : null}
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-keterangan font-semibold ${
-                      itemAktif.cocok
-                        ? 'bg-putih text-daun-tua'
-                        : 'bg-putih text-matahari-teks'
+                    className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-keterangan font-semibold ${
+                      itemAktif.cocok ? 'bg-putih text-daun-tua' : 'bg-putih text-matahari-teks'
                     }`}
                   >
                     {itemAktif.cocok ? 'Suhu Cocok' : 'Perlu Perhatian'}

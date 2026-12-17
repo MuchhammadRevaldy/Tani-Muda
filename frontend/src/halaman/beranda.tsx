@@ -22,6 +22,7 @@ import {
 import { tugasKeDomain } from '../api/peta';
 import { useSesi, useWaktuLokal } from '../api/sesi';
 import { useStatusPengingatHp } from '../api/status-pengingat';
+import { KUERI_XL, useLayarLebar } from '../komponen/use-layar-lebar';
 import type { Tugas } from '../api/tipe';
 import { Avatar } from '../komponen/avatar';
 import { useBertahap } from '../komponen/bertahap';
@@ -130,6 +131,8 @@ export function HalamanBeranda() {
   const daring = useDaring();
   const izin = useIzinNotifikasi();
   const pengingatHp = useStatusPengingatHp();
+  // Cuaca, harga berita, dan tawaran pindah tempat antara HP dan desktop tanpa dirender dua kali.
+  const tigaKolom = useLayarLebar(KUERI_XL);
   const [caraPengingat, setCaraPengingat] = useState(false);
   const [param, setParam] = useSearchParams();
 
@@ -341,6 +344,30 @@ export function HalamanBeranda() {
     hariIni,
   );
 
+  const kartuCuaca = (
+    <Suspense fallback={null}>
+      <KartuCuaca />
+    </Suspense>
+  );
+  const kartuBerita = (
+    <WidgetHargaBerita
+      komoditasId={dipilih.komoditas_id}
+      namaKomoditas={
+        komoditasQ.data?.find((k) => k.id === dipilih.komoditas_id)?.nama ??
+        namaSiklus.komoditas(dipilih.komoditas_id)
+      }
+    />
+  );
+  const kartuTawaran = tawaran ? (
+    <KartuTawaran
+      pesanan={tawaran}
+      namaKomoditas={
+        komoditasQ.data?.find((k) => k.id === tawaran.komoditas_id)?.nama ?? tawaran.komoditas_id
+      }
+      utama
+    />
+  ) : null;
+
   return (
     <>
       {bannerOffline}
@@ -371,6 +398,13 @@ export function HalamanBeranda() {
         <div
           className={cx('flex min-w-0 flex-col gap-5 xl:col-span-2', bertahap && 'bertahap-anak')}
         >
+          {/* HP dan tablet: cuaca dan harga berita bersebelahan di atas kartu kebun. */}
+          {!tigaKolom ? (
+            <div className="grid grid-cols-2 items-stretch gap-3">
+              <div className="flex min-w-0 flex-col [&>*]:flex-1">{kartuCuaca}</div>
+              <div className="flex min-w-0 flex-col [&>*]:flex-1">{kartuBerita}</div>
+            </div>
+          ) : null}
           {unit.length > 1 ? (
             <PemilihSiklus
               opsi={opsiKartu}
@@ -388,6 +422,8 @@ export function HalamanBeranda() {
           ) : (
             <KerangkaKartuMuat />
           )}
+          {/* HP dan tablet: tawaran tepat di bawah kartu kebun. */}
+          {!tigaKolom ? kartuTawaran : null}
           {modulTahap ? (
             <Link
               to={`/belajar/${encodeURIComponent(modulTahap.id)}`}
@@ -437,25 +473,13 @@ export function HalamanBeranda() {
             bertahap && 'bertahap-anak',
           )}
         >
-          <Suspense fallback={null}>
-            <KartuCuaca />
-          </Suspense>
-          <WidgetHargaBerita
-            komoditasId={dipilih.komoditas_id}
-            namaKomoditas={
-              komoditasQ.data?.find((k) => k.id === dipilih.komoditas_id)?.nama ??
-              namaSiklus.komoditas(dipilih.komoditas_id)
-            }
-          />
-          {tawaran ? (
-            <KartuTawaran
-              pesanan={tawaran}
-              namaKomoditas={
-                komoditasQ.data?.find((k) => k.id === tawaran.komoditas_id)?.nama ??
-                tawaran.komoditas_id
-              }
-              utama
-            />
+          {/* Desktop lebar: cuaca, harga berita, dan tawaran di kolom samping. */}
+          {tigaKolom ? (
+            <>
+              {kartuCuaca}
+              {kartuBerita}
+              {kartuTawaran}
+            </>
           ) : null}
           {ukurQ.data?.length ? (
             <div className="hidden lg:block">

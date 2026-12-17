@@ -13,6 +13,24 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#86C232" />
+    <script>
+      // Tema sebelum halaman tergambar (tanpa kedip terang di mode gelap). Logika sama dengan
+      // src/api/tema.ts: pilihan di localStorage, bawaannya mengikuti pengaturan HP.
+      (function () {
+        var p = null;
+        try {
+          p = localStorage.getItem('tani-muda:tema');
+        } catch (e) {}
+        var gelap =
+          p === 'gelap' ||
+          (p !== 'terang' &&
+            window.matchMedia &&
+            matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-tema', gelap ? 'gelap' : 'terang');
+        if (gelap)
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#181E27');
+      })();
+    </script>
     <meta name="apple-mobile-web-app-title" content="Tani Muda" />
     <title>Tani Muda</title>
     <!-- Layar memuat muat pertama [AG-55]: SVG dan CSS sebaris supaya tampil sebelum bundel
@@ -36,6 +54,12 @@
         gap: 12px;
         background: #f7f8fa;
         transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      [data-tema='gelap'] #layar-memuat {
+        background: #0f141b;
+      }
+      [data-tema='gelap'] #layar-memuat .nama {
+        color: #a6d85b;
       }
       #layar-memuat.pudar {
         opacity: 0;

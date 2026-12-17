@@ -5,6 +5,7 @@
  * Tanpa kata sandi, nama pengguna, dan kartu kelompok tani (D-04, D-06).
  * Desktop: kartu profil di kiri, Akun + Pengingat dan Kebun + Bantuan di dua kolom.
  */
+import { KartuTampilan } from '../komponen/kartu-tampilan';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -501,6 +502,7 @@ export function HalamanProfil() {
         <KartuPetaPetani p={p} />
         <KartuKebun p={p} wilayah={wilayah} />
         <KartuPengingat tautanNotifikasi />
+        <KartuTampilan />
         <KartuBantuan />
         <TombolKeluar />
       </>
@@ -521,6 +523,7 @@ export function HalamanProfil() {
         <div className="flex flex-col gap-6">
           <KartuKebun p={p} wilayah={wilayah} />
           <KartuCatatan />
+          <KartuTampilan />
           <KartuBantuan />
         </div>
       </div>
