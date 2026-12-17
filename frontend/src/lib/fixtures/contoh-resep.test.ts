@@ -28,7 +28,17 @@ describe('fixture CONTOH resep konsisten', () => {
     const dikarang = SEMUA_CONTOH_RESEP.filter((r) => r.asalAngkaContoh === 'dikarang').map(
       (r) => r.komoditasId,
     );
-    expect([...new Set(dikarang)]).toEqual(['bayam', 'kangkung', 'cabai', 'tomat', 'selada']);
+    expect([...new Set(dikarang)]).toEqual([
+      'bayam',
+      'kangkung',
+      'cabai',
+      'tomat',
+      'selada',
+      'pakcoy',
+      'mentimun',
+      'terong',
+      'jagung',
+    ]);
   });
   it('hidroponik untuk sawi dan selada (D-05, F-02)', () => {
     const hidro = SEMUA_CONTOH_RESEP.filter((r) => r.metodeId === 'hidroponik');

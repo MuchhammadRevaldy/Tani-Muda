@@ -18,7 +18,11 @@ interface ItemTanamanCuaca {
   aktifDiKebun: boolean;
 }
 
-export function KartuCuaca() {
+/**
+ * `ringkas`: satu baris padat untuk Beranda HP (ikon, suhu, rentang, desa, dan kecocokan tanaman
+ * yang aktif di kebun), tanpa pilihan tanaman. Versi lengkap tetap di kolom samping desktop.
+ */
+export function KartuCuaca({ ringkas = false }: { ringkas?: boolean } = {}) {
   const aktif = fiturAktif('CUACA');
   const { data, isPending, isError } = useCuaca();
   const komoditasQ = useKomoditas();
@@ -132,6 +136,41 @@ export function KartuCuaca() {
         ? 'Suhu Cocok'
         : 'Perlu Perhatian',
   }));
+
+  if (ringkas) {
+    const aktifKebun = daftarTanaman.find((x) => x.aktifDiKebun) ?? null;
+    return (
+      <section
+        id="kartu-cuaca"
+        aria-label="Cuaca dan suhu desa"
+        className="flex items-center gap-3 rounded-lg border border-garis bg-putih p-3 shadow-kartu"
+      >
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-md bg-matahari-lembut text-matahari-teks">
+          <Ikon nama="matahari" ukuran={22} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-judul-bagian font-bold">{data.suhu_sekarang}°C</span>
+            <span className="text-keterangan text-teks-pendukung">
+              {data.suhu_min}–{data.suhu_maks}°C
+            </span>
+          </span>
+          <span className="truncate text-keterangan text-teks-pendukung">{data.desa}</span>
+        </span>
+        {aktifKebun ? (
+          <span
+            className={`max-w-36 flex-none truncate rounded-full px-2.5 py-1 text-keterangan font-semibold ${
+              aktifKebun.cocok
+                ? 'bg-daun-lembut text-daun-tua'
+                : 'bg-matahari-lembut text-matahari-teks'
+            }`}
+          >
+            {aktifKebun.nama}: {aktifKebun.cocok ? 'cocok' : 'perhatikan'}
+          </span>
+        ) : null}
+      </section>
+    );
+  }
 
   return (
     <Kartu

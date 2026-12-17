@@ -10,6 +10,7 @@ export const teksNavigasi = {
   belajar: 'Belajar',
   profil: 'Profil',
   pengaturanNotifikasi: 'Pengaturan notifikasi',
+  kabar: 'Kabar',
   keluar: 'Keluar',
   dataUsaha: 'Data usaha',
   kembali: 'Kembali',

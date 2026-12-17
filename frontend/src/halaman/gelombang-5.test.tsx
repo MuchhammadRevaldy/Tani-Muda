@@ -83,7 +83,8 @@ describe('buat pesanan (T4.23, T4.24)', () => {
   it('rutin: hanya komoditas berresep, ringkasan biaya dari pesanan-nilai, lalu ke bayar', async () => {
     const { router } = await buka('/pembeli/pesanan/baru', 'pembeli-ratna');
     const komoditas = await screen.findByRole('radiogroup', { name: 'Pilih komoditas' });
-    expect(within(komoditas).queryByRole('radio', { name: /Pakcoy/ })).not.toBeInTheDocument();
+    // Pakcoy kini punya resep contoh, jadi bisa dipesan rutin.
+    expect(within(komoditas).getByRole('radio', { name: /Pakcoy/ })).toBeInTheDocument();
     await userEvent.click(within(komoditas).getByRole('radio', { name: 'Sawi hijau' }));
     await userEvent.type(screen.getByLabelText('Jumlah per kiriman'), '10');
     // Seminggu sekali, 3 bulan = 12 kiriman; harga contoh sawi Rp5.000: 10 × 12 × 5.000.
@@ -231,11 +232,15 @@ describe('data usaha pembeli (T4.28)', () => {
     expect(screen.getByText('Isi nama usaha dulu')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Nama usaha'), 'Kedai Pagi');
     await userEvent.type(screen.getByLabelText('Alamat tempat usaha'), 'Jl. Raya Delanggu 5');
-    const tombolKab = document.getElementById('pembeli-wilayah-kabupaten-tombol') as HTMLButtonElement;
+    const tombolKab = document.getElementById(
+      'pembeli-wilayah-kabupaten-tombol',
+    ) as HTMLButtonElement;
     await userEvent.click(tombolKab);
     await userEvent.click(await screen.findByRole('option', { name: /kabupaten klaten/i }));
 
-    const tombolKec = document.getElementById('pembeli-wilayah-kecamatan-tombol') as HTMLButtonElement;
+    const tombolKec = document.getElementById(
+      'pembeli-wilayah-kecamatan-tombol',
+    ) as HTMLButtonElement;
     await waitFor(() => expect(tombolKec).toBeEnabled());
     await userEvent.click(tombolKec);
     await userEvent.click(await screen.findByRole('option', { name: /delanggu/i }));

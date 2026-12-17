@@ -14,8 +14,12 @@ import { daftarRute } from '../rute';
 
 type Tiruan = ReturnType<typeof buatKlienTiruan>;
 
-async function buka(alamat: string, siapkan?: (t: Tiruan) => Promise<void>) {
-  const t = buatKlienTiruan({ tampilkanResepContoh: true, kv: null });
+async function buka(
+  alamat: string,
+  siapkan?: (t: Tiruan) => Promise<void>,
+  tampilkanResepContoh = true,
+) {
+  const t = buatKlienTiruan({ tampilkanResepContoh, kv: null });
   await t.kontrol.masukSebagai('petani-arif');
   await siapkan?.(t);
   const router = createMemoryRouter(daftarRute, { initialEntries: [alamat] });
@@ -40,9 +44,14 @@ describe('Hitung langkah 1 (T4.02, T4.03)', () => {
   });
 
   it('komoditas tanpa resep membuka Segera hadir; minta resep tercatat sekali', async () => {
-    const { t } = await buka('/hitung/tanaman', async (tiruan) => {
-      await tiruan.klien.resep.minta({ komoditas_id: 'pakcoy' });
-    });
+    // Semua komoditas contoh sudah punya resep draf; tanpa resep contoh semuanya "Segera hadir".
+    const { t } = await buka(
+      '/hitung/tanaman',
+      async (tiruan) => {
+        await tiruan.klien.resep.minta({ komoditas_id: 'pakcoy' });
+      },
+      false,
+    );
     // Pakcoy sudah pernah diminta Arif: langsung tampil tercatat.
     await userEvent.click(await screen.findByRole('button', { name: 'Pakcoy, segera hadir' }));
     expect(await screen.findByText('Permintaanmu tercatat.')).toBeInTheDocument();

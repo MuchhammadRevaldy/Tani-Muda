@@ -27,6 +27,47 @@ export type Lencana = Partial<Record<MenuPetani, number>>;
 
 const teksLencana = (n: number) => (n > 99 ? '99+' : String(n));
 
+/** Kaca navigasi bawah: latar tembus pandang berblur di atas isi halaman. */
+const KELAS_NAV_KACA =
+  'relative grid grid-cols-4 gap-1 rounded-nav border border-putih/60 bg-putih/75 p-2 shadow-kartu backdrop-blur-xl';
+
+/**
+ * Penanda menu aktif bergaya kaca yang meluncur ke menu yang dipilih, dengan zoom kecil saat tiba.
+ * Lebarnya satu kolom grid (p-2 dan gap-1 di navigasi), jadi geseran = indeks × (lebar + gap).
+ */
+function PenandaKaca({ indeks }: { indeks: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        'pointer-events-none absolute bottom-2 left-2 top-2 w-[calc((100%-28px)/4)] transition-[transform,opacity] duration-sedang ease-keluar motion-reduce:transition-none',
+        indeks < 0 && 'opacity-0',
+      )}
+      style={{ transform: `translateX(calc(${Math.max(indeks, 0)} * (100% + 4px)))` }}
+    >
+      {/* Kunci per menu: zoom diputar ulang setiap kali berpindah. */}
+      <span
+        key={indeks}
+        className="block h-full w-full animate-zoom-pil rounded-sheet border border-daun-tua/15 bg-daun-lembut/80 shadow-ikon backdrop-blur-md"
+      />
+    </span>
+  );
+}
+
+const kelasItemNav = (aktif: boolean) =>
+  cx(
+    'fokus-cincin group relative z-10 flex min-h-nav-item flex-col items-center justify-center gap-0.5 rounded-sheet py-1 text-nav no-underline',
+    aktif
+      ? 'font-semibold text-daun-tua hover:text-daun-tua'
+      : 'font-medium text-teks-pendukung hover:text-teks',
+  );
+
+const kelasIkonNav = (aktif: boolean) =>
+  cx(
+    'relative grid h-7 w-nav-ikon place-items-center transition-transform duration-sedang ease-keluar motion-reduce:transition-none',
+    aktif && 'scale-110',
+  );
+
 /** Navigasi bawah HP mengambang (D-59): 4 menu, label selalu tampil, lencana oranye tua (bukan merah). */
 export function NavigasiBawah({
   lencana = {},
@@ -35,29 +76,18 @@ export function NavigasiBawah({
   lencana?: Lencana;
   className?: string;
 }) {
+  const { pathname } = useLocation();
+  const indeks = MENU_PETANI.findIndex((m) => pathname === m.ke || pathname.startsWith(`${m.ke}/`));
   return (
-    <nav
-      aria-label={teksKomponen.nav.label}
-      className={cx('grid grid-cols-4 gap-1 rounded-nav bg-putih p-2 shadow-kartu', className)}
-    >
+    <nav aria-label={teksKomponen.nav.label} className={cx(KELAS_NAV_KACA, className)}>
+      <PenandaKaca indeks={indeks} />
       {MENU_PETANI.map((m) => {
         const n = lencana[m.id];
         return (
-          <NavLink
-            key={m.id}
-            to={m.ke}
-            className={({ isActive }) =>
-              cx(
-                'fokus-cincin group flex min-h-nav-item flex-col items-center justify-center gap-0.5 rounded-sheet py-1 text-nav no-underline',
-                isActive
-                  ? 'bg-daun-lembut font-semibold text-daun-tua hover:text-daun-tua'
-                  : 'font-medium text-teks-pendukung hover:text-teks',
-              )
-            }
-          >
+          <NavLink key={m.id} to={m.ke} className={({ isActive }) => kelasItemNav(isActive)}>
             {({ isActive }) => (
               <>
-                <span className="relative grid h-7 w-nav-ikon place-items-center">
+                <span className={kelasIkonNav(isActive)}>
                   <Ikon nama={m.ikon} tebal={isActive ? 1.9 : 1.7} />
                   {n ? (
                     <span className="absolute -top-1.5 left-8 h-6 min-w-6 rounded-full border-2 border-putih bg-tanah px-1 text-center text-nav font-semibold text-putih">
@@ -186,6 +216,7 @@ export interface ButirMenuAkun {
 const BUTIR_PETANI: ButirMenuAkun[] = [
   { label: teksNavigasi.profil, ke: '/profil', ikon: 'kebun' },
   { label: teksNavigasi.pengaturanNotifikasi, ke: '/profil/notifikasi', ikon: 'lonceng' },
+  { label: teksNavigasi.kabar, ke: '/kabar', ikon: 'bintang' },
 ];
 
 /**
@@ -476,6 +507,7 @@ const BUTIR_PEMBELI: ButirMenuAkun[] = [
   { label: teksNavigasi.profil, ke: '/pembeli/profil', ikon: 'kebun' },
   { label: teksNavigasi.pembayaran, ke: '/pembeli/pembayaran', ikon: 'uang' },
   { label: teksNavigasi.riwayat, ke: '/pembeli/riwayat', ikon: 'jam' },
+  { label: teksNavigasi.kabar, ke: '/pembeli/kabar', ikon: 'bintang' },
 ];
 
 /** Tombol akun pembeli di kanan atas header: avatar, nama usaha, panah; membuka menu akun. */
@@ -541,31 +573,28 @@ export function NavigasiBawahPembeli({
   className?: string;
 }) {
   const { pathname } = useLocation();
+  const aktifMenu = (ke: string) =>
+    ke === '/pembeli'
+      ? /^\/pembeli(\/(pesanan|kiriman)(\/|$)|\/?$)/.test(pathname)
+      : pathname.startsWith(ke);
   return (
     <nav
       id="navigasi-bawah-pembeli"
       aria-label="Navigasi bawah pembeli"
-      className={cx('grid grid-cols-4 gap-1 rounded-nav bg-putih p-2 shadow-kartu', className)}
+      className={cx(KELAS_NAV_KACA, className)}
     >
+      <PenandaKaca indeks={MENU_PEMBELI_NAV.findIndex((m) => aktifMenu(m.ke))} />
       {MENU_PEMBELI_NAV.map((m) => {
-        const aktif =
-          m.ke === '/pembeli'
-            ? /^\/pembeli(\/(pesanan|kiriman)(\/|$)|\/?$)/.test(pathname)
-            : pathname.startsWith(m.ke);
+        const aktif = aktifMenu(m.ke);
         const n = m.id === 'chat' && lencanaChat > 0 ? lencanaChat : undefined;
         return (
           <Link
             key={m.id}
             to={m.ke}
             aria-current={aktif ? 'page' : undefined}
-            className={cx(
-              'fokus-cincin group flex min-h-nav-item flex-col items-center justify-center gap-0.5 rounded-sheet py-1 text-nav no-underline',
-              aktif
-                ? 'bg-daun-lembut font-semibold text-daun-tua hover:text-daun-tua'
-                : 'font-medium text-teks-pendukung hover:text-teks',
-            )}
+            className={kelasItemNav(aktif)}
           >
-            <span className="relative grid h-7 w-nav-ikon place-items-center">
+            <span className={kelasIkonNav(aktif)}>
               <Ikon nama={m.ikon} tebal={aktif ? 1.9 : 1.7} />
               {n ? (
                 <span className="absolute -top-1.5 left-8 h-6 min-w-6 rounded-full border-2 border-putih bg-tanah px-1 text-center text-nav font-semibold text-putih">
@@ -601,13 +630,14 @@ export function HeaderPembeli({
   const chatN = lencanaChat;
   // Buat pesanan, bayar, dan periksa kiriman adalah bagian dari "Pesanan aktif" (papan 37, 38).
   const bagianAktif = /^\/pembeli(\/(pesanan|kiriman)(\/|$)|\/?$)/.test(pathname);
-  const menu: { label: string; ke: string; akhir?: boolean; aktif?: boolean; lencana?: number }[] = [
-    { label: teksNavigasi.pesananAktif, ke: '/pembeli', akhir: true, aktif: bagianAktif },
-    { label: 'Stok siap jual', ke: '/pembeli/stok' },
-    { label: 'Peta petani', ke: '/pembeli/peta' },
-    { label: 'Chat', ke: '/pembeli/chat', lencana: chatN },
-    { label: teksNavigasi.pembayaran, ke: '/pembeli/pembayaran' },
-  ];
+  const menu: { label: string; ke: string; akhir?: boolean; aktif?: boolean; lencana?: number }[] =
+    [
+      { label: teksNavigasi.pesananAktif, ke: '/pembeli', akhir: true, aktif: bagianAktif },
+      { label: 'Stok siap jual', ke: '/pembeli/stok' },
+      { label: 'Peta petani', ke: '/pembeli/peta' },
+      { label: 'Chat', ke: '/pembeli/chat', lencana: chatN },
+      { label: teksNavigasi.pembayaran, ke: '/pembeli/pembayaran' },
+    ];
   return (
     <header className="border-b border-garis bg-putih">
       <div className="mx-auto flex min-h-16 max-w-pembeli flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-2 lg:px-6">

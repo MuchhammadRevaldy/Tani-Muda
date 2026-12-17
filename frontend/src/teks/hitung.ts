@@ -243,4 +243,26 @@ export const teksHitung = {
   menyimpan: 'Menyimpan…',
   pilihLahanDulu: 'Pilih lahan dulu',
   isiTanggalDulu: 'Isi tanggal tanam dulu',
+  // ------------------------------------------------------- rancang bedengan
+  rancangJudul: 'Rancang bedengan',
+  rancangKet:
+    'Isi panjang dan lebar lahan, Tani Muda kira-kira berapa bedengan dan tanaman yang muat.',
+  panjangLahan: 'Panjang lahan',
+  lebarLahan: 'Lebar lahan',
+  meter: 'm',
+  jumlahBedengan: 'Jumlah bedengan',
+  ukuranBedengan: 'Ukuran tiap bedengan',
+  tanamanPerBedengan: 'Tanaman per bedengan',
+  totalTanaman: 'Total tanaman',
+  nilaiUkuran: (lebar: string, panjang: string) => `${lebar} × ${panjang} m`,
+  nilaiTanaman: (n: string) => `${n} tanaman`,
+  susunanBedengan: (baris: number, jarakBaris: number, jarakTanam: number, parit: number) =>
+    `${baris} baris per bedengan, jarak tanam ${jarakBaris} × ${jarakTanam} cm, parit ${parit} cm di antara bedengan.`,
+  pendamping: 'Cocok ditanam bersama',
+  hindari: 'Sebaiknya dihindari',
+  pakaiLuas: (luas: string) => `Pakai luas ${luas} m² untuk hitungan modal`,
+  lahanSempit:
+    'Lahan terlalu sempit untuk satu bedengan. Lebar minimal 0,8 m dan panjang minimal 1,5 m.',
+  catatanBedengan:
+    'Perkiraan kasar: bedengan memanjang searah sisi lahan yang panjang, dengan jalan 25 cm di tiap ujung. Cek lagi di lahan.',
 } as const;

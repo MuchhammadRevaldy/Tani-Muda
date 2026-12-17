@@ -124,6 +124,8 @@ const gerak = {
       to: { opacity: '1', transform: 'none' },
     },
     denyut: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '.55' } },
+    // Penanda kaca navigasi bawah: sedikit membesar saat tiba di menu baru, lalu kembali.
+    'zoom-pil': { '0%': { scale: '.9' }, '60%': { scale: '1.06' }, '100%': { scale: '1' } },
     // Ilustrasi halaman depan bergoyang pelan [AG-54]; awal dan akhir `transform: none`.
     goyang: {
       '0%, 100%': { transform: 'none' },
@@ -140,6 +142,7 @@ const gerak = {
     'masuk-halaman': `masuk-halaman 600ms ${kurvaKeluar} both`,
     'muncul-bertahap': `muncul-bertahap 700ms ${kurvaKeluar} both`,
     denyut: 'denyut 2.4s ease-in-out infinite',
+    'zoom-pil': `zoom-pil 450ms ${kurvaKeluar} both`,
     goyang: 'goyang 6s ease-in-out infinite',
     melayang: 'melayang 6s ease-in-out infinite',
   },
