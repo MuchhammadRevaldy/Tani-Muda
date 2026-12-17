@@ -329,7 +329,12 @@ export interface KlienBerkas {
 
 export interface KlienDeteksi {
   /** POST /deteksi */
-  deteksi(m: { foto_base64: string; catatan?: string; siklus_id?: string; tugas_id?: string }): Promise<import('./tipe').DeteksiTanaman>;
+  deteksi(m: {
+    foto_base64: string;
+    catatan?: string;
+    siklus_id?: string;
+    tugas_id?: string;
+  }): Promise<import('./tipe').DeteksiTanaman>;
   /** GET /deteksi */
   riwayat(siklusId?: string): Promise<import('./tipe').DeteksiTanaman[]>;
 }
@@ -373,7 +378,9 @@ export interface KlienStok {
 
 export interface KlienPeta {
   /** GET /peta/petani?lintang=&bujur=&radius_km=10|15 (PRD Tambahan F-08, D-64). */
-  petaniSekitar(params?: import('./tipe').ParameterPetaPetani): Promise<import('./tipe').PetaniPeta[]>;
+  petaniSekitar(
+    params?: import('./tipe').ParameterPetaPetani,
+  ): Promise<import('./tipe').PetaniPeta[]>;
 }
 
 export interface KlienChat {
@@ -386,7 +393,9 @@ export interface KlienChat {
   /** GET /percakapan/permintaan */
   daftarPermintaan(): Promise<import('./tipe').DaftarPermintaanKontakHasil>;
   /** POST /percakapan/permintaan */
-  kirimPermintaan(m: import('./tipe').PermintaanKirimKontak): Promise<import('./tipe').HasilKirimPermintaanKontak>;
+  kirimPermintaan(
+    m: import('./tipe').PermintaanKirimKontak,
+  ): Promise<import('./tipe').HasilKirimPermintaanKontak>;
   /** POST /percakapan/permintaan/{id}/terima */
   terimaPermintaan(id: string): Promise<import('./tipe').PercakapanBukaHasil>;
   /** POST /percakapan/permintaan/{id}/tolak */
@@ -442,6 +451,11 @@ export interface KontrolPengembangan {
   kodeUji(nomorHp: string): string | null;
   /** Kembalikan semua data ke data contoh. */
   aturUlang(): Promise<void>;
+  /**
+   * Kirim pengingat contoh sekarang ke perangkat akun yang sedang masuk ([AG-59]). Hanya ada pada
+   * klien HTTP; klien tiruan menampilkan notifikasi lokal lewat service worker.
+   */
+  kirimPengingatContoh?(): Promise<{ terkirim: number; perangkat: number; siap: boolean }>;
 }
 
 export type SumberData = 'tiruan' | 'http';
