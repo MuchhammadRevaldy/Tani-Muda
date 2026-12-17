@@ -8,15 +8,15 @@ afterEach(() => {
 });
 
 describe('jembatan AI situs demo', () => {
-  it('tidak memanggil jaringan di luar build produksi', async () => {
+  it('tidak memanggil jaringan di tes atau localhost', async () => {
     const f = vi.fn();
     vi.stubGlobal('fetch', f);
     expect(await tanyaLewatJembatan('halo')).toBeNull();
     expect(f).not.toHaveBeenCalled();
   });
 
-  it('build produksi: memakai jawaban jembatan; gagal atau tidak ada menjadi null', async () => {
-    vi.stubEnv('PROD', true);
+  it('situs demo: memakai jawaban jembatan; gagal atau tidak ada menjadi null', async () => {
+    vi.stubEnv('VITE_JEMBATAN_AI', 'nyala');
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Response.json({ jawaban: 'Siram pagi.', model: 'glm' })),
@@ -37,7 +37,7 @@ describe('jembatan AI situs demo', () => {
   });
 
   it('batas harian diteruskan sebagai galat BATAS_AI_TERCAPAI; bisa dimatikan', async () => {
-    vi.stubEnv('PROD', true);
+    vi.stubEnv('VITE_JEMBATAN_AI', 'nyala');
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('{}', { status: 429 })),
