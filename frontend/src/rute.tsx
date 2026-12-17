@@ -53,6 +53,9 @@ const HalamanProfil = lazy(() =>
 const HalamanProfilPembeli = lazy(() =>
   import('./halaman/pembeli/profil').then((m) => ({ default: m.HalamanProfilPembeli })),
 );
+const HalamanKabar = lazy(() =>
+  import('./halaman/kabar').then((m) => ({ default: m.HalamanKabar })),
+);
 const HalamanNotifikasi = lazy(() =>
   import('./halaman/notifikasi').then((m) => ({ default: m.HalamanNotifikasi })),
 );
@@ -371,8 +374,14 @@ export const daftarRute: RouteObject[] = [
         path: '/pesanan/:id/kesepakatan',
         element: halamanPetani('kesepakatan', <HalamanKesepakatan />, { menuAktif: 'pesanan' }),
       },
-      { path: '/stok', element: halamanPetani('stokSaya', <HalamanStokPetani />, { menuAktif: 'pesanan' }) },
-      { path: '/pesanan/stok', element: halamanPetani('stokSaya', <HalamanStokPetani />, { menuAktif: 'pesanan' }) },
+      {
+        path: '/stok',
+        element: halamanPetani('stokSaya', <HalamanStokPetani />, { menuAktif: 'pesanan' }),
+      },
+      {
+        path: '/pesanan/stok',
+        element: halamanPetani('stokSaya', <HalamanStokPetani />, { menuAktif: 'pesanan' }),
+      },
       {
         path: '/chat',
         element: (
@@ -384,6 +393,7 @@ export const daftarRute: RouteObject[] = [
       { path: '/profil', element: halamanPetani('profil', <HalamanProfil />) },
       { path: '/profil/ubah', element: halamanPetani('ubahProfil', <HalamanUbahProfil />) },
       { path: '/profil/notifikasi', element: halamanPetani('notifikasi', <HalamanNotifikasi />) },
+      { path: '/kabar', element: halamanPetani('kabar', <HalamanKabar />) },
       { path: '/lahan', element: halamanPetani('lahan', <HalamanLahanSaya />) },
       { path: '/pembeli', element: pembeli('dasborPembeli', <HalamanDasborPembeli />) },
       { path: '/pembeli/stok', element: pembeli('stokSekitar', <HalamanStokPembeli />) },
@@ -393,6 +403,7 @@ export const daftarRute: RouteObject[] = [
       { path: '/pembeli/riwayat', element: pembeli('riwayat', <HalamanRiwayat />) },
       { path: '/pembeli/pembayaran', element: pembeli('pembayaran', <HalamanPembayaran />) },
       { path: '/pembeli/profil', element: pembeli('profilPembeli', <HalamanProfilPembeli />) },
+      { path: '/pembeli/kabar', element: pembeli('kabar', <HalamanKabar />) },
       {
         path: '/pembeli/profil/ubah',
         element: pembeli('ubahProfilPembeli', <HalamanUbahProfil varian="pembeli" />),

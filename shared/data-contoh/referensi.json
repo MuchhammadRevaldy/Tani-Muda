@@ -447,6 +447,34 @@
       "kategori": "nutrisi_hidroponik",
       "kandungan": null,
       "satuan": "paket"
+    },
+    {
+      "id": "benih-pakcoy",
+      "nama": "Benih pakcoy",
+      "kategori": "benih",
+      "kandungan": null,
+      "satuan": "bungkus"
+    },
+    {
+      "id": "benih-mentimun",
+      "nama": "Benih mentimun hibrida",
+      "kategori": "benih",
+      "kandungan": null,
+      "satuan": "bungkus"
+    },
+    {
+      "id": "benih-terong",
+      "nama": "Benih terong ungu",
+      "kategori": "benih",
+      "kandungan": null,
+      "satuan": "bungkus"
+    },
+    {
+      "id": "benih-jagung",
+      "nama": "Benih jagung manis hibrida",
+      "kategori": "benih",
+      "kandungan": null,
+      "satuan": "bungkus"
     }
   ],
   "merek_input": [
@@ -785,6 +813,42 @@
     },
     {
       "id": "merek-38",
+      "input_id": "benih-pakcoy",
+      "nama": "Benih Pakcoy Hijau Segar",
+      "produsen": null,
+      "isi_kemasan": 1,
+      "teks_kemasan": "bungkus 10 g",
+      "nomor_pendaftaran": null
+    },
+    {
+      "id": "merek-39",
+      "input_id": "benih-mentimun",
+      "nama": "Benih Timun Lurus",
+      "produsen": null,
+      "isi_kemasan": 1,
+      "teks_kemasan": "bungkus 20 g",
+      "nomor_pendaftaran": null
+    },
+    {
+      "id": "merek-40",
+      "input_id": "benih-terong",
+      "nama": "Benih Terong Ungu Panjang",
+      "produsen": null,
+      "isi_kemasan": 1,
+      "teks_kemasan": "bungkus 10 g",
+      "nomor_pendaftaran": null
+    },
+    {
+      "id": "merek-41",
+      "input_id": "benih-jagung",
+      "nama": "Benih Jagung Manis Prima",
+      "produsen": null,
+      "isi_kemasan": 1,
+      "teks_kemasan": "bungkus 250 g",
+      "nomor_pendaftaran": null
+    },
+    {
+      "id": "merek-42",
       "input_id": "ab-mix-daun",
       "nama": "AB Mix Daun Hijau",
       "produsen": null,
@@ -1798,21 +1862,117 @@
       "id": "laporan-126",
       "merek_id": "merek-38",
       "pelapor_id": "petani-arif",
+      "harga_kemasan": 15000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-8"
+    },
+    {
+      "id": "laporan-127",
+      "merek_id": "merek-38",
+      "pelapor_id": "petani-dewi",
+      "harga_kemasan": 15000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-11"
+    },
+    {
+      "id": "laporan-128",
+      "merek_id": "merek-38",
+      "pelapor_id": "petani-budi",
+      "harga_kemasan": 15000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-14"
+    },
+    {
+      "id": "laporan-129",
+      "merek_id": "merek-39",
+      "pelapor_id": "petani-arif",
+      "harga_kemasan": 45000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-12"
+    },
+    {
+      "id": "laporan-130",
+      "merek_id": "merek-39",
+      "pelapor_id": "petani-dewi",
+      "harga_kemasan": 45000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-15"
+    },
+    {
+      "id": "laporan-131",
+      "merek_id": "merek-39",
+      "pelapor_id": "petani-budi",
+      "harga_kemasan": 45000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-18"
+    },
+    {
+      "id": "laporan-132",
+      "merek_id": "merek-40",
+      "pelapor_id": "petani-arif",
+      "harga_kemasan": 30000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-14"
+    },
+    {
+      "id": "laporan-133",
+      "merek_id": "merek-40",
+      "pelapor_id": "petani-dewi",
+      "harga_kemasan": 30000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-17"
+    },
+    {
+      "id": "laporan-134",
+      "merek_id": "merek-41",
+      "pelapor_id": "petani-arif",
+      "harga_kemasan": 95000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-7"
+    },
+    {
+      "id": "laporan-135",
+      "merek_id": "merek-41",
+      "pelapor_id": "petani-dewi",
+      "harga_kemasan": 95000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-10"
+    },
+    {
+      "id": "laporan-136",
+      "merek_id": "merek-41",
+      "pelapor_id": "petani-budi",
+      "harga_kemasan": 95000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-13"
+    },
+    {
+      "id": "laporan-137",
+      "merek_id": "merek-41",
+      "pelapor_id": "petani-sari",
+      "harga_kemasan": 95000,
+      "kecamatan": "Delanggu",
+      "tanggal": "H-16"
+    },
+    {
+      "id": "laporan-138",
+      "merek_id": "merek-42",
+      "pelapor_id": "petani-arif",
       "harga_kemasan": 45000,
       "kecamatan": "Delanggu",
       "tanggal": "H-10"
     },
     {
-      "id": "laporan-127",
-      "merek_id": "merek-38",
+      "id": "laporan-139",
+      "merek_id": "merek-42",
       "pelapor_id": "petani-dewi",
       "harga_kemasan": 45000,
       "kecamatan": "Delanggu",
       "tanggal": "H-13"
     },
     {
-      "id": "laporan-128",
-      "merek_id": "merek-38",
+      "id": "laporan-140",
+      "merek_id": "merek-42",
       "pelapor_id": "petani-budi",
       "harga_kemasan": 45000,
       "kecamatan": "Delanggu",

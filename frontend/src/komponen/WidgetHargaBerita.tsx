@@ -18,10 +18,13 @@ export function WidgetHargaBerita({
   komoditasId,
   namaKomoditas,
   onGunakanHarga,
+  ringkas = false,
 }: {
   komoditasId?: string;
   namaKomoditas?: string;
   onGunakanHarga?: (harga: number) => void;
+  /** Satu baris padat untuk Beranda HP. */
+  ringkas?: boolean;
 }) {
   const aktif = fiturAktif('HARGA_BERITA');
   const beritaQ = useHargaBerita(komoditasId, aktif);
@@ -32,6 +35,48 @@ export function WidgetHargaBerita({
 
   const daftar = beritaQ.data ?? [];
   const beritaTerbaru = daftar[0];
+
+  if (ringkas) {
+    return (
+      <section
+        id="widget-harga-berita"
+        aria-label="Harga di berita hari ini"
+        className="flex items-center gap-3 rounded-lg border border-garis bg-putih p-3 shadow-kartu"
+      >
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-md bg-tanah-lembut text-tanah">
+          <Ikon nama="uang" ukuran={22} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-keterangan text-teks-pendukung">
+            Harga berita{namaKomoditas ? ` · ${namaKomoditas}` : ''}
+          </span>
+          {beritaTerbaru ? (
+            <span className="truncate">
+              <span className="font-bold text-tanah">{formatRupiah(beritaTerbaru.harga)}</span>
+              <span className="text-teks-pendukung">
+                {' '}
+                / {beritaTerbaru.satuan} · {beritaTerbaru.lokasi}
+              </span>
+            </span>
+          ) : (
+            <span className="font-medium">Belum ada kabar harga hari ini</span>
+          )}
+        </span>
+        {beritaTerbaru ? (
+          <a
+            href={beritaTerbaru.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Baca berita: ${beritaTerbaru.judul}`}
+            className="fokus-cincin inline-flex min-h-sentuh flex-none items-center gap-1 font-semibold text-daun-tua"
+          >
+            Baca
+            <Ikon nama="panah-kanan" ukuran={16} />
+          </a>
+        ) : null}
+      </section>
+    );
+  }
 
   return (
     <div id="widget-harga-berita" className="fade-in">
@@ -111,9 +156,7 @@ export function WidgetHargaBerita({
             </>
           ) : (
             <div className="flex flex-col items-center justify-center py-4 text-center">
-              <span className="text-isi text-teks-pendukung">
-                Belum ada kabar harga hari ini.
-              </span>
+              <span className="text-isi text-teks-pendukung">Belum ada kabar harga hari ini.</span>
             </div>
           )}
 

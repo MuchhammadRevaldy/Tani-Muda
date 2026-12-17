@@ -21,7 +21,9 @@ import {
 } from '../api/kueri';
 import { tugasKeDomain } from '../api/peta';
 import { useSesi, useWaktuLokal } from '../api/sesi';
+import { useAdaKabarBaru } from '../api/kabar';
 import { useStatusPengingatHp } from '../api/status-pengingat';
+import { teksKabar } from '../teks/kabar';
 import { KUERI_XL, useLayarLebar } from '../komponen/use-layar-lebar';
 import type { Tugas } from '../api/tipe';
 import { Avatar } from '../komponen/avatar';
@@ -89,6 +91,7 @@ function Kepala({
         <h1 className="m-0 text-judul-halaman font-semibold">{t.salam(waktu, nama)}</h1>
       </div>
       <div className="flex items-center gap-2 lg:hidden">
+        <TombolKabar />
         <Link
           to="/chat"
           id="tombol-chat-petani-hp"
@@ -119,6 +122,26 @@ function Kepala({
         </Link>
       ) : null}
     </header>
+  );
+}
+
+/** Tombol lonceng menuju halaman Kabar; titik oranye bila ada pembaruan yang belum dibaca. */
+function TombolKabar() {
+  const baru = useAdaKabarBaru();
+  return (
+    <Link
+      to="/kabar"
+      aria-label={baru ? teksKabar.tombolBaru : teksKabar.tombol}
+      className="fokus-cincin relative grid h-sentuh w-sentuh flex-none place-items-center rounded-full border border-garis bg-putih text-daun-tua shadow-garis"
+    >
+      <Ikon nama="lonceng" ukuran={20} />
+      {baru ? (
+        <span
+          aria-hidden="true"
+          className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-putih bg-tanah"
+        />
+      ) : null}
+    </Link>
   );
 }
 
@@ -349,14 +372,11 @@ export function HalamanBeranda() {
       <KartuCuaca />
     </Suspense>
   );
+  const namaKomoditasDipilih =
+    komoditasQ.data?.find((k) => k.id === dipilih.komoditas_id)?.nama ??
+    namaSiklus.komoditas(dipilih.komoditas_id);
   const kartuBerita = (
-    <WidgetHargaBerita
-      komoditasId={dipilih.komoditas_id}
-      namaKomoditas={
-        komoditasQ.data?.find((k) => k.id === dipilih.komoditas_id)?.nama ??
-        namaSiklus.komoditas(dipilih.komoditas_id)
-      }
-    />
+    <WidgetHargaBerita komoditasId={dipilih.komoditas_id} namaKomoditas={namaKomoditasDipilih} />
   );
   const kartuTawaran = tawaran ? (
     <KartuTawaran
@@ -400,9 +420,15 @@ export function HalamanBeranda() {
         >
           {/* HP dan tablet: cuaca dan harga berita bersebelahan di atas kartu kebun. */}
           {!tigaKolom ? (
-            <div className="grid grid-cols-2 items-stretch gap-3">
-              <div className="flex min-w-0 flex-col [&>*]:flex-1">{kartuCuaca}</div>
-              <div className="flex min-w-0 flex-col [&>*]:flex-1">{kartuBerita}</div>
+            <div className="flex flex-col gap-3">
+              <Suspense fallback={null}>
+                <KartuCuaca ringkas />
+              </Suspense>
+              <WidgetHargaBerita
+                ringkas
+                komoditasId={dipilih.komoditas_id}
+                namaKomoditas={namaKomoditasDipilih}
+              />
             </div>
           ) : null}
           {unit.length > 1 ? (

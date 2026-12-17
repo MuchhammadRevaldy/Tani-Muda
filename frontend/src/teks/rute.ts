@@ -21,6 +21,7 @@ export const judulRute = {
   jurnal: 'Jurnal',
   pengingat: 'Pengingat per siklus',
   notifikasi: 'Notifikasi',
+  kabar: 'Kabar',
   ubahTanggalTanam: 'Tanggal tanam',
   akhirSiklus: 'Akhiri siklus',
   detailTugas: 'Detail tugas',

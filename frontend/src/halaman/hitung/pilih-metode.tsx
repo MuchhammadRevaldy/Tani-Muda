@@ -15,6 +15,7 @@ import { formatDesimal, titikRibuan } from '../../lib/format';
 import { teksHitung as t } from '../../teks/hitung';
 import { teksUmum } from '../../teks/umum';
 import { FormUkuran, KartuPerkiraanPanen } from './form-ukuran';
+import { KartuRancangBedengan } from './rancang-bedengan';
 import { GambarKomoditas, GambarMetode } from './gambar';
 import { KartuJadwal } from './kartu-jadwal';
 import { KerangkaHitung } from './kerangka-hitung';
@@ -276,6 +277,12 @@ export function HalamanPilihMetode() {
           {perkiraan}
         </>
       )}
+      {pilihan.metode === 'bedengan' && r.resepApi ? (
+        <KartuRancangBedengan
+          komoditasId={r.komoditas.id}
+          onPakaiLuas={(m2) => ubah({ satuan: 'm2', nilai: String(m2).replace('.', ',') })}
+        />
+      ) : null}
 
       {segera ? (
         <SegeraHadir

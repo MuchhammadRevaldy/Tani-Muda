@@ -295,7 +295,7 @@ describe('Navigasi', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((m) => m.textContent),
-    ).toEqual(['Profil', 'Pengaturan notifikasi', 'Keluar']);
+    ).toEqual(['Profil', 'Pengaturan notifikasi', 'Kabar', 'Keluar']);
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).toBeNull();
     expect(screen.queryByRole('tooltip')).toBeNull();
@@ -387,6 +387,11 @@ describe('IlustrasiKomoditas (D-59)', () => {
   it('12 foto komoditas (.webp), semuanya ada berkasnya di public/', async () => {
     const { existsSync } = await import('node:fs');
     for (const n of daftarIlustrasiKomoditas)
-      expect(existsSync(`public/foto/komoditas/${n === 'cabai' ? 'cabai-rawit' : n === 'jagung' ? 'jagung-manis' : n === 'kedelai' ? 'kedelai' : n}.webp`), n).toBe(true);
+      expect(
+        existsSync(
+          `public/foto/komoditas/${n === 'cabai' ? 'cabai-rawit' : n === 'jagung' ? 'jagung-manis' : n === 'kedelai' ? 'kedelai' : n}.webp`,
+        ),
+        n,
+      ).toBe(true);
   });
 });

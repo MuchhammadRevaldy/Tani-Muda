@@ -38,7 +38,7 @@ import { resepDariDomain, tugasDariDomain } from '../../peta';
 import type * as A from '../../tipe';
 import type { DataContoh, DataKebun, DataPesanan, WilayahContoh } from './jenis-data';
 
-export const VERSI_DATA_CONTOH = 16;
+export const VERSI_DATA_CONTOH = 17;
 /** Hari acuan saat menghitung; semua tanggal ditulis relatif terhadapnya. */
 const HARI_DASAR = '2026-10-05';
 
@@ -157,6 +157,10 @@ const KATEGORI_INPUT: Record<string, A.KategoriInput> = {
   'benih-cabai': 'benih',
   'benih-tomat': 'benih',
   'benih-selada': 'benih',
+  'benih-pakcoy': 'benih',
+  'benih-mentimun': 'benih',
+  'benih-terong': 'benih',
+  'benih-jagung': 'benih',
   'pupuk-kandang': 'organik_padat',
   'organik-padat': 'organik_padat',
   poc: 'organik_cair',
@@ -217,6 +221,10 @@ const MEREK: [string, string, string, number, number, number, number][] = [
   ['benih-cabai', 'Benih Rawit Juara', 'bungkus 10 g', 1, 35000, 3, 10],
   ['benih-tomat', 'Benih Tomat Super', 'bungkus 10 g', 1, 40000, 3, 10],
   ['benih-selada', 'Benih Selada Hijau Rimbun', 'bungkus 15 g', 1, 25000, 3, 10],
+  ['benih-pakcoy', 'Benih Pakcoy Hijau Segar', 'bungkus 10 g', 1, 15000, 3, 8],
+  ['benih-mentimun', 'Benih Timun Lurus', 'bungkus 20 g', 1, 45000, 3, 12],
+  ['benih-terong', 'Benih Terong Ungu Panjang', 'bungkus 10 g', 1, 30000, 2, 14],
+  ['benih-jagung', 'Benih Jagung Manis Prima', 'bungkus 250 g', 1, 95000, 4, 7],
   ['ab-mix-daun', 'AB Mix Daun Hijau', 'paket 1 liter', 1, 45000, 3, 10],
 ];
 

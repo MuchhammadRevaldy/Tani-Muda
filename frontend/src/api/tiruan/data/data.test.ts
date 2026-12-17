@@ -146,7 +146,17 @@ describe('T3.07 resep dan modul', () => {
     const dikarang = data.resep
       .filter((r) => r.asal_angka_contoh === 'dikarang')
       .map((r) => r.komoditas_id);
-    expect([...new Set(dikarang)]).toEqual(['bayam', 'kangkung', 'cabai', 'tomat', 'selada']);
+    expect([...new Set(dikarang)]).toEqual([
+      'bayam',
+      'kangkung',
+      'cabai',
+      'tomat',
+      'selada',
+      'pakcoy',
+      'mentimun',
+      'terong',
+      'jagung',
+    ]);
   });
   it('kalkulator dengan data resep menghasilkan total fixture (Rp430.000)', () => {
     const r = resepKeDomain(data.resep.find((x) => x.id === 'resep-sawi-bedengan')!);
@@ -162,9 +172,7 @@ describe('T3.07 resep dan modul', () => {
     ).toBe(430000);
   });
   it('hidroponik untuk sawi dan selada (D-05, F-02); 6 modul per resep; 3 video contoh 360p ≤ 15 MB (D-29)', () => {
-    const hidro = data.resep
-      .filter((r) => r.metode_id === 'hidroponik')
-      .map((r) => r.komoditas_id);
+    const hidro = data.resep.filter((r) => r.metode_id === 'hidroponik').map((r) => r.komoditas_id);
     expect([...new Set(hidro)]).toEqual(['sawi', 'selada']);
     expect(data.modul).toHaveLength(data.resep.length * 6);
     const video = data.modul.filter((m) => m.video_url);

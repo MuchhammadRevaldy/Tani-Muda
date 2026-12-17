@@ -36,7 +36,7 @@ describe('menu akun pembeli', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((m) => m.textContent),
-    ).toEqual(['Profil', 'Pembayaran', 'Riwayat', 'Keluar']);
+    ).toEqual(['Profil', 'Pembayaran', 'Riwayat', 'Kabar', 'Keluar']);
     expect(within(menu).getByRole('menuitem', { name: 'Profil' })).toHaveAttribute(
       'href',
       '/pembeli/profil',
