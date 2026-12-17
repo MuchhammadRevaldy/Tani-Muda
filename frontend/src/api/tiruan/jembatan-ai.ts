@@ -1,7 +1,7 @@
 /**
  * Jembatan AI untuk situs demo (Vercel): klien tiruan memanggil fungsi server /api/deteksi dan
- * /api/chat yang meneruskan ke penyedia AI. Hanya aktif di build produksi (bukan tes atau server
- * pengembangan) dan bisa dimatikan dengan VITE_JEMBATAN_AI=mati. Bila jembatan tidak ada (preview
+ * /api/chat yang meneruskan ke penyedia AI. Hanya aktif di situs yang dibuka dari luar komputer
+ * sendiri, dan bisa dipaksa dengan VITE_JEMBATAN_AI=nyala atau dimatikan dengan =mati. Bila jembatan tidak ada (preview
  * lokal) atau gagal, hasilnya null dan klien tiruan memakai jawaban contoh. Batas harian tercapai
  * diteruskan sebagai galat BATAS_AI_TERCAPAI supaya petani tahu alasannya.
  */
@@ -9,7 +9,18 @@ import { teksUntukGalat } from '../../teks/galat-api';
 import { GalatApi } from '../galat';
 import type { HasilDeteksi } from '../tipe';
 
-const aktif = () => import.meta.env.PROD && import.meta.env.VITE_JEMBATAN_AI !== 'mati';
+/**
+ * Aktif bila halaman dibuka dari alamat selain komputer sendiri (situs Vercel). Tidak bergantung
+ * pada tanda build produksi, karena build Vercel sempat membuang kode ini saat memakai tanda itu.
+ * Tes dan preview lokal (localhost, atau tanpa `location`) tidak memanggil jaringan.
+ */
+function aktif(): boolean {
+  const sakelar = import.meta.env.VITE_JEMBATAN_AI;
+  if (sakelar === 'mati') return false;
+  if (sakelar === 'nyala') return true;
+  if (typeof location === 'undefined') return false;
+  return !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+}
 
 async function kirim<T>(alamat: string, isi: unknown): Promise<T | null> {
   if (!aktif()) return null;

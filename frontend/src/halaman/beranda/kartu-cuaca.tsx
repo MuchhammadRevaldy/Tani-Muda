@@ -19,8 +19,9 @@ interface ItemTanamanCuaca {
 }
 
 /**
- * `ringkas`: satu baris padat untuk Beranda HP (ikon, suhu, rentang, desa, dan kecocokan tanaman
- * yang aktif di kebun), tanpa pilihan tanaman. Versi lengkap tetap di kolom samping desktop.
+ * `ringkas`: satu baris padat untuk Beranda HP (ikon, suhu, rentang, desa) dengan pilihan tanaman
+ * berbentuk chip; bawaannya tanaman yang aktif di kebun. Saran tampil satu baris bila suhu kurang
+ * cocok. Versi lengkap tetap di kolom samping desktop.
  */
 export function KartuCuaca({ ringkas = false }: { ringkas?: boolean } = {}) {
   const aktif = fiturAktif('CUACA');
@@ -138,35 +139,62 @@ export function KartuCuaca({ ringkas = false }: { ringkas?: boolean } = {}) {
   }));
 
   if (ringkas) {
-    const aktifKebun = daftarTanaman.find((x) => x.aktifDiKebun) ?? null;
     return (
       <section
         id="kartu-cuaca"
         aria-label="Cuaca dan suhu desa"
-        className="flex items-center gap-3 rounded-lg border border-garis bg-putih p-3 shadow-kartu"
+        className="flex flex-col gap-2 rounded-lg border border-garis bg-putih p-3 shadow-kartu"
       >
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-md bg-matahari-lembut text-matahari-teks">
-          <Ikon nama="matahari" ukuran={22} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-judul-bagian font-bold">{data.suhu_sekarang}°C</span>
-            <span className="text-keterangan text-teks-pendukung">
-              {data.suhu_min}–{data.suhu_maks}°C
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 flex-none place-items-center rounded-md bg-matahari-lembut text-matahari-teks">
+            <Ikon nama="matahari" ukuran={22} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-judul-bagian font-bold">{data.suhu_sekarang}°C</span>
+              <span className="text-keterangan text-teks-pendukung">
+                {data.suhu_min}–{data.suhu_maks}°C
+              </span>
             </span>
+            <span className="truncate text-keterangan text-teks-pendukung">{data.desa}</span>
           </span>
-          <span className="truncate text-keterangan text-teks-pendukung">{data.desa}</span>
-        </span>
-        {aktifKebun ? (
-          <span
-            className={`max-w-36 flex-none truncate rounded-full px-2.5 py-1 text-keterangan font-semibold ${
-              aktifKebun.cocok
-                ? 'bg-daun-lembut text-daun-tua'
-                : 'bg-matahari-lembut text-matahari-teks'
-            }`}
-          >
-            {aktifKebun.nama}: {aktifKebun.cocok ? 'cocok' : 'perhatikan'}
-          </span>
+          {itemAktif ? (
+            <label
+              className={`relative flex has-[:focus-visible]:shadow-fokus min-h-sentuh max-w-44 flex-none items-center rounded-full ${
+                itemAktif.cocok
+                  ? 'bg-daun-lembut text-daun-tua'
+                  : 'bg-matahari-lembut text-matahari-teks'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="truncate py-1 pl-3 pr-7 text-keterangan font-semibold"
+              >
+                {itemAktif.nama}: {itemAktif.cocok ? 'cocok' : 'perhatikan'}
+              </span>
+              <Ikon
+                nama="panah-bawah"
+                ukuran={14}
+                className="pointer-events-none absolute right-2.5"
+              />
+              <select
+                aria-label="Cek kecocokan suhu untuk tanaman"
+                value={itemAktif.id}
+                onChange={(e) => setPilihanTanaman(e.target.value)}
+                className="absolute inset-0 cursor-pointer opacity-0"
+              >
+                {daftarTanaman.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nama}
+                    {t.aktifDiKebun ? ' (di kebun)' : ''} · {t.cocok ? 'cocok' : 'perhatikan'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </div>
+        {itemAktif && !itemAktif.cocok && itemAktif.saran ? (
+          <p className="m-0 line-clamp-2 text-keterangan text-teks-pendukung">{itemAktif.saran}</p>
         ) : null}
       </section>
     );
