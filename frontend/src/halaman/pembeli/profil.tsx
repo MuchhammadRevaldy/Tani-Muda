@@ -3,6 +3,7 @@
  * kartu Data usaha (nama usaha, jenis, alamat, desa, status verifikasi dengan ikon dan kata, menuju
  * /pembeli/daftar), penilaian dari petani (GET /pengguna/{id}/rating), dan Keluar. Sapaan "Anda".
  */
+import { KartuTampilan } from '../../komponen/kartu-tampilan';
 import { Link, useLocation } from 'react-router-dom';
 import { useRingkasanRating, useWilayahSatu } from '../../api/kueri';
 import { useSesi } from '../../api/sesi';
@@ -116,6 +117,7 @@ export function HalamanProfilPembeli() {
               </li>
             </KartuDaftar>
           ) : null}
+          <KartuTampilan />
           <TombolKeluar />
         </div>
       </div>

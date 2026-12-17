@@ -37,6 +37,11 @@ const ikonPembeli = L.icon({
   popupAnchor: [0, -36],
 });
 
+/** Teks dari pengguna (nama petani) aman disisipkan ke HTML popup Leaflet. */
+function escapeHtml(t: string): string {
+  return t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 export function HalamanPetaPetani() {
   const navigate = useNavigate();
   const { akun } = useSesi();
@@ -66,17 +71,13 @@ export function HalamanPetaPetani() {
   const titikPusat = lokasiGps
     ? { lintang: lokasiGps.lintang, bujur: lokasiGps.bujur }
     : wilayahQ.data?.lintang != null && wilayahQ.data?.bujur != null
-    ? { lintang: wilayahQ.data.lintang, bujur: wilayahQ.data.bujur }
-    : { lintang: -7.6194, bujur: 110.6993 }; // Titik default Delanggu, Klaten
+      ? { lintang: wilayahQ.data.lintang, bujur: wilayahQ.data.bujur }
+      : { lintang: -7.6194, bujur: 110.6993 }; // Titik default Delanggu, Klaten
 
   const namaDesa =
-    (lokasiGps ? wilayahTerdekatQ.data?.desa : null) ??
-    wilayahQ.data?.desa ??
-    'Delanggu';
+    (lokasiGps ? wilayahTerdekatQ.data?.desa : null) ?? wilayahQ.data?.desa ?? 'Delanggu';
   const namaKecamatan =
-    (lokasiGps ? wilayahTerdekatQ.data?.kecamatan : null) ??
-    wilayahQ.data?.kecamatan ??
-    'Delanggu';
+    (lokasiGps ? wilayahTerdekatQ.data?.kecamatan : null) ?? wilayahQ.data?.kecamatan ?? 'Delanggu';
   const sumberLokasi = lokasiGps
     ? `dari ${lokasiGps.sumber ?? 'GPS perangkat'}, pukul ${lokasiGps.waktu}`
     : 'dari alamat usaha';
@@ -118,6 +119,17 @@ export function HalamanPetaPetani() {
   // Leaflet map ref
   const wadahPetaRef = useRef<HTMLDivElement | null>(null);
   const petaInstanceRef = useRef<L.Map | null>(null);
+  // Penanda per petani, supaya memilih dari daftar bisa menggeser peta dan membuka popup-nya.
+  const penandaRef = useRef(new Map<string, L.Marker>());
+
+  function pilihDariDaftar(p: PetaniPeta) {
+    setPetaniTerpilih(p);
+    const map = petaInstanceRef.current;
+    if (map) {
+      map.flyTo([p.titik.lintang, p.titik.bujur], Math.max(map.getZoom(), 13), { duration: 0.6 });
+      penandaRef.current.get(p.id)?.openPopup();
+    }
+  }
 
   useEffect(() => {
     if (tampilan !== 'peta' || !terverifikasi || !wadahPetaRef.current) return;
@@ -158,15 +170,17 @@ export function HalamanPetaPetani() {
       );
 
     // Marker petani-petani sekitar
+    penandaRef.current.clear();
     for (const p of daftarPetani) {
       const marker = L.marker([p.titik.lintang, p.titik.bujur], { icon: ikonPetani }).addTo(map);
+      penandaRef.current.set(p.id, marker);
 
       const jumlahStok = p.stok_tersedia.reduce((acc, s) => acc + s.sisa_kg, 0);
       const labelStok = jumlahStok > 0 ? `${jumlahStok} kg stok siap jual` : 'Menerima pesanan';
 
       marker.bindPopup(`
         <div style="font-family: inherit; font-size: 14px;">
-          <b>${p.nama}</b> (${p.level.ikon} Level ${p.level.level})<br/>
+          <b>${escapeHtml(p.nama)}</b> (${p.level.ikon} Level ${p.level.level})<br/>
           <span>Jarak: ~${p.jarak_km} km</span><br/>
           <span>${labelStok}</span>
         </div>
@@ -213,8 +227,9 @@ export function HalamanPetaPetani() {
         <Kartu judul="Verifikasi dibutuhkan" tingkatJudul={2}>
           <div className="flex flex-col gap-4">
             <p className="m-0 text-isi text-teks">
-              Sesuai aturan pelindungan privasi dan keamanan petani mitra (UU No. 27 Tahun 2022 & D-64),
-              peta sebaran petani hanya dapat dilihat oleh <strong>pembeli yang usahanya sudah terverifikasi</strong> oleh admin Tani Muda.
+              Sesuai aturan pelindungan privasi dan keamanan petani mitra (UU No. 27 Tahun 2022 &
+              D-64), peta sebaran petani hanya dapat dilihat oleh{' '}
+              <strong>pembeli yang usahanya sudah terverifikasi</strong> oleh admin Tani Muda.
             </p>
             <p className="m-0 text-keterangan text-teks-pendukung">
               Status usahamu saat ini:{' '}
@@ -240,7 +255,8 @@ export function HalamanPetaPetani() {
         <div>
           <h1 className="m-0 text-judul-halaman font-semibold text-teks">Peta Petani Sekitar</h1>
           <p className="m-0 text-keterangan text-teks-pendukung">
-            Petani mitra terdekat dengan stok siap panen dan pesanan aktif (~1 km dari titik persis).
+            Petani mitra terdekat dengan stok siap panen dan pesanan aktif (~1 km dari titik
+            persis).
           </p>
         </div>
 
@@ -314,8 +330,7 @@ export function HalamanPetaPetani() {
                 Lokasimu sekarang: Desa {namaDesa}, Kec. {namaKecamatan}
               </h2>
               <p className="mt-0.5 text-keterangan text-teks-pendukung">
-                Sumber lokasi:{' '}
-                <span className="font-medium text-teks">{sumberLokasi}</span>
+                Sumber lokasi: <span className="font-medium text-teks">{sumberLokasi}</span>
               </p>
             </div>
           </div>
@@ -347,11 +362,7 @@ export function HalamanPetaPetani() {
       {tampilan === 'peta' ? (
         <div className="flex flex-col gap-6 lg:flex-row animate-masuk-halaman">
           <div className="relative flex-1 overflow-hidden rounded-2xl border border-garis bg-putih shadow-kartu">
-            <div
-              id="wadah-leaflet"
-              ref={wadahPetaRef}
-              className="h-peta min-h-peta w-full z-0"
-            />
+            <div id="wadah-leaflet" ref={wadahPetaRef} className="h-peta min-h-peta w-full z-0" />
             <div className="border-t border-garis bg-putih p-3 text-keterangan text-teks-pendukung">
               Penanda hijau: Petani mitra (~1 km). Penanda cokelat: Lokasimu sekarang.
             </div>
@@ -363,70 +374,116 @@ export function HalamanPetaPetani() {
               <div key={petaniTerpilih.id} className="animate-masuk-halaman">
                 <Kartu judul={petaniTerpilih.nama} tingkatJudul={2}>
                   <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar nama={petaniTerpilih.nama} ukuran={44} />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-teks">{petaniTerpilih.nama}</span>
-                      <span className="text-keterangan text-teks-pendukung whitespace-nowrap">
-                        {petaniTerpilih.level.ikon} Level {petaniTerpilih.level.level} • Jarak {petaniTerpilih.jarak_km < 1 ? formatJarak(petaniTerpilih.jarak_km) : `~${formatJarak(petaniTerpilih.jarak_km)}`}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="m-0 mb-2 font-medium text-teks">Stok siap jual</h3>
-                    {petaniTerpilih.stok_tersedia.length > 0 ? (
-                      <div className="flex flex-col gap-2">
-                        {petaniTerpilih.stok_tersedia.map((s) => (
-                          <div
-                            key={s.id}
-                            className="flex items-center justify-between rounded-lg border border-garis bg-embun-pagi/40 p-2.5"
-                          >
-                            <div className="flex flex-col">
-                              <span className="font-medium text-teks">{s.komoditas_nama}</span>
-                              <span className="text-keterangan text-teks-pendukung">
-                                Sisa: {s.sisa_kg} kg
-                              </span>
-                            </div>
-                            <span className="font-semibold text-daun-tua">
-                              {formatRupiah(s.harga_per_kg)}/kg
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="m-0 text-keterangan text-teks-pendukung">
-                        Belum ada stok siap jual saat ini (menerima pesanan tanam).
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-2 pt-2">
-                    <Tombol
-                      varian="utama"
-                      onClick={() => navigate(`/pembeli/stok`)}
-                    >
-                      Beli Stok
-                    </Tombol>
                     <button
                       type="button"
-                      onClick={() => {
-                        // Di F-09 tombol ini akan membuka percakapan chat dengan petani
-                        navigate(`/chat?tujuan=${petaniTerpilih.id}`);
-                      }}
-                      className={kelasTombol('sekunder')}
+                      onClick={() => setPetaniTerpilih(null)}
+                      className="fokus-cincin -ml-2 inline-flex min-h-sentuh cursor-pointer items-center gap-1 self-start rounded-md border-0 bg-transparent pl-1 pr-3 font-medium text-daun-tua"
                     >
-                      Tanya lewat Chat
+                      <Ikon nama="panah-kiri" ukuran={20} />
+                      Daftar petani
                     </button>
+                    <div className="flex items-center gap-3">
+                      <Avatar nama={petaniTerpilih.nama} ukuran={44} />
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-teks">{petaniTerpilih.nama}</span>
+                        <span className="text-keterangan text-teks-pendukung whitespace-nowrap">
+                          {petaniTerpilih.level.ikon} Level {petaniTerpilih.level.level} • Jarak{' '}
+                          {petaniTerpilih.jarak_km < 1
+                            ? formatJarak(petaniTerpilih.jarak_km)
+                            : `~${formatJarak(petaniTerpilih.jarak_km)}`}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 className="m-0 mb-2 font-medium text-teks">Stok siap jual</h3>
+                      {petaniTerpilih.stok_tersedia.length > 0 ? (
+                        <div className="flex flex-col gap-2">
+                          {petaniTerpilih.stok_tersedia.map((s) => (
+                            <div
+                              key={s.id}
+                              className="flex items-center justify-between rounded-lg border border-garis bg-embun-pagi/40 p-2.5"
+                            >
+                              <div className="flex flex-col">
+                                <span className="font-medium text-teks">{s.komoditas_nama}</span>
+                                <span className="text-keterangan text-teks-pendukung">
+                                  Sisa: {s.sisa_kg} kg
+                                </span>
+                              </div>
+                              <span className="font-semibold text-daun-tua">
+                                {formatRupiah(s.harga_per_kg)}/kg
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="m-0 text-keterangan text-teks-pendukung">
+                          Belum ada stok siap jual saat ini (menerima pesanan tanam).
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2 pt-2">
+                      <Tombol varian="utama" onClick={() => navigate(`/pembeli/stok`)}>
+                        Beli Stok
+                      </Tombol>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          // Di F-09 tombol ini akan membuka percakapan chat dengan petani
+                          navigate(`/chat?tujuan=${petaniTerpilih.id}`);
+                        }}
+                        className={kelasTombol('sekunder')}
+                      >
+                        Tanya lewat Chat
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </Kartu>
+                </Kartu>
               </div>
             ) : (
               <Kartu judul="Pilih petani" tingkatJudul={2}>
-                <p className="m-0 text-keterangan text-teks-pendukung">
-                  Klik penanda petani di peta untuk melihat level petani dan stok hasil panen yang siap dijual.
-                </p>
+                <div className="flex flex-col gap-3">
+                  <p className="m-0 text-keterangan text-teks-pendukung">
+                    Pilih dari daftar atau ketuk penanda di peta untuk melihat level petani dan stok
+                    hasil panen yang siap dijual.
+                  </p>
+                  {daftarPetani.length ? (
+                    <ul aria-label="Petani tersedia" className="m-0 flex list-none flex-col p-0">
+                      {[...daftarPetani]
+                        .sort((a, b) => a.jarak_km - b.jarak_km)
+                        .map((p) => {
+                          const stokKg = p.stok_tersedia.reduce((n, s) => n + s.sisa_kg, 0);
+                          return (
+                            <li key={p.id} className="border-b border-garis last:border-b-0">
+                              <button
+                                type="button"
+                                onClick={() => pilihDariDaftar(p)}
+                                className="fokus-cincin flex min-h-sentuh w-full cursor-pointer items-center gap-3 rounded-md border-0 bg-transparent px-1 py-2.5 text-left text-teks hover:bg-embun-pagi"
+                              >
+                                <Avatar nama={p.nama} ukuran={40} />
+                                <span className="flex min-w-0 flex-1 flex-col">
+                                  <span className="truncate font-medium">{p.nama}</span>
+                                  <span className="text-keterangan text-teks-pendukung">
+                                    Level {p.level.level} · ~{formatJarak(p.jarak_km)} ·{' '}
+                                    {stokKg > 0 ? `${stokKg} kg siap jual` : 'Menerima pesanan'}
+                                  </span>
+                                </span>
+                                <Ikon
+                                  nama="panah-kanan"
+                                  className="flex-none text-teks-pendukung"
+                                />
+                              </button>
+                            </li>
+                          );
+                        })}
+                    </ul>
+                  ) : petaQ.isPending ? null : (
+                    <p className="m-0 text-teks-pendukung">
+                      Belum ada petani di radius {radiusKm} km.
+                    </p>
+                  )}
+                </div>
               </Kartu>
             )}
           </div>
@@ -437,7 +494,8 @@ export function HalamanPetaPetani() {
           {daftarPetani.length === 0 ? (
             <Kartu judul="Tidak ada petani" tingkatJudul={2}>
               <p className="m-0 text-teks-pendukung">
-                Belum ada petani di radius {radiusKm} km yang menampilkan lokasi atau memiliki stok aktif.
+                Belum ada petani di radius {radiusKm} km yang menampilkan lokasi atau memiliki stok
+                aktif.
               </p>
             </Kartu>
           ) : (
@@ -445,43 +503,50 @@ export function HalamanPetaPetani() {
               {daftarPetani.map((p) => (
                 <div key={p.id} className="animate-masuk-halaman">
                   <Kartu judul={p.nama} tingkatJudul={2}>
-                  <div className="flex flex-col gap-3">
-                    <div className="flex items-center gap-3">
-                      <Avatar nama={p.nama} ukuran={40} />
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-teks">{p.nama}</span>
-                        <span className="text-keterangan text-teks-pendukung whitespace-nowrap">
-                          {p.level.ikon} Level {p.level.level} • {p.jarak_km < 1 ? formatJarak(p.jarak_km) : `~${formatJarak(p.jarak_km)}`}
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center gap-3">
+                        <Avatar nama={p.nama} ukuran={40} />
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-teks">{p.nama}</span>
+                          <span className="text-keterangan text-teks-pendukung whitespace-nowrap">
+                            {p.level.ikon} Level {p.level.level} •{' '}
+                            {p.jarak_km < 1
+                              ? formatJarak(p.jarak_km)
+                              : `~${formatJarak(p.jarak_km)}`}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-garis pt-2">
+                        <span className="font-medium text-teks">
+                          {p.stok_tersedia.length} komoditas siap panen
                         </span>
+                        {p.stok_tersedia.map((s) => (
+                          <div key={s.id} className="mt-1 flex justify-between text-keterangan">
+                            <span className="text-teks-pendukung">
+                              {s.komoditas_nama} ({s.sisa_kg} kg)
+                            </span>
+                            <span className="font-semibold text-daun-tua">
+                              {formatRupiah(s.harga_per_kg)}/kg
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/chat?tujuan=${p.id}`)}
+                          className={kelasTombol('sekunder', true)}
+                        >
+                          Tanya lewat Chat
+                        </button>
                       </div>
                     </div>
-
-                    <div className="border-t border-garis pt-2">
-                      <span className="font-medium text-teks">
-                        {p.stok_tersedia.length} komoditas siap panen
-                      </span>
-                      {p.stok_tersedia.map((s) => (
-                        <div key={s.id} className="mt-1 flex justify-between text-keterangan">
-                          <span className="text-teks-pendukung">{s.komoditas_nama} ({s.sisa_kg} kg)</span>
-                          <span className="font-semibold text-daun-tua">{formatRupiah(s.harga_per_kg)}/kg</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="pt-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/chat?tujuan=${p.id}`)}
-                        className={kelasTombol('sekunder', true)}
-                      >
-                        Tanya lewat Chat
-                      </button>
-                    </div>
-                  </div>
-                </Kartu>
-              </div>
-            ))}
-          </div>
+                  </Kartu>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

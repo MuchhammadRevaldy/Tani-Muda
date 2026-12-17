@@ -8,6 +8,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useKeluarSesi, useSesi } from '../../api/sesi';
 import { cx } from '../../komponen/gabung-kelas';
 import { KerangkaPanel } from '../../komponen/kerangka';
+import { TombolTema } from '../../komponen/kartu-tampilan';
 import { Logo } from '../../komponen/navigasi';
 import { teksPanel as t } from '../../teks/panel';
 
@@ -39,7 +40,12 @@ export function KerangkaPanelSesi({
     <header className="border-b border-garis bg-putih">
       <div className="mx-auto flex max-w-konten flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 lg:px-10">
         <Logo />
-        <nav aria-label={t.navigasi} className="min-w-0 flex-1 overflow-x-auto">
+        {/* HP: menu turun ke baris sendiri selebar layar dan bisa digeser (dulu terhimpit di antara
+            logo dan nama pengguna sampai hampir tak terlihat). Desktop: satu baris. */}
+        <nav
+          aria-label={t.navigasi}
+          className="order-last -mx-4 w-full basis-full overflow-x-auto px-4 pb-2 lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1 lg:basis-auto lg:px-0 lg:pb-0"
+        >
           <ul className="m-0 flex list-none gap-1 p-0">
             {menu.map((m) => (
               <li key={m.ke}>
@@ -59,8 +65,9 @@ export function KerangkaPanelSesi({
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-3">
-          <span className="text-teks-pendukung">{akun?.pengguna.nama}</span>
+        <div className="ml-auto flex min-w-0 items-center gap-3 lg:ml-0">
+          <span className="truncate text-teks-pendukung">{akun?.pengguna.nama}</span>
+          <TombolTema />
           <button
             type="button"
             disabled={sedang}

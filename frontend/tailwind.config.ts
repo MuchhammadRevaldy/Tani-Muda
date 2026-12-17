@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
 /**
  * Token desain Tani Muda. Sumber: tema baru D-59 (artifact "Tema Baru Tani Muda", papan Sistem tema) dan
@@ -45,6 +46,51 @@ export const warna = {
   // Garis kontrol (kolom isian, lingkaran centang): minimal 3:1 terhadap putih (WCAG 1.4.11).
   'garis-kuat': '#8A91A0',
 } as const;
+
+/**
+ * Mode gelap: nilai pengganti setiap token warna. Peran token tetap sama, jadi halaman tidak perlu
+ * diubah: `putih` adalah permukaan kartu (gelap), `teks` adalah teks utama (terang), `daun-tua`
+ * adalah teks/aksen hijau (lebih terang supaya terbaca di permukaan gelap), dan `*-lembut` adalah
+ * latar berwarna redup. Teks `text-putih` di atas limau, daun-tua, atau teks tetap kontras karena
+ * pasangan latarnya ikut berbalik terang.
+ */
+export const warnaGelap: Record<keyof typeof warna, string> = {
+  limau: '#86C232',
+  'limau-terang': '#95D23B',
+  'limau-tekan': '#76B52A',
+  daun: '#A6D85B',
+  'daun-tua': '#A6D85B',
+  'daun-tekan': '#BDE57F',
+  'daun-lembut': '#1F2B14',
+  'embun-pagi': '#0F141B',
+  putih: '#181E27',
+  oranye: '#F27F3D',
+  'oranye-terang': '#F79459',
+  'oranye-tekan': '#EE6F2C',
+  tanah: '#F2A06E',
+  'tanah-lembut': '#33200F',
+  matahari: '#F5A524',
+  'matahari-teks': '#F5C46A',
+  'matahari-lembut': '#2E2410',
+  tomat: '#FF6B70',
+  'tomat-teks': '#FF8F93',
+  'tomat-lembut': '#341A1C',
+  teks: '#E7EAF0',
+  'teks-redup': '#4A5263',
+  'teks-pendukung': '#A0A8B8',
+  garis: '#263040',
+  'garis-kuat': '#6E7789',
+};
+
+/** "#86C232" → "134 194 50" untuk `rgb(var(--w-…) / alpha)`. */
+const keRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ');
+const variabel = (palet: Record<string, string>) =>
+  Object.fromEntries(Object.entries(palet).map(([k, v]) => [`--w-${k}`, keRgb(v)]));
+/** Warna Tailwind memakai variabel CSS supaya bisa berganti tema tanpa mengubah kelas. */
+const warnaVariabel = Object.fromEntries(
+  Object.keys(warna).map((k) => [k, `rgb(var(--w-${k}) / <alpha-value>)`]),
+);
+const v = (k: keyof typeof warna) => `rgb(var(--w-${k}))`;
 
 /** Bayangan bernama (D-59). Bayangan bawaan Tailwind tetap dilarang (cek-aturan BAYANGAN). */
 const bayangan = {
@@ -169,7 +215,7 @@ const config: Config = {
       transparent: 'transparent',
       current: 'currentColor',
       inherit: 'inherit',
-      ...warna,
+      ...warnaVariabel,
       // Tirai di belakang dialog/sheet: warna teks 56% (papan 11).
       tirai: 'rgb(46 53 71 / 0.56)',
     },
@@ -249,9 +295,9 @@ const config: Config = {
     boxShadow: {
       none: 'none',
       ...bayangan,
-      fokus: `0 0 0 2px ${warna.putih}, 0 0 0 4px ${warna['daun-tua']}`,
-      pilihan: `inset 0 0 0 2px ${warna['daun-tua']}`,
-      garis: `0 0 0 1px ${warna.garis}`,
+      fokus: `0 0 0 2px ${v('putih')}, 0 0 0 4px ${v('daun-tua')}`,
+      pilihan: `inset 0 0 0 2px ${v('daun-tua')}`,
+      garis: `0 0 0 1px ${v('garis')}`,
     },
     maxWidth: {
       none: 'none',
@@ -268,9 +314,9 @@ const config: Config = {
     backgroundImage: {
       none: 'none',
       // Gradasi tombol (D-59): atas terang, bawah tekan.
-      'tombol-limau': `linear-gradient(180deg, ${warna['limau-terang']} 0%, ${warna['limau-tekan']} 100%)`,
-      'tombol-oranye': `linear-gradient(180deg, ${warna['oranye-terang']} 0%, ${warna['oranye-tekan']} 100%)`,
-      'progres-limau': `linear-gradient(90deg, ${warna['limau-tekan']} 0%, ${warna['limau-terang']} 100%)`,
+      'tombol-limau': `linear-gradient(180deg, ${v('limau-terang')} 0%, ${v('limau-tekan')} 100%)`,
+      'tombol-oranye': `linear-gradient(180deg, ${v('oranye-terang')} 0%, ${v('oranye-tekan')} 100%)`,
+      'progres-limau': `linear-gradient(90deg, ${v('limau-tekan')} 0%, ${v('limau-terang')} 100%)`,
     },
     extend: {
       transitionDuration: gerak.durasi,
@@ -293,7 +339,16 @@ const config: Config = {
       minHeight: { ...ukuranBernama, layar: '100vh' },
     },
   },
-  plugins: [],
+  plugins: [
+    // Variabel warna per tema. `data-tema` di <html> dipasang skrip di index.html sebelum halaman
+    // tergambar (tanpa kedip) dan diperbarui src/api/tema.ts saat pengguna mengganti tema.
+    plugin(({ addBase }) => {
+      addBase({
+        ':root': { ...variabel(warna), colorScheme: 'light' },
+        ':root[data-tema="gelap"]': { ...variabel(warnaGelap), colorScheme: 'dark' },
+      });
+    }),
+  ],
   // Gaya hover hanya di perangkat yang mendukung hover (kursor), tidak menempel di layar sentuh (D-61).
   future: { hoverOnlyWhenSupported: true },
 };

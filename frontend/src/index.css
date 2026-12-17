@@ -302,10 +302,12 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
     animation: daun-kiri theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
   }
   .logo-navbar:hover .logo-daun-kanan {
-    animation: daun-kanan theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+    animation: daun-kanan theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar');
   }
   .logo-navbar:hover .logo-tunas {
-    animation: tunas-pantul theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+    animation: tunas-pantul theme('transitionDuration.cepat')
+      theme('transitionTimingFunction.keluar');
   }
 }
 
@@ -322,7 +324,8 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
 .km-isi {
   transform: scaleY(0);
   transform-origin: bottom center;
-  transition: transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar') 100ms;
+  transition: transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar')
+    100ms;
 }
 .km-masalah {
   transition:
@@ -336,8 +339,8 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
     opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar'),
     transform theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
 }
-.kartu-masalah.aktif ,
-.kartu-masalah:focus-visible  {
+.kartu-masalah.aktif,
+.kartu-masalah:focus-visible {
   transform: translateY(-3px);
 }
 .kartu-masalah.aktif .km-bayang,
@@ -439,16 +442,20 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
 }
 @media (hover: hover) {
   .group\/baris:hover .gerak-koin .ikon-gerak {
-    animation: koin-jatuh theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+    animation: koin-jatuh theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar');
   }
   .group\/baris:hover .gerak-kalender .ikon-gerak {
-    animation: ganti-lembar theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+    animation: ganti-lembar theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar');
   }
   .group\/baris:hover .gerak-impas .ikon-gerak {
-    animation: naik-turun theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+    animation: naik-turun theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar');
   }
   .group\/baris:hover .gerak-keranjang .ikon-gerak {
-    animation: keranjang-goyang theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+    animation: keranjang-goyang theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar');
   }
 }
 
@@ -509,7 +516,9 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
   animation-delay: 240ms;
 }
 .ikon-fitur {
-  transition: transform theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar'), opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+  transition:
+    transform theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar'),
+    opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
 }
 .kilau-lencana {
   transform: translateX(-120%);
@@ -547,7 +556,8 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
   }
   .group\/fitur:hover .fitur-peta .ikon-fitur,
   .group\/fitur:focus-within .fitur-peta .ikon-fitur {
-    animation: tunas-pantul theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar') infinite;
+    animation: tunas-pantul theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar') infinite;
   }
   .group\/fitur:hover .fitur-stok .ikon-fitur {
     transform: translateY(-4px);
@@ -559,7 +569,9 @@ html.js-gulir .muncul-gulir:not(.terlihat) .penggaris-penanda {
   .group\/lencana:hover .kilau-lencana {
     opacity: 0.6;
     transform: translateX(320%);
-    transition: transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar'), opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
+    transition:
+      transform theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar'),
+      opacity theme('transitionDuration.cepat') theme('transitionTimingFunction.keluar');
   }
 }
 
@@ -900,12 +912,14 @@ li.pemicu-ilu:focus .ilu-blob {
 .pemicu-ilu.aktif .ilu-tanya,
 .pemicu-ilu:focus-visible .ilu-tanya,
 li.pemicu-ilu:focus .ilu-tanya {
-  animation: ilu-goyang-tanya theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+  animation: ilu-goyang-tanya theme('transitionDuration.sedang')
+    theme('transitionTimingFunction.keluar');
 }
 .pemicu-ilu.aktif .ilu-koin,
 .pemicu-ilu:focus-visible .ilu-koin,
 li.pemicu-ilu:focus .ilu-koin {
-  animation: koin-jatuh theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar') backwards;
+  animation: koin-jatuh theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar')
+    backwards;
 }
 .pemicu-ilu.aktif .ilu-layu,
 .pemicu-ilu:focus-visible .ilu-layu,
@@ -942,10 +956,12 @@ li.pemicu-ilu:focus .ilu-peti {
     transform: rotate(-5deg) scale(1.06);
   }
   .pemicu-ilu:hover .ilu-tanya {
-    animation: ilu-goyang-tanya theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar');
+    animation: ilu-goyang-tanya theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar');
   }
   .pemicu-ilu:hover .ilu-koin {
-    animation: koin-jatuh theme('transitionDuration.sedang') theme('transitionTimingFunction.keluar') backwards;
+    animation: koin-jatuh theme('transitionDuration.sedang')
+      theme('transitionTimingFunction.keluar') backwards;
   }
   .pemicu-ilu:hover .ilu-layu {
     transform: none;
