@@ -17,10 +17,10 @@ import { Tombol } from '../komponen/tombol';
 import {
   berhentiBerlangganan,
   berlangganan,
-  dukunganPush,
   langgananSaatIni,
   perluPasangKeLayarUtama,
 } from '../api/pwa';
+import { KUNCI_VAPID, pushServerTersedia } from '../api/status-pengingat';
 import { teksNotifikasi as t } from '../teks/notifikasi';
 import { KartuPengingat } from './profil';
 
@@ -33,8 +33,6 @@ type Izin = NotificationPermission | 'tidak-didukung';
 const bacaIzin = (): Izin =>
   typeof Notification === 'undefined' ? 'tidak-didukung' : Notification.permission;
 
-const KUNCI_VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '';
-
 /**
  * Langganan push perangkat ini. Hanya bila tersambung ke backend (bukan data tiruan), kunci VAPID
  * terpasang, dan peramban mendukung push.
@@ -43,7 +41,7 @@ function usePushPerangkat() {
   const sumber = useSumberData();
   const simpan = useSimpanLangganan();
   const hapus = useHapusLangganan();
-  const bisa = sumber === 'http' && KUNCI_VAPID !== '' && dukunganPush() === 'didukung';
+  const bisa = pushServerTersedia(sumber);
   const [aktif, setAktif] = useState<boolean | null>(null);
   const [memproses, setMemproses] = useState(false);
   const [gagal, setGagal] = useState(false);

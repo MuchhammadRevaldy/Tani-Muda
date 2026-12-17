@@ -21,6 +21,7 @@ import {
 } from '../api/kueri';
 import { tugasKeDomain } from '../api/peta';
 import { useSesi, useWaktuLokal } from '../api/sesi';
+import { useStatusPengingatHp } from '../api/status-pengingat';
 import type { Tugas } from '../api/tipe';
 import { Avatar } from '../komponen/avatar';
 import { useBertahap } from '../komponen/bertahap';
@@ -128,6 +129,7 @@ export function HalamanBeranda() {
   const desa = useDesaSaya();
   const daring = useDaring();
   const izin = useIzinNotifikasi();
+  const pengingatHp = useStatusPengingatHp();
   const [caraPengingat, setCaraPengingat] = useState(false);
   const [param, setParam] = useSearchParams();
 
@@ -315,6 +317,11 @@ export function HalamanBeranda() {
   const besaranUkur = tugasSiklus.find((x) => x.ukur?.length)?.ukur ?? [];
   const tawaran = pesananQ.data?.data[0] ?? null;
   const pengingatMati = izin === 'denied';
+  // Push lewat server tersedia tetapi HP ini belum berlangganan: ajak ke pusat notifikasi ([AG-59]).
+  const ajakNyalakan =
+    !pengingatMati &&
+    pengingatHp.server &&
+    (pengingatHp.status === 'belum' || pengingatHp.status === 'mati');
   const adaContoh = aktif.some(
     (s) => s.resep_contoh && tugasTampil.some((x) => x.siklus_id === s.id),
   );
@@ -348,6 +355,15 @@ export function HalamanBeranda() {
             tugasTampil.filter((x) => x.status === 'belum').map((x) => x.judul),
             besok?.judul ?? null,
           )}
+        </Banner>
+      ) : null}
+      {ajakNyalakan ? (
+        <Banner
+          judul={t.pengingatBelumNyala.judul}
+          aksi={t.pengingatBelumNyala.aksi}
+          onAksi={() => navigate('/profil/notifikasi')}
+        >
+          {t.pengingatBelumNyala.isi}
         </Banner>
       ) : null}
 

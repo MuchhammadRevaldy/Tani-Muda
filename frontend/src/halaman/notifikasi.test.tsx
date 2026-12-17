@@ -67,3 +67,36 @@ describe('pusat notifikasi ([AG-19])', () => {
     expect(simpan).not.toHaveBeenCalled();
   });
 });
+
+describe('jalan masuk pusat notifikasi dari Profil ([AG-59])', () => {
+  async function bukaProfil(izin: NotificationPermission) {
+    vi.stubGlobal('Notification', { permission: izin, requestPermission: vi.fn() });
+    const t = buatKlienTiruan({ tampilkanResepContoh: true, kv: null });
+    await t.kontrol.masukSebagai('petani-arif');
+    render(
+      <PenyediaKlienApi klien={t.klien} kontrol={t.kontrol} queryClient={buatQueryClient()}>
+        <RouterProvider router={createMemoryRouter(daftarRute, { initialEntries: ['/profil'] })} />
+      </PenyediaKlienApi>,
+    );
+  }
+
+  it('Profil menampilkan baris Notifikasi di HP ini beserta keadaannya, menuju pusat notifikasi', async () => {
+    await bukaProfil('default');
+    const baris = await screen.findByRole('link', { name: /Notifikasi di HP ini/ });
+    expect(baris).toHaveAttribute('href', '/profil/notifikasi');
+    expect(baris).toHaveTextContent('Belum diatur');
+  });
+
+  it('izin diblokir terlihat dari Profil', async () => {
+    await bukaProfil('denied');
+    expect(await screen.findByRole('link', { name: /Notifikasi di HP ini/ })).toHaveTextContent(
+      'Diblokir',
+    );
+  });
+
+  it('di pusat notifikasi sendiri baris itu tidak muncul', async () => {
+    await buka('default');
+    await screen.findByRole('link', { name: /Sawi hijau · Rak hidroponik teras/ });
+    expect(screen.queryByRole('link', { name: /Notifikasi di HP ini/ })).toBeNull();
+  });
+});
