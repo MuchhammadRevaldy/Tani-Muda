@@ -2,7 +2,7 @@
  * Ambil foto dari kamera atau galeri, lalu dikecilkan di HP sebelum diunggah (aturan-proyek 6.7):
  * sisi terpanjang paling besar 1280px, JPEG mutu 0,8 (`src/lib/kecilkan-foto.ts`).
  */
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { MUTU_FOTO, ukuranKecil } from '../lib/kecilkan-foto';
 import { cx } from './gabung-kelas';
 import { Ikon } from './ikon';
@@ -39,8 +39,16 @@ async function kecilkan(berkas: File): Promise<FotoKecil> {
   }
 }
 
+const kelasTombolFoto =
+  'fokus-cincin flex min-h-sentuh cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-garis-kuat bg-putih p-4 text-center font-semibold text-teks hover:border-daun-tua hover:text-daun-tua disabled:cursor-wait';
+
+/**
+ * Tombol kamera; bila `labelGaleri` diisi, tampil juga tombol kedua untuk memilih foto yang sudah
+ * ada di galeri HP (tanpa `capture`, jadi HP membuka galeri atau berkas, bukan langsung kamera).
+ */
 export function AmbilFoto({
   label,
+  labelGaleri,
   onFoto,
   onGagal,
   labelMemuat,
@@ -48,50 +56,82 @@ export function AmbilFoto({
   ikon = 'kamera',
 }: {
   label: ReactNode;
+  labelGaleri?: ReactNode;
   onFoto: (foto: FotoKecil) => void;
   onGagal?: () => void;
   labelMemuat: string;
   className?: string;
   ikon?: 'kamera';
 }) {
-  const ref = useRef<HTMLInputElement>(null);
+  const refKamera = useRef<HTMLInputElement>(null);
+  const refGaleri = useRef<HTMLInputElement>(null);
   const [sedang, setSedang] = useState(false);
+
+  async function pilih(e: ChangeEvent<HTMLInputElement>) {
+    const berkas = e.target.files?.[0];
+    e.target.value = '';
+    if (!berkas) return;
+    setSedang(true);
+    try {
+      onFoto(await kecilkan(berkas));
+    } catch {
+      onGagal?.();
+    } finally {
+      setSedang(false);
+    }
+  }
+
+  const tombolKamera = (
+    <button
+      type="button"
+      disabled={sedang}
+      onClick={() => refKamera.current?.click()}
+      className={cx(kelasTombolFoto, !labelGaleri && className)}
+    >
+      <Ikon nama={ikon} />
+      <span>{sedang ? labelMemuat : label}</span>
+    </button>
+  );
+
   return (
     <>
       <input
-        ref={ref}
+        ref={refKamera}
         type="file"
         accept="image/*"
         capture="environment"
         className="sr-saja"
         tabIndex={-1}
         aria-hidden="true"
-        onChange={async (e) => {
-          const berkas = e.target.files?.[0];
-          e.target.value = '';
-          if (!berkas) return;
-          setSedang(true);
-          try {
-            onFoto(await kecilkan(berkas));
-          } catch {
-            onGagal?.();
-          } finally {
-            setSedang(false);
-          }
-        }}
+        onChange={pilih}
       />
-      <button
-        type="button"
-        disabled={sedang}
-        onClick={() => ref.current?.click()}
-        className={cx(
-          'fokus-cincin flex min-h-sentuh cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-garis-kuat bg-putih p-4 text-center font-semibold text-teks hover:border-daun-tua hover:text-daun-tua disabled:cursor-wait',
-          className,
-        )}
-      >
-        <Ikon nama={ikon} />
-        <span>{sedang ? labelMemuat : label}</span>
-      </button>
+      {labelGaleri ? (
+        <>
+          <input
+            ref={refGaleri}
+            type="file"
+            accept="image/*"
+            className="sr-saja"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={pilih}
+          />
+          <div className={cx('grid grid-cols-2 gap-2', className)}>
+            {tombolKamera}
+            <button
+              type="button"
+              disabled={sedang}
+              onClick={() => refGaleri.current?.click()}
+              className={kelasTombolFoto}
+            >
+              <Ikon nama="tambah" />
+              <span>{sedang ? labelMemuat : labelGaleri}</span>
+            </button>
+          </div>
+        </>
+      ) : (
+        tombolKamera
+      )}
     </>
   );
 }

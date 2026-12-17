@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useCuaca, useKomoditas, useDaftarResep } from '../../api/kueri';
 import { Ikon } from '../../komponen/ikon';
+import { Dialog } from '../../komponen/dialog';
 import { Kartu } from '../../komponen/kartu';
 import { PilihanDropdown } from '../../komponen/pilihan-dropdown';
 import { fiturAktif } from '../../lib/fitur';
@@ -29,6 +30,7 @@ export function KartuCuaca({ ringkas = false }: { ringkas?: boolean } = {}) {
   const komoditasQ = useKomoditas();
   const resepQ = useDaftarResep();
   const [pilihanTanaman, setPilihanTanaman] = useState<string>('');
+  const [lembarTerbuka, setLembarTerbuka] = useState(false);
 
   if (!aktif) {
     return null;
@@ -159,43 +161,73 @@ export function KartuCuaca({ ringkas = false }: { ringkas?: boolean } = {}) {
             <span className="truncate text-keterangan text-teks-pendukung">{data.desa}</span>
           </span>
           {itemAktif ? (
-            <label
-              className={`relative flex has-[:focus-visible]:shadow-fokus min-h-sentuh max-w-44 flex-none items-center rounded-full ${
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`Cek kecocokan suhu untuk tanaman: ${itemAktif.nama}, ${itemAktif.cocok ? 'cocok' : 'perhatikan'}`}
+              onClick={() => setLembarTerbuka(true)}
+              className={`fokus-cincin flex min-h-sentuh max-w-44 flex-none items-center gap-1 rounded-full py-1 pl-3 pr-2.5 text-keterangan font-semibold ${
                 itemAktif.cocok
                   ? 'bg-daun-lembut text-daun-tua'
                   : 'bg-matahari-lembut text-matahari-teks'
               }`}
             >
-              <span
-                aria-hidden="true"
-                className="truncate py-1 pl-3 pr-7 text-keterangan font-semibold"
-              >
+              <span className="truncate">
                 {itemAktif.nama}: {itemAktif.cocok ? 'cocok' : 'perhatikan'}
               </span>
-              <Ikon
-                nama="panah-bawah"
-                ukuran={14}
-                className="pointer-events-none absolute right-2.5"
-              />
-              <select
-                aria-label="Cek kecocokan suhu untuk tanaman"
-                value={itemAktif.id}
-                onChange={(e) => setPilihanTanaman(e.target.value)}
-                className="absolute inset-0 cursor-pointer opacity-0"
-              >
-                {daftarTanaman.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nama}
-                    {t.aktifDiKebun ? ' (di kebun)' : ''} · {t.cocok ? 'cocok' : 'perhatikan'}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <Ikon nama="panah-bawah" ukuran={14} className="flex-none" />
+            </button>
           ) : null}
         </div>
         {itemAktif && !itemAktif.cocok && itemAktif.saran ? (
           <p className="m-0 line-clamp-2 text-keterangan text-teks-pendukung">{itemAktif.saran}</p>
         ) : null}
+        <Dialog
+          terbuka={lembarTerbuka}
+          onTutup={() => setLembarTerbuka(false)}
+          judul="Cek kecocokan suhu"
+          keterangan={`Suhu sekarang ${data.suhu_sekarang}°C di ${data.desa}`}
+        >
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {daftarTanaman.map((t) => {
+              const dipilih = t.id === itemAktif?.id;
+              return (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    aria-pressed={dipilih}
+                    onClick={() => {
+                      setPilihanTanaman(t.id);
+                      setLembarTerbuka(false);
+                    }}
+                    className={`fokus-cincin flex min-h-sentuh w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left ${
+                      dipilih ? 'border-daun-tua bg-daun-lembut' : 'border-garis bg-putih'
+                    }`}
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-semibold">{t.nama}</span>
+                      {t.aktifDiKebun ? (
+                        <span className="text-keterangan text-teks-pendukung">Ada di kebunmu</span>
+                      ) : null}
+                    </span>
+                    <span
+                      className={`flex-none rounded-full px-2.5 py-0.5 text-keterangan font-semibold ${
+                        t.cocok
+                          ? 'bg-daun-lembut text-daun-tua'
+                          : 'bg-matahari-lembut text-matahari-teks'
+                      }`}
+                    >
+                      {t.cocok ? 'Cocok' : 'Perhatikan'}
+                    </span>
+                    {dipilih ? (
+                      <Ikon nama="centang" ukuran={18} className="flex-none text-daun-tua" />
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Dialog>
       </section>
     );
   }
