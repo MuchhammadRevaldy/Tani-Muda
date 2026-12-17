@@ -8,7 +8,7 @@
  * - /api/* dan /sanctum/*: tidak pernah di-cache (data pribadi dan sesi).
  * Ganti VERSI bila strategi berubah; cache versi lama dihapus saat aktif.
  */
-const VERSI = 'tani-muda-v1';
+const VERSI = 'tani-muda-v2';
 const CANGKANG = ['/', '/index.html', '/manifest.webmanifest', '/ikon/ikon-192.png'];
 
 self.addEventListener('install', (event) => {

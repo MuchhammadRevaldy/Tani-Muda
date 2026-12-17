@@ -68,3 +68,13 @@ banner di Beranda (P0-13).
 
 Push di iPhone hanya jalan dari Tani Muda yang sudah dipasang ke Layar Utama (iOS 16.4 ke atas).
 Halaman Notifikasi menampilkan langkah memasangnya bila dibuka dari Safari biasa.
+
+## Pintasan aplikasi (Android)
+
+Di Android, setelah Tani Muda dipasang ke Layar Utama lewat Chrome, menekan lama ikonnya
+memunculkan empat pintasan dari `manifest.webmanifest` (`shortcuts`): Tugas hari ini (`/beranda`),
+Kebun saya, Pesanan di sekitar, dan Belajar. Pintasan bisa diseret ke Layar Utama menjadi ikon
+sendiri. Ikonnya di `public/ikon/pintasan-*.png` (192 px, latar penuh supaya aman untuk masker
+ikon Android). Chrome memperbarui pintasan saat memeriksa ulang manifest aplikasi yang terpasang,
+jadi perubahan bisa butuh beberapa waktu sampai muncul di HP. Widget Layar Utama belum didukung
+Chrome Android untuk PWA; ringkasan tugas harian dibawa oleh pengingat push.
