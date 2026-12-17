@@ -12,13 +12,13 @@ beforeEach(function () {
     app('auth')->forgetGuards();
 });
 
-it('PUT pengingat: jam pagi 05:00–07:00, tersimpan dan terbaca ulang', function () {
+it('PUT pengingat: jam pagi 04:00–11:00, tersimpan dan terbaca ulang', function () {
     $isi = ['jam_pagi' => '06:30', 'pengingat_sore' => false, 'tipe_aktif' => ['sekali' => true, 'berulang' => false, 'ukur' => true]];
     $this->putJson('/api/v1/siklus/siklus-arif-sawi/pengingat', $isi)->assertOk()
         ->assertJsonPath('data.jam_pagi', '06:30')->assertJsonPath('data.tipe_aktif.berulang', false);
     $this->getJson('/api/v1/siklus/siklus-arif-sawi/pengingat')->assertOk()
         ->assertJsonPath('data.pengingat_sore', false)->assertJsonPath('data.siklus_id', 'siklus-arif-sawi');
-    foreach (['04:59', '07:01', '7:00', 'pagi'] as $jam) {
+    foreach (['03:59', '11:01', '7:00', 'pagi'] as $jam) {
         $this->putJson('/api/v1/siklus/siklus-arif-sawi/pengingat', ['jam_pagi' => $jam] + $isi)
             ->assertStatus(422)->assertJsonStructure(['galat' => ['rincian' => ['jam_pagi']]]);
     }

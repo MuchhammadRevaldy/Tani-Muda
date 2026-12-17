@@ -30,8 +30,7 @@ export const useGantiNomorHp = () =>
 export const useKeluar = () => m((k, _x: void) => k.akun.keluar(), ['akun']);
 export const useWilayah = (p: T.ParamWilayah & T.ParamHalaman = {}) =>
   q(kk('wilayah', 'daftar', { ...p }), (k) => k.wilayah.daftar(p));
-export const useKabupaten = () =>
-  q(kk('wilayah', 'kabupaten'), (k) => k.wilayah.kabupaten());
+export const useKabupaten = () => q(kk('wilayah', 'kabupaten'), (k) => k.wilayah.kabupaten());
 export const useKecamatan = (kabupatenId: string | null) =>
   q(
     kk('wilayah', 'kecamatan', kabupatenId),
@@ -178,6 +177,25 @@ export const useUbahPengingat = () =>
       k.kebun.ubahPengingat(x.siklusId, x),
     ['kebun'],
   );
+export const usePengingatPribadi = (siklusId: string | null) =>
+  q(
+    kk('kebun', 'pengingat-pribadi', siklusId),
+    (k) => k.kebun.daftarPengingatPribadi(siklusId as string),
+    !!siklusId,
+  );
+export const useBuatPengingatPribadi = () =>
+  m(
+    (k, x: { siklusId: string } & T.PengingatPribadiMasukan) =>
+      k.kebun.buatPengingatPribadi(x.siklusId, x),
+    ['kebun', 'pengingat-pribadi'],
+  );
+export const useUbahPengingatPribadi = () =>
+  m(
+    (k, x: { id: string } & T.UbahPengingatPribadiMasukan) => k.kebun.ubahPengingatPribadi(x.id, x),
+    ['kebun', 'pengingat-pribadi'],
+  );
+export const useHapusPengingatPribadi = () =>
+  m((k, id: string) => k.kebun.hapusPengingatPribadi(id), ['kebun', 'pengingat-pribadi']);
 
 // ---------------------------------------------------------------- belajar
 export const useModul = (p: T.ParamModul | null) =>
@@ -331,9 +349,10 @@ export const useRiwayatDeteksi = (siklusId?: string, aktif = true) =>
   q(kk('deteksi', 'riwayat', siklusId ?? null), (k) => k.deteksi.riwayat(siklusId), aktif);
 
 export const useTanyaChatbot = () =>
-  m((k, x: { pesan: string; percakapanId?: string }) => k.chatbot.tanya(x.pesan, x.percakapanId), [
-    'chatbot',
-  ]);
+  m(
+    (k, x: { pesan: string; percakapanId?: string }) => k.chatbot.tanya(x.pesan, x.percakapanId),
+    ['chatbot'],
+  );
 export const useRiwayatChatbot = (percakapanId?: string, aktif = true) =>
   q(kk('chatbot', 'riwayat', percakapanId ?? null), (k) => k.chatbot.riwayat(percakapanId), aktif);
 
@@ -341,42 +360,59 @@ export const useCuaca = (aktif = true) => q(kk('cuaca', 'saat-ini'), (k) => k.cu
 
 // ---------------------------------------------------------------- stok siap jual + COD (F-07)
 export const useStokSaya = () => q(kk('stok', 'saya'), (k) => k.stok.daftar());
-export const useTambahStok = () =>
-  m((k, x: T.PayloadBuatStok) => k.stok.buat(x), ['stok']);
+export const useTambahStok = () => m((k, x: T.PayloadBuatStok) => k.stok.buat(x), ['stok']);
 export const useUbahStok = () =>
   m((k, x: { id: string } & T.PayloadUbahStok) => k.stok.ubah(x.id, x), ['stok']);
 export const useStokSekitar = (komoditas?: string, radiusKm = 15, aktif = true) =>
-  q(kk('stok', 'sekitar', komoditas ?? null, radiusKm), (k) => k.stok.sekitar(komoditas, radiusKm), aktif);
+  q(
+    kk('stok', 'sekitar', komoditas ?? null, radiusKm),
+    (k) => k.stok.sekitar(komoditas, radiusKm),
+    aktif,
+  );
 export const useBeliStok = () =>
   m((k, x: { id: string } & T.PayloadBeliStok) => k.stok.beli(x.id, x), ['stok', 'pesanan-stok']);
-export const usePesananStokSaya = () =>
-  q(kk('pesanan-stok', 'saya'), (k) => k.stok.pesananSaya());
+export const usePesananStokSaya = () => q(kk('pesanan-stok', 'saya'), (k) => k.stok.pesananSaya());
 export const useTerimaPesananStok = () =>
   m((k, id: string) => k.stok.terimaPesanan(id), ['pesanan-stok', 'stok']);
 export const useTolakPesananStok = () =>
-  m((k, x: { id: string; alasan?: string }) => k.stok.tolakPesanan(x.id, x.alasan), ['pesanan-stok', 'stok']);
+  m(
+    (k, x: { id: string; alasan?: string }) => k.stok.tolakPesanan(x.id, x.alasan),
+    ['pesanan-stok', 'stok'],
+  );
 export const useKirimPesananStok = () =>
   m((k, id: string) => k.stok.kirimPesanan(id), ['pesanan-stok', 'stok']);
 export const useSelesaiPesananStok = () =>
   m((k, id: string) => k.stok.selesaiPesanan(id), ['pesanan-stok', 'stok']);
 export const useBatalkanPesananStok = () =>
-  m((k, x: { id: string; alasan?: string }) => k.stok.batalkanPesanan(x.id, x.alasan), ['pesanan-stok', 'stok']);
+  m(
+    (k, x: { id: string; alasan?: string }) => k.stok.batalkanPesanan(x.id, x.alasan),
+    ['pesanan-stok', 'stok'],
+  );
 
 // ---------------------------------------------------------------- peta petani sekitar pembeli (F-08)
 export const usePetaPetani = (params?: T.ParameterPetaPetani, aktif = true) =>
-  q(kk('peta', 'petani', params?.radius_km ?? 10, params?.lintang ?? null, params?.bujur ?? null), (k) => k.peta.petaniSekitar(params), aktif);
+  q(
+    kk('peta', 'petani', params?.radius_km ?? 10, params?.lintang ?? null, params?.bujur ?? null),
+    (k) => k.peta.petaniSekitar(params),
+    aktif,
+  );
 export const usePerbaruiLokasi = () =>
-  m((k, x: T.PermintaanPerbaruiLokasi) => k.akun.perbaruiLokasi(x), ['akun', 'peta', 'cuaca', 'pesanan', 'wilayah']);
+  m(
+    (k, x: T.PermintaanPerbaruiLokasi) => k.akun.perbaruiLokasi(x),
+    ['akun', 'peta', 'cuaca', 'pesanan', 'wilayah'],
+  );
 
 // ---------------------------------------------------------------- chat petani & pembeli (F-09)
-export const useDaftarPercakapan = (opsi?: boolean | { enabled?: boolean; refetchInterval?: number }) =>
-  q(kk('chat', 'daftar'), (k) => k.chat.daftar(), opsi);
+export const useDaftarPercakapan = (
+  opsi?: boolean | { enabled?: boolean; refetchInterval?: number },
+) => q(kk('chat', 'daftar'), (k) => k.chat.daftar(), opsi);
 export const useBukaPercakapan = () =>
   m((k, x: T.PermintaanBukaPercakapan) => k.chat.buka(x), ['chat']);
 export const useBukaPercakapanNomor = () =>
   m((k, x: { nomor_hp: string }) => k.chat.bukaLewatNomor(x.nomor_hp), ['chat']);
-export const useDaftarPermintaanKontak = (opsi?: boolean | { enabled?: boolean; refetchInterval?: number }) =>
-  q(kk('chat', 'permintaan'), (k) => k.chat.daftarPermintaan(), opsi);
+export const useDaftarPermintaanKontak = (
+  opsi?: boolean | { enabled?: boolean; refetchInterval?: number },
+) => q(kk('chat', 'permintaan'), (k) => k.chat.daftarPermintaan(), opsi);
 export const useKirimPermintaanKontak = () =>
   m((k, x: T.PermintaanKirimKontak) => k.chat.kirimPermintaan(x), ['chat']);
 export const useTerimaPermintaanKontak = () =>
@@ -390,11 +426,10 @@ export const usePesanPercakapan = (
 ) => {
   const aktif = typeof opsi === 'boolean' ? opsi : (opsi?.enabled ?? true);
   const refetch = typeof opsi === 'object' ? opsi.refetchInterval : undefined;
-  return q(
-    kk('chat', 'pesan', id, setelah ?? null),
-    (k) => k.chat.pesan(id as string, setelah),
-    { enabled: Boolean(id) && aktif, refetchInterval: refetch },
-  );
+  return q(kk('chat', 'pesan', id, setelah ?? null), (k) => k.chat.pesan(id as string, setelah), {
+    enabled: Boolean(id) && aktif,
+    refetchInterval: refetch,
+  });
 };
 export const useKirimPesan = () =>
   m((k, x: { id: string } & T.PermintaanKirimPesan) => k.chat.kirim(x.id, x), ['chat']);
@@ -410,4 +445,3 @@ export const useHargaBerita = (komoditasId?: string, aktif = true) =>
     (k) => k.hargaBerita.daftar(komoditasId),
     aktif && fiturAktif('HARGA_BERITA'),
   );
-

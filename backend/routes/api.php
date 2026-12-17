@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\KirimanController;
 use App\Http\Controllers\Api\V1\LahanController;
 use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PembeliController;
+use App\Http\Controllers\Api\V1\PengingatPribadiController;
 use App\Http\Controllers\Api\V1\PesananController;
 use App\Http\Controllers\Api\V1\PesananStokController;
 use App\Http\Controllers\Api\V1\PetaController;
@@ -159,6 +160,11 @@ Route::middleware('auth:sanctum')->group(function () use ($endpointBelumTersedia
         Route::get('/siklus/{id}/jurnal', [KebunController::class, 'jurnal']);
         Route::get('/siklus/{id}/pengingat', [KebunController::class, 'ambilPengingat']);
         Route::put('/siklus/{id}/pengingat', [KebunController::class, 'ubahPengingat']);
+        // Pengingat buatan petani per siklus (kontrak 2.7)
+        Route::get('/siklus/{id}/pengingat-pribadi', [PengingatPribadiController::class, 'daftar']);
+        Route::post('/siklus/{id}/pengingat-pribadi', [PengingatPribadiController::class, 'buat']);
+        Route::patch('/pengingat-pribadi/{id}', [PengingatPribadiController::class, 'ubah']);
+        Route::delete('/pengingat-pribadi/{id}', [PengingatPribadiController::class, 'hapus']);
         Route::post('/siklus/{id}/jurnal', [KebunController::class, 'tambahJurnal']);
         Route::post('/tugas/{id}/tunda', [KebunController::class, 'tundaTugas']);
         Route::post('/siklus/{id}/pengeluaran', [KebunController::class, 'catatPengeluaran']);

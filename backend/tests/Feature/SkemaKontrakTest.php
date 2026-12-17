@@ -112,6 +112,7 @@ const ENUM_KONTRAK = [
     'pesanan_stok.status' => Enums\StatusPesananStok::class,
     'percakapan.jenis' => Enums\JenisPercakapan::class,
     'harga_berita.jenis_harga' => Enums\JenisHargaBerita::class,
+    'pengingat_pribadi.ulang' => Enums\UlangPengingat::class,
 ];
 
 it('pembaca kontrak menemukan semua tabel data bagian 2', function () {
@@ -120,7 +121,7 @@ it('pembaca kontrak menemukan semua tabel data bagian 2', function () {
         'komoditas', 'metode_tanam', 'sistem_hidroponik', 'konversi_satuan', 'input_pertanian', 'merek_input',
         'laporan_harga', 'kelayakan_subsidi', 'promo', 'resep_tanam', 'resep_input', 'resep_tugas', 'permintaan_resep',
         'lahan', 'siklus_tanam', 'rencana_item', 'tugas', 'hasil_pengukuran', 'pengeluaran', 'jurnal',
-        'pengaturan_pengingat', 'modul', 'pesanan', 'alokasi_pesanan', 'pengiriman', 'pembayaran',
+        'pengaturan_pengingat', 'pengingat_pribadi', 'modul', 'pesanan', 'alokasi_pesanan', 'pengiriman', 'pembayaran',
         'rating', 'sengketa', 'stok', 'pesanan_stok', 'percakapan', 'pesan', 'harga_berita',
     ]);
 });

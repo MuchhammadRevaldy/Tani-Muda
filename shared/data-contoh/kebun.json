@@ -14383,6 +14383,7 @@
       "siklus_id": "siklus-arif-sawi",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14393,6 +14394,7 @@
       "siklus_id": "siklus-arif-hidro",
       "jam_pagi": "06:00",
       "pengingat_sore": false,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14403,6 +14405,7 @@
       "siklus_id": "siklus-arif-bayam-3",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14413,6 +14416,7 @@
       "siklus_id": "siklus-arif-bayam-4",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14423,6 +14427,7 @@
       "siklus_id": "siklus-arif-ratna-1",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14433,6 +14438,7 @@
       "siklus_id": "siklus-arif-ratna-2",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14443,6 +14449,7 @@
       "siklus_id": "siklus-arif-ratna-3",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14453,6 +14460,7 @@
       "siklus_id": "siklus-arif-ratna-4",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14463,6 +14471,7 @@
       "siklus_id": "siklus-arif-ratna-5",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14473,6 +14482,7 @@
       "siklus_id": "siklus-arif-ratna-6",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14483,6 +14493,7 @@
       "siklus_id": "siklus-arif-ratna-7",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14493,6 +14504,7 @@
       "siklus_id": "siklus-arif-ratna-8",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14503,6 +14515,7 @@
       "siklus_id": "siklus-arif-ratna-9",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14513,6 +14526,7 @@
       "siklus_id": "siklus-arif-ratna-10",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14523,6 +14537,7 @@
       "siklus_id": "siklus-arif-ratna-11",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14533,6 +14548,7 @@
       "siklus_id": "siklus-arif-ratna-12",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14543,6 +14559,7 @@
       "siklus_id": "siklus-dewi-padi",
       "jam_pagi": "06:00",
       "pengingat_sore": true,
+      "jam_sore": "16:00",
       "tipe_aktif": {
         "sekali": true,
         "berulang": true,
@@ -14550,6 +14567,7 @@
       }
     }
   ],
+  "pengingat_pribadi": [],
   "progres_modul": [
     {
       "pengguna_id": "petani-arif",

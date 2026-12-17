@@ -235,6 +235,10 @@ export function buatKlienHttp(o: OpsiKlienHttp = {}): {
       tambahJurnal: (siklusId, m) => h.post(`/siklus/${e(siklusId)}/jurnal`, m),
       ambilPengingat: (siklusId) => h.get(`/siklus/${e(siklusId)}/pengingat`),
       ubahPengingat: (siklusId, m) => h.put(`/siklus/${e(siklusId)}/pengingat`, m),
+      daftarPengingatPribadi: (siklusId) => h.get(`/siklus/${e(siklusId)}/pengingat-pribadi`),
+      buatPengingatPribadi: (siklusId, m) => h.post(`/siklus/${e(siklusId)}/pengingat-pribadi`, m),
+      ubahPengingatPribadi: (id, m) => h.patch(`/pengingat-pribadi/${e(id)}`, m),
+      hapusPengingatPribadi: (id) => h.hapus(`/pengingat-pribadi/${e(id)}`),
     },
     belajar: {
       daftarModul: (p) => h.get('/modul', { ...p }),

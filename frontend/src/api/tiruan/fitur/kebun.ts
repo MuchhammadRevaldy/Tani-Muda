@@ -1,5 +1,6 @@
 /** Klien tiruan: lahan, kebun (siklus, tugas, pengukuran, pengeluaran, jurnal, pengingat), belajar. */
 import { buatJadwal } from '../../../lib/jadwal-buat';
+import { jamPagiSah, jamSah, jamSoreSah } from '../../../lib/jadwal-pengingat';
 import {
   tundaTugas as tundaDomain,
   ubahTanggalTanam as ubahTanggalDomain,
@@ -16,7 +17,15 @@ import { judulUkurUlang } from '../../../teks/jadwal';
 import type { KlienBelajar, KlienKebun, KlienLahan } from '../../klien';
 import videoModul from '@data-contoh/video-modul.json';
 import { lahanKeDomain, resepKeDomain, tugasDariDomain, tugasKeDomain } from '../../peta';
-import type { Pengguna, ResepTanam, SiklusDetail, SiklusTersimpan, Tugas } from '../../tipe';
+import type {
+  PengingatPribadi,
+  PengingatPribadiMasukan,
+  Pengguna,
+  ResepTanam,
+  SiklusDetail,
+  SiklusTersimpan,
+  Tugas,
+} from '../../tipe';
 import type { Konteks } from '../konteks';
 import { denganKapasitas, siklusKapasitas, siklusKeluar } from './bantu';
 
@@ -125,6 +134,50 @@ export function buatTugas(k: Konteks, s: SiklusMentah, tanggalTanam: string): vo
   const resep = resepKeDomain(resepSiklus(k, s));
   for (const t of k.dariHasil(buatJadwal(resep.tugas, tanggalTanam)))
     k.db.kebun.tugas.push(tugasDariDomain(t, s.id));
+}
+
+type PengingatTersimpan = PengingatPribadi & { pengguna_id: string };
+
+/** Bentuk kontrak `PengingatPribadi`: tanpa `pengguna_id` (kontrak 2.7). */
+function pengingatKeluar(x: PengingatTersimpan): PengingatPribadi {
+  const { pengguna_id: _pemilik, ...isi } = x;
+  return { ...isi };
+}
+
+/** Sama dengan PengingatPribadiController::validasi (judul 1–80, catatan ≤200, jam HH:MM). */
+function validasiPengingatPribadi(
+  k: Konteks,
+  m: Partial<PengingatPribadiMasukan>,
+  wajib: boolean,
+): Partial<PengingatTersimpan> {
+  const hasil: Partial<PengingatTersimpan> = {};
+  const salah: Record<string, 'VALIDASI'> = {};
+  if (wajib || m.judul !== undefined) {
+    const judul = typeof m.judul === 'string' ? m.judul.trim() : '';
+    if (!judul || judul.length > 80) salah.judul = 'VALIDASI';
+    else hasil.judul = judul;
+  }
+  if (m.catatan !== undefined) {
+    const catatan =
+      m.catatan === null ? '' : typeof m.catatan === 'string' ? m.catatan.trim() : null;
+    if (catatan === null || catatan.length > 200) salah.catatan = 'VALIDASI';
+    else hasil.catatan = catatan || null;
+  }
+  if (wajib || m.jam !== undefined) {
+    if (jamSah(m.jam)) hasil.jam = m.jam;
+    else salah.jam = 'VALIDASI';
+  }
+  if (wajib || m.ulang !== undefined) {
+    if (m.ulang === 'sekali' || m.ulang === 'harian' || m.ulang === 'mingguan')
+      hasil.ulang = m.ulang;
+    else salah.ulang = 'VALIDASI';
+  }
+  if (wajib || m.tanggal !== undefined) {
+    if (tanggalSah(m.tanggal)) hasil.tanggal = m.tanggal;
+    else salah.tanggal = 'VALIDASI';
+  }
+  if (Object.keys(salah).length) k.validasi(salah);
+  return hasil;
 }
 
 function siklusMilik(k: Konteks, p: Pengguna, id: string): SiklusMentah {
@@ -344,6 +397,7 @@ export function buatKlienKebun(k: Konteks): KlienKebun {
         siklus_id: s.id,
         jam_pagi: '06:00',
         pengingat_sore: true,
+        jam_sore: '16:00',
         tipe_aktif: { sekali: true, berulang: true, ukur: true },
       });
       k.simpan();
@@ -639,16 +693,73 @@ export function buatKlienKebun(k: Konteks): KlienKebun {
     async ubahPengingat(siklusId, m) {
       const p = k.wajibPeran('petani');
       siklusMilik(k, p, siklusId);
-      if (!/^0[5-7]:[0-5]\d$/.test(m.jam_pagi) || m.jam_pagi > '07:00')
-        k.validasi({ jam_pagi: 'VALIDASI' });
+      if (!jamPagiSah(m.jam_pagi)) k.validasi({ jam_pagi: 'VALIDASI' });
+      if (m.jam_sore !== undefined && !jamSoreSah(m.jam_sore)) k.validasi({ jam_sore: 'VALIDASI' });
       const x = k.milik(k.db.kebun.pengaturan_pengingat, (y) => y.siklus_id === siklusId);
       Object.assign(x, {
         jam_pagi: m.jam_pagi,
         pengingat_sore: m.pengingat_sore,
+        jam_sore: m.jam_sore ?? x.jam_sore ?? '16:00',
         tipe_aktif: { ...m.tipe_aktif },
       });
       k.simpan();
       return k.salin(x);
+    },
+
+    async daftarPengingatPribadi(siklusId) {
+      const p = k.wajibPeran('petani');
+      siklusMilik(k, p, siklusId);
+      return k.db.kebun.pengingat_pribadi
+        .filter((x) => x.siklus_id === siklusId)
+        .sort((a, b) => a.jam.localeCompare(b.jam))
+        .map(pengingatKeluar);
+    },
+
+    async buatPengingatPribadi(siklusId, m) {
+      const p = k.wajibPeran('petani');
+      siklusMilik(k, p, siklusId);
+      const isi = validasiPengingatPribadi(k, m, true);
+      if (k.db.kebun.pengingat_pribadi.filter((x) => x.siklus_id === siklusId).length >= 20)
+        k.validasi({ judul: 'VALIDASI' });
+      const x = {
+        id: k.idBaru('pengingat'),
+        pengguna_id: p.id,
+        siklus_id: siklusId,
+        catatan: null,
+        aktif: true,
+        ...isi,
+      } as (typeof k.db.kebun.pengingat_pribadi)[number];
+      k.db.kebun.pengingat_pribadi.push(x);
+      k.simpan();
+      return pengingatKeluar(x);
+    },
+
+    async ubahPengingatPribadi(id, m) {
+      const p = k.wajibPeran('petani');
+      const x = k.milik(
+        k.db.kebun.pengingat_pribadi,
+        (y) => y.id === id,
+        (y) => y.pengguna_id === p.id,
+      );
+      const isi = validasiPengingatPribadi(k, m, false);
+      if (m.aktif !== undefined) {
+        if (typeof m.aktif !== 'boolean') k.validasi({ aktif: 'VALIDASI' });
+        isi.aktif = m.aktif;
+      }
+      Object.assign(x, isi);
+      k.simpan();
+      return pengingatKeluar(x);
+    },
+
+    async hapusPengingatPribadi(id) {
+      const p = k.wajibPeran('petani');
+      k.milik(
+        k.db.kebun.pengingat_pribadi,
+        (y) => y.id === id,
+        (y) => y.pengguna_id === p.id,
+      );
+      k.db.kebun.pengingat_pribadi = k.db.kebun.pengingat_pribadi.filter((y) => y.id !== id);
+      k.simpan();
     },
   };
 }

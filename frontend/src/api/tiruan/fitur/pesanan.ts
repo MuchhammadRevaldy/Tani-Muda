@@ -419,6 +419,7 @@ function buatSiklusPesanan(
       siklus_id: s.id,
       jam_pagi: '06:00',
       pengingat_sore: true,
+      jam_sore: '16:00',
       tipe_aktif: { sekali: true, berulang: true, ukur: true },
     });
   }

@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
  * @property string $siklus_id
  * @property string $jam_pagi
  * @property bool $pengingat_sore
+ * @property string $jam_sore
  * @property array<mixed> $tipe_aktif
  * @property Carbon $dibuat_pada
  * @property Carbon|null $diperbarui_pada
