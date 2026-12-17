@@ -9,6 +9,8 @@ use App\Domain\Otp\PengirimOtp;
 use App\Domain\Otp\PengirimOtpLog;
 use App\Domain\Pembayaran\PembayaranTiruan;
 use App\Domain\Pembayaran\PenyediaPembayaran;
+use App\Domain\Pengingat\PengirimPush;
+use App\Domain\Pengingat\PengirimWebPush;
 use App\Support\Waktu;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Date;
@@ -22,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Saluran web push pengingat (P2-02); tes menggantinya dengan pengirim tiruan.
+        $this->app->bind(PengirimPush::class, PengirimWebPush::class);
+
         // Pengirim OTP (arsitektur-backend.md bagian 5). Driver log hanya boleh di lingkungan lokal:
         // kode tertulis di log dan terbaca lewat /demo/kode-otp.
         $this->app->bind(PengirimOtp::class, function () {

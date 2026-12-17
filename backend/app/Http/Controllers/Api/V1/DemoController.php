@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Console\Commands\AturUlangDemo;
 use App\Domain\Otp\PengirimOtpLog;
+use App\Domain\Pengingat\LayananPengingat;
 use App\Http\Bentuk\BentukAkun;
 use App\Http\Controllers\Controller;
 use App\Http\Respons;
@@ -64,5 +65,17 @@ class DemoController extends Controller
         $request->session()->regenerateToken();
 
         return response()->noContent();
+    }
+
+    /**
+     * POST /demo/kirim-pengingat ([AG-59]): pengingat contoh sekarang ke semua perangkat akun yang
+     * sedang masuk, supaya peraga tidak perlu menunggu jam pagi. Isinya tugas hari ini bila ada.
+     */
+    public function kirimPengingat(Request $request, LayananPengingat $layanan): JsonResponse
+    {
+        /** @var Pengguna $p */
+        $p = $request->user();
+
+        return Respons::data($layanan->kirimContoh($p));
     }
 }

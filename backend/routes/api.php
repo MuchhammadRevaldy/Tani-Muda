@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\KebunController;
 use App\Http\Controllers\Api\V1\KesehatanController;
 use App\Http\Controllers\Api\V1\KirimanController;
 use App\Http\Controllers\Api\V1\LahanController;
+use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PembeliController;
 use App\Http\Controllers\Api\V1\PesananController;
 use App\Http\Controllers\Api\V1\PesananStokController;
@@ -31,8 +32,6 @@ use Illuminate\Support\Facades\Route;
 /** Endpoint kontrak yang belum ada di backend ([AG-19]); lihat bagian bawah berkas. */
 $endpointBelumTersedia = [
     ['POST', '/laporan-harga'],
-    ['POST', '/notifikasi/langganan'],
-    ['DELETE', '/notifikasi/langganan'],
     ['GET', '/mentor/resep'],
     ['POST', '/mentor/resep'],
     ['POST', '/mentor/resep/{id}/validasi'],
@@ -214,6 +213,10 @@ Route::middleware('auth:sanctum')->group(function () use ($endpointBelumTersedia
         Route::post('/admin/petani/{id}/status', [AdminController::class, 'ubahStatusPetani']);
     });
 
+    // Langganan web push perangkat (kontrak 2.12, [AG-59])
+    Route::post('/notifikasi/langganan', [NotifikasiController::class, 'simpanLangganan']);
+    Route::delete('/notifikasi/langganan', [NotifikasiController::class, 'hapusLangganan']);
+
     // Endpoint kontrak yang belum dikerjakan: 501 BELUM_TERSEDIA, "Fitur ini belum tersedia di versi
     // demo" ([AG-19]). Hapus barisnya saat endpoint dibuat. Tes: KontrakRuteTest.
     foreach ($endpointBelumTersedia as [$metode, $jalur]) {
@@ -229,5 +232,7 @@ if (app()->environment('local', 'testing')) {
         Route::post('/masuk', [DemoController::class, 'masuk']);
         Route::get('/kode-otp', [DemoController::class, 'kodeOtp']);
         Route::post('/atur-ulang', [DemoController::class, 'aturUlang']);
+        // [AG-59] pengingat contoh sekarang ke perangkat akun yang sedang masuk
+        Route::post('/kirim-pengingat', [DemoController::class, 'kirimPengingat'])->middleware('auth:sanctum');
     });
 }
