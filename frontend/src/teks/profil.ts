@@ -55,6 +55,17 @@ export const teksProfil = {
   jadwalPengingat: (jam: string, sore: boolean) =>
     `Pagi pukul ${jam.replace(':', '.')} · sore ${sore ? 'menyala' : 'mati'}`,
   tanpaSiklusAktif: 'Pengingat muncul setelah kamu punya siklus aktif.',
+  /** Baris menuju /profil/notifikasi; satu-satunya jalan masuk di HP ([AG-59]). */
+  notifikasiHp: 'Notifikasi di HP ini',
+  statusNotifikasiHp: {
+    nyala: 'Nyala',
+    mati: 'Mati',
+    belum: 'Belum diatur',
+    diblokir: 'Diblokir',
+    diizinkan: 'Diizinkan',
+    'pasang-dulu': 'Pasang ke Layar Utama dulu',
+    'tidak-didukung': 'Tidak didukung',
+  },
 
   bantuan: 'Bantuan',
   pusatBantuan: 'Pusat bantuan',

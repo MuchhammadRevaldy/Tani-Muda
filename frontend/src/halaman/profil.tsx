@@ -19,6 +19,7 @@ import {
   useWilayahSatu,
 } from '../api/kueri';
 import { useKeluarSesi, useSesi } from '../api/sesi';
+import { useStatusPengingatHp } from '../api/status-pengingat';
 import type { Pengguna, Wilayah } from '../api/tipe';
 import { ambilLokasiPerangkat, type InfoLokasiPerangkat } from '../lib/lokasi-perangkat';
 import { Avatar } from '../komponen/avatar';
@@ -257,9 +258,7 @@ function KartuPetaPetani({ p }: { p: Pengguna }) {
             Mendeteksi lokasi (GPS / jaringan Wi-Fi)...
           </p>
         ) : null}
-        {pesanGalat ? (
-          <p className="m-0 text-keterangan text-tomat">{pesanGalat}</p>
-        ) : null}
+        {pesanGalat ? <p className="m-0 text-keterangan text-tomat">{pesanGalat}</p> : null}
         {aktif && p.lokasi_kira_lintang != null ? (
           <div className="flex flex-col gap-1.5 rounded-sm border border-garis bg-latar p-3">
             <p className="m-0 text-keterangan font-medium text-daun-tua">
@@ -390,13 +389,30 @@ function BarisPengingat({ id, nama, akhir }: { id: string; nama: string; akhir: 
   );
 }
 
-/** Daftar siklus atau kelompok petak aktif dengan jadwal pengingatnya (Profil dan /profil/notifikasi). */
-export function KartuPengingat() {
+/** Baris "Notifikasi di HP ini" dengan keadaannya, menuju pusat notifikasi ([AG-59]). */
+function BarisNotifikasiHp() {
+  const { status } = useStatusPengingatHp();
+  return (
+    <Baris
+      label={t.notifikasiHp}
+      nilai={status ? t.statusNotifikasiHp[status] : null}
+      ke="/profil/notifikasi"
+    />
+  );
+}
+
+/**
+ * Daftar siklus atau kelompok petak aktif dengan jadwal pengingatnya (Profil dan /profil/notifikasi).
+ * Di Profil diawali baris "Notifikasi di HP ini": di HP tidak ada sidebar, jadi inilah satu-satunya
+ * jalan ke pusat notifikasi.
+ */
+export function KartuPengingat({ tautanNotifikasi = false }: { tautanNotifikasi?: boolean }) {
   const aktifQ = useDaftarSiklus({ status: 'aktif' });
   const nama = useNamaSiklus();
   const unit = kelompokkanSiklus((aktifQ.data ?? []).map(keKelompok));
   return (
     <KartuDaftar judul={t.pengingat} keterangan={t.pengingatKet}>
+      {tautanNotifikasi ? <BarisNotifikasiHp /> : null}
       {unit.length ? (
         unit.map((u, i) => (
           <BarisPengingat
@@ -484,7 +500,7 @@ export function HalamanProfil() {
         <KartuAkun p={p} />
         <KartuPetaPetani p={p} />
         <KartuKebun p={p} wilayah={wilayah} />
-        <KartuPengingat />
+        <KartuPengingat tautanNotifikasi />
         <KartuBantuan />
         <TombolKeluar />
       </>
@@ -499,7 +515,7 @@ export function HalamanProfil() {
         <div className="flex flex-col gap-6">
           <KartuAkun p={p} />
           <KartuPetaPetani p={p} />
-          <KartuPengingat />
+          <KartuPengingat tautanNotifikasi />
           <TombolKeluar />
         </div>
         <div className="flex flex-col gap-6">

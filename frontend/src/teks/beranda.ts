@@ -90,6 +90,12 @@ export const teksBeranda = {
       'Pilih Izinkan, lalu buka lagi Tani Muda.',
     ],
   },
+  /** Push lewat server tersedia tetapi belum menyala di HP ini ([AG-59]). */
+  pengingatBelumNyala: {
+    judul: 'Pengingat di HP ini belum menyala',
+    isi: 'Nyalakan supaya tugas kebun muncul sebagai notifikasi setiap pagi.',
+    aksi: 'Nyalakan pengingat',
+  },
   offlineIsi: 'Perubahan disimpan dan dikirim saat sinyal kembali.',
 } as const;
 
