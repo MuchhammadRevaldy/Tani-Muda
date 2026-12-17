@@ -2,6 +2,8 @@
 export const judulRute = {
   landing: 'Tani Muda',
   masuk: 'Masuk',
+  daftar: 'Daftar',
+  lupaSandi: 'Lupa sandi',
   pilihPeran: 'Lengkapi akun',
   akunDemo: 'Akun demo',
   aturanPakai: 'Aturan pakai',

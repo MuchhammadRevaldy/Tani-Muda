@@ -10,7 +10,7 @@ import { daftarRute } from './rute';
 const jalur = [
   ['/', 'Bertani itu bisa untung, asal direncanakan.', null],
   ['/aturan-pakai', 'Aturan pakai', null],
-  ['/masuk', 'Masuk dengan nomor HP', null],
+  ['/masuk', 'Masuk ke Tani Muda', null],
   ['/beranda', /^Selamat (pagi|siang|sore|malam), Arif$/, 'petani-arif'],
   ['/hitung/tanaman', 'Mau tanam apa?', 'petani-arif'],
   ['/kebun/siklus-arif-sawi/jadwal', 'Sawi hijau · Kebun belakang rumah', 'petani-arif'],

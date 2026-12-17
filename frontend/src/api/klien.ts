@@ -22,8 +22,14 @@ import type {
   HasilPengukuran,
   JurnalMasukan,
   KelayakanSubsidi,
+  AturUlangSandiMasukan,
+  DaftarMasukan,
+  EmailMasukan,
+  HasilMasuk,
   KirimOtpHasil,
   KirimOtpMasukan,
+  MasukMasukan,
+  TantanganOtp,
   Komoditas,
   Konfigurasi,
   KonfirmasiKirimanHasil,
@@ -101,10 +107,18 @@ import type {
 } from './tipe';
 
 export interface KlienAkun {
-  /** POST /auth/otp/kirim */
-  kirimOtp(m: KirimOtpMasukan): Promise<KirimOtpHasil>;
-  /** POST /auth/otp/verifikasi */
+  /** POST /auth/daftar — buat akun, lalu kode OTP dikirim ke email. */
+  daftar(m: DaftarMasukan): Promise<TantanganOtp>;
+  /** POST /auth/masuk — username atau email dan sandi. */
+  masuk(m: MasukMasukan): Promise<HasilMasuk>;
+  /** POST /auth/otp/kirim — kirim ulang kode untuk masuk atau daftar yang sedang berjalan. */
+  kirimUlangOtp(m: EmailMasukan): Promise<TantanganOtp>;
+  /** POST /auth/otp/verifikasi — kode dari email, setelah sandi benar. */
   verifikasiOtp(m: VerifikasiOtpMasukan): Promise<VerifikasiOtpHasil>;
+  /** POST /auth/sandi/lupa — kode atur ulang sandi ke email (jawaban sama walau email tidak terdaftar). */
+  lupaSandi(m: EmailMasukan): Promise<TantanganOtp>;
+  /** POST /auth/sandi/atur-ulang */
+  aturUlangSandi(m: AturUlangSandiMasukan): Promise<void>;
   /** POST /auth/keluar */
   keluar(): Promise<void>;
   /** GET /akun — null bila belum masuk (respons 401 diterjemahkan menjadi null). */
@@ -458,8 +472,13 @@ export interface KontrolPengembangan {
   /** Pengguna uji per peran dan keadaan, untuk pemilih akun demo. */
   penggunaUji(): { id: string; nama: string; peran: string; keterangan: string }[];
   masukSebagai(penggunaId: string): Promise<void>;
-  /** Kode OTP uji terakhir untuk nomor ini (panel "Kode uji"). */
-  kodeUji(nomorHp: string): string | null;
+  /**
+   * Kode OTP uji terakhir (panel "Kode uji"): email → kode masuk/daftar, nomor HP → kode ganti
+   * nomor.
+   */
+  kodeUji(tujuan: string): string | null;
+  /** Kode OTP uji terakhir untuk atur ulang sandi email ini. */
+  kodeUjiSandi(email: string): string | null;
   /** Kembalikan semua data ke data contoh. */
   aturUlang(): Promise<void>;
   /**

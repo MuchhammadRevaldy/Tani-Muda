@@ -53,7 +53,12 @@ export type KodeGalat =
   | 'JADWAL_TERLALU_DEKAT'
   | 'RATING_TIDAK_VALID'
   // akun
-  | 'NOMOR_HP_TIDAK_VALID';
+  | 'NOMOR_HP_TIDAK_VALID'
+  // akun masuk
+  | 'USERNAME_TIDAK_VALID'
+  | 'EMAIL_TIDAK_VALID'
+  | 'SANDI_TERLALU_PENDEK'
+  | 'SANDI_TIDAK_SAMA';
 
 export type Hasil<T> = { ok: true; nilai: T } | { ok: false; galat: KodeGalat };
 

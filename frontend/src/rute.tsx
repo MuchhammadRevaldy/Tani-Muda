@@ -47,6 +47,12 @@ const HalamanPermintaanResep = lazy(() =>
 const HalamanMasuk = lazy(() =>
   import('./halaman/masuk').then((m) => ({ default: m.HalamanMasuk })),
 );
+const HalamanDaftar = lazy(() =>
+  import('./halaman/daftar-akun').then((m) => ({ default: m.HalamanDaftar })),
+);
+const HalamanLupaSandi = lazy(() =>
+  import('./halaman/lupa-sandi').then((m) => ({ default: m.HalamanLupaSandi })),
+);
 const HalamanProfil = lazy(() =>
   import('./halaman/profil').then((m) => ({ default: m.HalamanProfil })),
 );
@@ -279,6 +285,24 @@ export const daftarRute: RouteObject[] = [
           <PenjagaTamu>
             <JudulDokumen kunci="masuk" />
             <HalamanMasuk />
+          </PenjagaTamu>
+        ),
+      },
+      {
+        path: '/daftar',
+        element: (
+          <PenjagaTamu>
+            <JudulDokumen kunci="daftar" />
+            <HalamanDaftar />
+          </PenjagaTamu>
+        ),
+      },
+      {
+        path: '/lupa-sandi',
+        element: (
+          <PenjagaTamu>
+            <JudulDokumen kunci="lupaSandi" />
+            <HalamanLupaSandi />
           </PenjagaTamu>
         ),
       },

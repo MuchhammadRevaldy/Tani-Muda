@@ -163,7 +163,9 @@ function Formulir({
           umum: Object.keys(e.rincian).length ? undefined : e.message,
         });
       } else {
-        setGalat({ umum: (e as Error)?.message || 'Gagal menyimpan profil. Pastikan server aktif.' });
+        setGalat({
+          umum: (e as Error)?.message || 'Gagal menyimpan profil. Pastikan server aktif.',
+        });
       }
     }
   }

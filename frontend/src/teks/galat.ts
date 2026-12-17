@@ -48,4 +48,9 @@ export const teksGalat: Record<KodeGalat, string> = {
   JADWAL_TERLALU_DEKAT:
     'Panenmu belum sempat untuk jadwal kirim pesanan ini. Cari pesanan lain yang mulai kirimnya lebih lama',
   NOMOR_HP_TIDAK_VALID: 'Nomor HP belum benar. Contoh: 0812 3456 7890',
+  USERNAME_TIDAK_VALID:
+    'Username 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau strip',
+  EMAIL_TIDAK_VALID: 'Email belum benar. Contoh: nama@gmail.com',
+  SANDI_TERLALU_PENDEK: 'Sandi minimal 8 karakter',
+  SANDI_TIDAK_SAMA: 'Sandi dan ulangi sandi belum sama',
 };

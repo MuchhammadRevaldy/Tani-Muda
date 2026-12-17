@@ -267,14 +267,14 @@ export const teksLanding = {
       {
         tanya: 'Bagaimana cara masuk?',
         jawab:
-          'Cukup dengan nomor HP. Kode 6 angka dikirim lewat SMS, tanpa kata sandi. Di mode demo, kodenya tampil di layar.',
+          'Masuk dengan username atau email dan sandi, lalu kode 6 angka yang dikirim ke email. Di mode demo, akun contoh langsung masuk dan kodenya tampil di layar.',
       },
     ],
   }),
 
   // ---- ajakan penutup [AG-54]
   judulAjakan: 'Siap menanam dengan rencana?',
-  isiAjakan: 'Daftar cukup dengan nomor HP, tanpa kata sandi.',
+  isiAjakan: 'Daftar cukup dengan username, email, dan sandi.',
 
   // ---- kaki
   slogan: 'Dibuat untuk petani muda Indonesia menuju Generasi Emas 2045.',

@@ -50,7 +50,10 @@ export function buatKlienStokTiruan(k: Konteks): KlienStok {
     async daftar(): Promise<StokRingkas[]> {
       const p = penggunaAktif();
       if (p.peran !== 'petani') {
-        throw new GalatApi('TIDAK_DIIZINKAN', 'Hanya petani yang dapat melihat daftar stok miliknya');
+        throw new GalatApi(
+          'TIDAK_DIIZINKAN',
+          'Hanya petani yang dapat melihat daftar stok miliknya',
+        );
       }
       const { stok } = pastikanArray();
       const milikPetani = stok.filter((s) => s.petani_id === p.id);
@@ -124,7 +127,9 @@ export function buatKlienStokTiruan(k: Konteks): KlienStok {
       if (p.peran !== 'pembeli') {
         throw new GalatApi('TIDAK_DIIZINKAN', 'Hanya pembeli yang dapat melihat stok sekitar');
       }
-      const profil = k.db.pengguna.profil_pembeli.find((pr: ProfilPembeli) => pr.pengguna_id === p.id);
+      const profil = k.db.pengguna.profil_pembeli.find(
+        (pr: ProfilPembeli) => pr.pengguna_id === p.id,
+      );
       if (!profil || profil.status_verifikasi !== 'terverifikasi') {
         throw new GalatApi('BELUM_TERVERIFIKASI', 'Akun pembeli belum terverifikasi');
       }
@@ -159,7 +164,9 @@ export function buatKlienStokTiruan(k: Konteks): KlienStok {
       if (p.peran !== 'pembeli') {
         throw new GalatApi('TIDAK_DIIZINKAN', 'Hanya pembeli yang dapat membeli stok');
       }
-      const profil = k.db.pengguna.profil_pembeli.find((pr: ProfilPembeli) => pr.pengguna_id === p.id);
+      const profil = k.db.pengguna.profil_pembeli.find(
+        (pr: ProfilPembeli) => pr.pengguna_id === p.id,
+      );
       if (!profil || profil.status_verifikasi !== 'terverifikasi') {
         throw new GalatApi('BELUM_TERVERIFIKASI', 'Akun pembeli belum terverifikasi');
       }
@@ -259,7 +266,8 @@ export function buatKlienStokTiruan(k: Konteks): KlienStok {
       const ps = pesananStok.find((item) => item.id === id);
       if (!ps) throw new GalatApi('TIDAK_DITEMUKAN', 'Pesanan stok tidak ditemukan');
       if (ps.petani_id !== p.id) throw new GalatApi('TIDAK_DIIZINKAN', 'Bukan pemilik stok');
-      if (ps.status !== 'menunggu') throw new GalatApi('VALIDASI', 'Pesanan tidak bisa ditolak pada tahap ini');
+      if (ps.status !== 'menunggu')
+        throw new GalatApi('VALIDASI', 'Pesanan tidak bisa ditolak pada tahap ini');
 
       ps.status = 'ditolak';
       ps.alasan_batal = alasan ?? 'Stok rusak';
@@ -284,7 +292,8 @@ export function buatKlienStokTiruan(k: Konteks): KlienStok {
       const ps = pesananStok.find((item) => item.id === id);
       if (!ps) throw new GalatApi('TIDAK_DITEMUKAN', 'Pesanan stok tidak ditemukan');
       if (ps.petani_id !== p.id) throw new GalatApi('TIDAK_DIIZINKAN', 'Bukan pemilik stok');
-      if (ps.status !== 'diterima') throw new GalatApi('VALIDASI', 'Pesanan harus diterima sebelum dikirim');
+      if (ps.status !== 'diterima')
+        throw new GalatApi('VALIDASI', 'Pesanan harus diterima sebelum dikirim');
 
       ps.status = 'dikirim';
       ps.waktu_dikirim = new Date(k.jam()).toISOString();
@@ -300,7 +309,8 @@ export function buatKlienStokTiruan(k: Konteks): KlienStok {
       if (ps.pembeli_id !== p.id && ps.petani_id !== p.id) {
         throw new GalatApi('TIDAK_DIIZINKAN', 'Bukan pihak dalam pesanan');
       }
-      if (ps.status !== 'dikirim') throw new GalatApi('VALIDASI', 'Pesanan harus dikirim sebelum diselesaikan');
+      if (ps.status !== 'dikirim')
+        throw new GalatApi('VALIDASI', 'Pesanan harus dikirim sebelum diselesaikan');
 
       ps.status = 'selesai';
       ps.waktu_selesai = new Date(k.jam()).toISOString();
@@ -324,8 +334,10 @@ export function buatKlienStokTiruan(k: Konteks): KlienStok {
       const { stok, pesananStok } = pastikanArray();
       const ps = pesananStok.find((item) => item.id === id);
       if (!ps) throw new GalatApi('TIDAK_DITEMUKAN', 'Pesanan stok tidak ditemukan');
-      if (ps.pembeli_id !== p.id) throw new GalatApi('TIDAK_DIIZINKAN', 'Bukan pembeli pesanan ini');
-      if (ps.status !== 'menunggu') throw new GalatApi('VALIDASI', 'Pesanan hanya dapat dibatalkan saat masih menunggu');
+      if (ps.pembeli_id !== p.id)
+        throw new GalatApi('TIDAK_DIIZINKAN', 'Bukan pembeli pesanan ini');
+      if (ps.status !== 'menunggu')
+        throw new GalatApi('VALIDASI', 'Pesanan hanya dapat dibatalkan saat masih menunggu');
 
       ps.status = 'dibatalkan';
       ps.alasan_batal = alasan ?? 'Dibatalkan oleh pembeli';

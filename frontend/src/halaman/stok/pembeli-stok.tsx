@@ -69,7 +69,7 @@ export function HalamanStokPembeli() {
       setPesanSukses(
         metodeBayar === 'cod'
           ? 'Pesanan COD berhasil dibuat. Siapkan uang tunai saat petani mengantar panen.'
-          : 'Pesanan berhasil dibuat. Dana pembayaran ditahan dengan aman di aplikasi.'
+          : 'Pesanan berhasil dibuat. Dana pembayaran ditahan dengan aman di aplikasi.',
       );
       setTimeout(() => setPesanSukses(''), 6000);
     } catch (err: unknown) {
@@ -79,7 +79,7 @@ export function HalamanStokPembeli() {
   }
 
   const pesananAktif = daftarPesanan.filter((p) =>
-    ['menunggu', 'diterima', 'dikirim'].includes(p.status)
+    ['menunggu', 'diterima', 'dikirim'].includes(p.status),
   );
 
   return (
@@ -88,7 +88,8 @@ export function HalamanStokPembeli() {
       <div className="flex flex-col gap-1">
         <h1 className="text-judul-halaman font-bold text-teks">Stok Siap Jual di Sekitar Anda</h1>
         <p className="text-keterangan text-teks-pendukung">
-          Beli langsung hasil panen segar yang sudah siap dari petani terdekat. Pengiriman cepat, dukung COD (Bayar di Tempat) atau bayar aman lewat aplikasi.
+          Beli langsung hasil panen segar yang sudah siap dari petani terdekat. Pengiriman cepat,
+          dukung COD (Bayar di Tempat) atau bayar aman lewat aplikasi.
         </p>
       </div>
 
@@ -108,7 +109,7 @@ export function HalamanStokPembeli() {
               'fokus-cincin rounded-full px-5 py-2 text-isi font-semibold transition-all duration-sedang ease-keluar',
               tabAktif === 'katalog'
                 ? 'bg-daun-tua text-putih shadow-kartu'
-                : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks'
+                : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks',
             )}
           >
             Katalog Panen ({daftarStok.length})
@@ -120,7 +121,7 @@ export function HalamanStokPembeli() {
               'fokus-cincin relative rounded-full px-5 py-2 text-isi font-semibold transition-all duration-sedang ease-keluar',
               tabAktif === 'pesanan'
                 ? 'bg-daun-tua text-putih shadow-kartu'
-                : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks'
+                : 'bg-putih text-teks-pendukung border border-garis hover:bg-embun-pagi hover:text-teks',
             )}
           >
             Pesanan Saya ({daftarPesanan.length})
@@ -159,13 +160,18 @@ export function HalamanStokPembeli() {
 
       {/* Konten Tab Katalog */}
       {tabAktif === 'katalog' ? (
-        <div key={`katalog-${komoditasPilihan}-${radiusKm}`} className="flex flex-col gap-4 animate-masuk-halaman">
+        <div
+          key={`katalog-${komoditasPilihan}-${radiusKm}`}
+          className="flex flex-col gap-4 animate-masuk-halaman"
+        >
           {daftarStok.length === 0 ? (
             <div className="rounded-xl border border-dashed border-garis bg-putih p-10 text-center">
               <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-full bg-daun-lembut text-daun-tua">
                 <Ikon nama="kebun" ukuran={24} />
               </div>
-              <p className="mt-2 text-isi font-semibold text-teks">Belum ada stok siap jual di sekitar Anda.</p>
+              <p className="mt-2 text-isi font-semibold text-teks">
+                Belum ada stok siap jual di sekitar Anda.
+              </p>
               <p className="text-keterangan text-teks-pendukung">
                 Coba perluas radius pencarian atau pilih komoditas lain.
               </p>
@@ -192,7 +198,10 @@ export function HalamanStokPembeli() {
                           {s.komoditas?.nama ?? s.komoditas_id}
                         </h3>
                         <p className="text-keterangan text-teks-pendukung mt-0.5">
-                          Petani: <span className="font-semibold text-teks">{s.nama_petani ?? 'Petani'}</span>
+                          Petani:{' '}
+                          <span className="font-semibold text-teks">
+                            {s.nama_petani ?? 'Petani'}
+                          </span>
                         </p>
                         <p className="text-keterangan text-teks-pendukung">
                           Lokasi: {s.desa ?? 'Desa'}, {s.kecamatan ?? 'Kecamatan'}
@@ -212,11 +221,17 @@ export function HalamanStokPembeli() {
                       className="my-4 flex items-baseline justify-between rounded-2xl bg-embun-pagi p-3.5"
                     >
                       <div>
-                        <span className="text-keterangan text-teks-pendukung block">Sisa stok siap antar</span>
-                        <span className="text-judul-bagian font-bold text-daun-tua">{s.sisa_kg} kg</span>
+                        <span className="text-keterangan text-teks-pendukung block">
+                          Sisa stok siap antar
+                        </span>
+                        <span className="text-judul-bagian font-bold text-daun-tua">
+                          {s.sisa_kg} kg
+                        </span>
                       </div>
                       <div className="text-right">
-                        <span className="text-keterangan text-teks-pendukung block">Harga per kg</span>
+                        <span className="text-keterangan text-teks-pendukung block">
+                          Harga per kg
+                        </span>
                         <span className="text-judul-bagian font-bold text-teks">
                           {formatRupiah(s.harga_per_kg)}
                         </span>
@@ -260,7 +275,9 @@ export function HalamanStokPembeli() {
               <div className="flex h-12 w-12 mx-auto items-center justify-center rounded-full bg-daun-lembut text-daun-tua">
                 <Ikon nama="pesanan" ukuran={24} />
               </div>
-              <p className="mt-2 text-isi font-semibold text-teks">Belum ada pesanan stok siap jual.</p>
+              <p className="mt-2 text-isi font-semibold text-teks">
+                Belum ada pesanan stok siap jual.
+              </p>
               <p className="text-keterangan text-teks-pendukung">
                 Silakan jelajahi katalog panen untuk memesan hasil panen segar langsung dari petani.
               </p>
@@ -282,7 +299,7 @@ export function HalamanStokPembeli() {
                           'rounded-full px-2.5 py-0.5 text-keterangan font-semibold uppercase',
                           p.metode_bayar === 'cod'
                             ? 'bg-tanah-lembut text-tanah border border-tanah/30'
-                            : 'bg-daun-lembut text-daun-tua border border-daun/30'
+                            : 'bg-daun-lembut text-daun-tua border border-daun/30',
                         )}
                       >
                         {p.metode_bayar === 'cod' ? 'COD (bayar di tempat)' : 'Bayar di aplikasi'}
@@ -293,10 +310,10 @@ export function HalamanStokPembeli() {
                           p.status === 'menunggu'
                             ? 'bg-tanah-lembut text-tanah'
                             : p.status === 'diterima' || p.status === 'dikirim'
-                            ? 'bg-daun-lembut text-daun-tua'
-                            : p.status === 'selesai'
-                            ? 'bg-daun text-putih'
-                            : 'bg-tomat/10 text-tomat'
+                              ? 'bg-daun-lembut text-daun-tua'
+                              : p.status === 'selesai'
+                                ? 'bg-daun text-putih'
+                                : 'bg-tomat/10 text-tomat',
                         )}
                       >
                         {p.status}
@@ -311,10 +328,14 @@ export function HalamanStokPembeli() {
                     </div>
 
                     <div className="mt-1 text-keterangan text-teks-pendukung">
-                      <p>Petani: <strong>{p.nama_petani ?? 'Petani'}</strong></p>
+                      <p>
+                        Petani: <strong>{p.nama_petani ?? 'Petani'}</strong>
+                      </p>
                       <p>Alamat antar: {p.alamat_antar}</p>
                       {p.alasan_batal ? (
-                        <p className="text-tomat mt-0.5 font-medium">Alasan batal: {p.alasan_batal}</p>
+                        <p className="text-tomat mt-0.5 font-medium">
+                          Alasan batal: {p.alasan_batal}
+                        </p>
                       ) : null}
                     </div>
                   </div>
@@ -386,7 +407,12 @@ export function HalamanStokPembeli() {
                   </button>
                 </div>
 
-                <form id="form-beli-stok" noValidate onSubmit={handleKirimPesanan} className="mt-4 flex flex-col gap-4">
+                <form
+                  id="form-beli-stok"
+                  noValidate
+                  onSubmit={handleKirimPesanan}
+                  className="mt-4 flex flex-col gap-4"
+                >
                   {galatBeli ? (
                     <div
                       style={{ borderRadius: '16px' }}
@@ -397,7 +423,10 @@ export function HalamanStokPembeli() {
                   ) : null}
 
                   <div>
-                    <label htmlFor="beli-kg" className="block text-keterangan font-medium text-teks-pendukung mb-1.5">
+                    <label
+                      htmlFor="beli-kg"
+                      className="block text-keterangan font-medium text-teks-pendukung mb-1.5"
+                    >
                       Jumlah yang ingin dibeli (kg)
                     </label>
                     <div className="relative">
@@ -430,7 +459,7 @@ export function HalamanStokPembeli() {
                           'flex cursor-pointer flex-col rounded-2xl border p-3.5 transition-all',
                           metodeBayar === 'cod'
                             ? 'border-daun-tua bg-daun-lembut text-daun-tua ring-1 ring-daun-tua'
-                            : 'border-garis bg-putih hover:bg-embun-pagi'
+                            : 'border-garis bg-putih hover:bg-embun-pagi',
                         )}
                       >
                         <div className="flex items-center gap-2">
@@ -455,7 +484,7 @@ export function HalamanStokPembeli() {
                           'flex cursor-pointer flex-col rounded-2xl border p-3.5 transition-all',
                           metodeBayar === 'bayar_di_aplikasi'
                             ? 'border-daun-tua bg-daun-lembut text-daun-tua ring-1 ring-daun-tua'
-                            : 'border-garis bg-putih hover:bg-embun-pagi'
+                            : 'border-garis bg-putih hover:bg-embun-pagi',
                         )}
                       >
                         <div className="flex items-center gap-2">
@@ -477,7 +506,10 @@ export function HalamanStokPembeli() {
                   </div>
 
                   <div>
-                    <label htmlFor="beli-alamat" className="block text-keterangan font-medium text-teks-pendukung mb-1.5">
+                    <label
+                      htmlFor="beli-alamat"
+                      className="block text-keterangan font-medium text-teks-pendukung mb-1.5"
+                    >
                       Alamat pengantaran
                     </label>
                     <textarea
@@ -498,10 +530,11 @@ export function HalamanStokPembeli() {
                   >
                     <div className="flex items-baseline justify-between text-isi">
                       <span className="text-teks-pendukung">
-                        Total Biaya ({parseFloat(jumlahKg) || 0} kg × {formatRupiah(stokDipilih.harga_per_kg)}):
+                        Total Biaya ({parseFloat(jumlahKg) || 0} kg ×{' '}
+                        {formatRupiah(stokDipilih.harga_per_kg)}):
                       </span>
                       <span className="text-judul-bagian font-bold text-daun-tua">
-                        {formatRupiah(((parseFloat(jumlahKg) || 0) * stokDipilih.harga_per_kg))}
+                        {formatRupiah((parseFloat(jumlahKg) || 0) * stokDipilih.harga_per_kg)}
                       </span>
                     </div>
                   </div>

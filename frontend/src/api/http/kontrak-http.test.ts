@@ -52,6 +52,7 @@ if (!ALAMAT) {
       klien: h.klien,
       masukSebagai: (id) => h.kontrol.masukSebagai(id),
       kodeOtp: async (nomor) => h.kontrol.kodeUji(nomor),
+      kodeOtpSandi: async (email) => h.kontrol.kodeUjiSandi(email),
       majukanJam: (ms) => (sekarang += ms),
     };
   });

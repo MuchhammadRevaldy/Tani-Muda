@@ -195,7 +195,9 @@ export function HalamanChat() {
           setDialogNomorBuka(false);
           void daftarQ.refetch();
           void permintaanQ.refetch();
-          navigate(`${location.pathname}?id=${encodeURIComponent(resLangsung.id)}`, { replace: true });
+          navigate(`${location.pathname}?id=${encodeURIComponent(resLangsung.id)}`, {
+            replace: true,
+          });
           return;
         }
       } catch {
@@ -226,7 +228,8 @@ export function HalamanChat() {
         }, 1800);
       }
     } catch (err) {
-      const pesanGalat = err instanceof Error ? err.message : 'Nomor ini belum bisa dihubungi lewat Tani Muda';
+      const pesanGalat =
+        err instanceof Error ? err.message : 'Nomor ini belum bisa dihubungi lewat Tani Muda';
       setGalatNomorHp(pesanGalat);
     }
   }
@@ -368,7 +371,8 @@ export function HalamanChat() {
             <Ikon nama="jam" ukuran={15} />
           </span>
           <span>
-            {permintaanKeluarMenunggu.length} permintaan kontak terkirim sedang menunggu respon penerima.
+            {permintaanKeluarMenunggu.length} permintaan kontak terkirim sedang menunggu respon
+            penerima.
           </span>
         </div>
       ) : null}
@@ -381,7 +385,8 @@ export function HalamanChat() {
             </div>
             <p className="m-0 font-medium text-teks">Belum ada obrolan aktif</p>
             <p className="m-0 max-w-sm text-keterangan text-teks-pendukung">
-              Mulai percakapan dengan petani lewat peta sekitar, atau tambahkan kontak lewat nomor HP untuk mengirim permintaan obrolan.
+              Mulai percakapan dengan petani lewat peta sekitar, atau tambahkan kontak lewat nomor
+              HP untuk mengirim permintaan obrolan.
             </p>
           </div>
         </Kartu>
@@ -445,9 +450,7 @@ export function HalamanChat() {
       style={lebar ? { borderRadius: '24px', minHeight: '560px', height: '65vh' } : undefined}
       className={cx(
         'flex flex-col overflow-hidden bg-putih animate-masuk-halaman',
-        lebar
-          ? 'rounded-3xl border border-garis shadow-kartu'
-          : 'h-full w-full',
+        lebar ? 'rounded-3xl border border-garis shadow-kartu' : 'h-full w-full',
       )}
     >
       {/* Header Obrolan */}
@@ -540,7 +543,9 @@ export function HalamanChat() {
       {/* Formulir Kirim Pesan */}
       <form
         onSubmit={(e) => void tanganiKirim(e)}
-        style={lebar ? { borderBottomLeftRadius: '24px', borderBottomRightRadius: '24px' } : undefined}
+        style={
+          lebar ? { borderBottomLeftRadius: '24px', borderBottomRightRadius: '24px' } : undefined
+        }
         className={cx(
           'flex items-center gap-2 border-t border-garis bg-putih p-3',
           lebar && 'rounded-b-3xl',
@@ -583,9 +588,7 @@ export function HalamanChat() {
   // Tampilan full screen langsung di mobile saat percakapan dipilih (teleport ke body via portal)
   if (!lebar && percakapanDipilih) {
     return createPortal(
-      <div className="fixed inset-0 z-50 flex h-dvh w-full flex-col bg-putih">
-        {panelObrolan}
-      </div>,
+      <div className="fixed inset-0 z-50 flex h-dvh w-full flex-col bg-putih">{panelObrolan}</div>,
       document.body,
     );
   }
@@ -659,11 +662,7 @@ export function HalamanChat() {
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
-            <Tombol
-              type="button"
-              varian="sekunder"
-              onClick={() => setDialogNomorBuka(false)}
-            >
+            <Tombol type="button" varian="sekunder" onClick={() => setDialogNomorBuka(false)}>
               Batal
             </Tombol>
             <Tombol

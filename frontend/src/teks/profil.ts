@@ -1,6 +1,6 @@
 /**
- * Teks Profil petani (papan 34, T4.35) dan Ubah profil (papan 35, T4.36). Tanpa kata sandi, nama
- * pengguna, dan nama kelompok tani (D-04, D-06, D-38).
+ * Teks Profil petani (papan 34, T4.35) dan Ubah profil (papan 35, T4.36). Sandi tidak pernah tampil;
+ * tanpa nama kelompok tani (D-06, D-38).
  */
 import { formatDesimal } from '../lib/format';
 
@@ -22,6 +22,8 @@ export const teksProfil = {
 
   akun: 'Akun',
   nama: 'Nama',
+  username: 'Username',
+  email: 'Email',
   nomorHp: 'Nomor HP',
   ubahNama: 'Ubah nama',
   ubahNomor: 'Ganti nomor HP',
