@@ -168,9 +168,11 @@ export interface EntriJurnal {
 
 export interface PengaturanPengingat {
   siklus_id: string;
-  /** "HH:MM" waktu lokal pengguna, 05:00–07:00. */
+  /** "HH:MM" waktu lokal pengguna, 04:00–11:00 (pilihan cepat atau diketik sendiri). */
   jam_pagi: string;
   pengingat_sore: boolean;
+  /** "HH:MM", 12:00–21:00, bawaan 16:00. */
+  jam_sore: string;
   tipe_aktif: Record<TipeTugas, boolean>;
 }
 
@@ -261,7 +263,36 @@ export interface JurnalMasukan {
   catatan?: string | null;
 }
 
-export type PengaturanPengingatMasukan = Omit<PengaturanPengingat, 'siklus_id'>;
+export type PengaturanPengingatMasukan = Omit<PengaturanPengingat, 'siklus_id' | 'jam_sore'> & {
+  /** Tanpa nilai: jam sore lama tetap. */
+  jam_sore?: string;
+};
+
+export type UlangPengingat = 'sekali' | 'harian' | 'mingguan';
+
+/** Pengingat buatan petani per siklus (kontrak 2.7 `pengingat_pribadi`). */
+export interface PengingatPribadi {
+  id: string;
+  siklus_id: string | null;
+  judul: string;
+  catatan: string | null;
+  /** "HH:MM" waktu lokal pengguna. */
+  jam: string;
+  ulang: UlangPengingat;
+  /** Hari pengingat (sekali), mulai berlaku (harian), atau hari dalam minggu yang diulang (mingguan). */
+  tanggal: TanggalISO;
+  aktif: boolean;
+}
+
+export interface PengingatPribadiMasukan {
+  judul: string;
+  catatan?: string | null;
+  jam: string;
+  ulang: UlangPengingat;
+  tanggal: TanggalISO;
+}
+
+export type UbahPengingatPribadiMasukan = Partial<PengingatPribadiMasukan> & { aktif?: boolean };
 
 export interface AkhiriSiklusMasukan {
   pendapatan_nyata: Rupiah;

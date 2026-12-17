@@ -38,7 +38,7 @@ import { resepDariDomain, tugasDariDomain } from '../../peta';
 import type * as A from '../../tipe';
 import type { DataContoh, DataKebun, DataPesanan, WilayahContoh } from './jenis-data';
 
-export const VERSI_DATA_CONTOH = 15;
+export const VERSI_DATA_CONTOH = 16;
 /** Hari acuan saat menghitung; semua tanggal ditulis relatif terhadapnya. */
 const HARI_DASAR = '2026-10-05';
 
@@ -816,6 +816,7 @@ function buatKebun(): DataKebun {
     pengeluaran: [],
     jurnal: [],
     pengaturan_pengingat: [],
+    pengingat_pribadi: [],
     progres_modul: [],
   };
 
@@ -916,6 +917,7 @@ function buatKebun(): DataKebun {
         siklus_id: s.id,
         jam_pagi: '06:00',
         pengingat_sore: s.resep.metodeId !== 'hidroponik',
+        jam_sore: '16:00',
         tipe_aktif: { sekali: true, berulang: true, ukur: true },
       });
     }

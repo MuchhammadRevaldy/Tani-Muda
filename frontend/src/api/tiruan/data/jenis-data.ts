@@ -25,6 +25,7 @@ import type {
   Pembayaran,
   Pengeluaran,
   PengaturanPengingat,
+  PengingatPribadi,
   Pengguna,
   PengirimanTersimpan,
   PermintaanResep,
@@ -87,6 +88,8 @@ export interface DataKebun {
   pengeluaran: Pengeluaran[];
   jurnal: EntriJurnal[];
   pengaturan_pengingat: PengaturanPengingat[];
+  /** Pengingat buatan petani; `pengguna_id` hanya di penyimpanan, tidak dikirim ke klien. */
+  pengingat_pribadi: (PengingatPribadi & { pengguna_id: string })[];
   progres_modul: ProgresModulContoh[];
 }
 

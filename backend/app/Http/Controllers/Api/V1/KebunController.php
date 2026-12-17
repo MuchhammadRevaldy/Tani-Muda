@@ -6,6 +6,7 @@ use App\Domain\Hitung\Angka;
 use App\Domain\Hitung\Hasil;
 use App\Domain\Hitung\Kebun;
 use App\Domain\Kebun\LayananKebun;
+use App\Domain\Pengingat\JadwalPengingat;
 use App\Domain\Resep\Resep;
 use App\Enums\StatusSiklus;
 use App\Enums\StatusTugas;
@@ -400,17 +401,24 @@ class KebunController extends Controller
         });
     }
 
-    /** PUT /siklus/{id}/pengingat: jam pagi 05:00–07:00, pengingat sore, tipe tugas aktif ([AG-19]). */
+    /**
+     * PUT /siklus/{id}/pengingat: jam pagi 04:00–11:00, pengingat sore dan jamnya 12:00–21:00
+     * (opsional, bawaan tetap), tipe tugas aktif ([AG-19], jam bebas).
+     */
     public function ubahPengingat(Request $request, string $id): JsonResponse
     {
         $s = $this->siklus($this->petani($request), $id);
         $jam = $request->input('jam_pagi');
-        if (! is_string($jam) || preg_match('/^0[5-7]:[0-5]\d$/', $jam) !== 1 || $jam > '07:00') {
+        if (! JadwalPengingat::jamPagiSah($jam)) {
             throw GalatApi::validasi(['jam_pagi' => 'VALIDASI']);
         }
         $sore = $request->input('pengingat_sore');
         $tipe = $request->input('tipe_aktif');
+        $jamSore = $request->input('jam_sore');
         $salah = [];
+        if ($jamSore !== null && ! JadwalPengingat::jamSoreSah($jamSore)) {
+            $salah['jam_sore'] = 'VALIDASI';
+        }
         if (! is_bool($sore)) {
             $salah['pengingat_sore'] = 'VALIDASI';
         }
@@ -424,6 +432,7 @@ class KebunController extends Controller
         $x->forceFill([
             'jam_pagi' => $jam,
             'pengingat_sore' => $sore,
+            'jam_sore' => $jamSore ?? $x->jam_sore,
             'tipe_aktif' => ['sekali' => $tipe['sekali'], 'berulang' => $tipe['berulang'], 'ukur' => $tipe['ukur']],
         ])->save();
 

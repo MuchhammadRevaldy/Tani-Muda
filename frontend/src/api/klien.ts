@@ -55,6 +55,9 @@ import type {
   GantiNomorHpMasukan,
   ContohPublik,
   PengaturanPengingatMasukan,
+  PengingatPribadi,
+  PengingatPribadiMasukan,
+  UbahPengingatPribadiMasukan,
   Pengiriman,
   PengukuranHasil,
   PengukuranMasukan,
@@ -225,6 +228,14 @@ export interface KlienKebun {
   ambilPengingat(siklusId: string): Promise<PengaturanPengingat>;
   /** PUT /siklus/{id}/pengingat */
   ubahPengingat(siklusId: string, m: PengaturanPengingatMasukan): Promise<PengaturanPengingat>;
+  /** GET /siklus/{id}/pengingat-pribadi */
+  daftarPengingatPribadi(siklusId: string): Promise<PengingatPribadi[]>;
+  /** POST /siklus/{id}/pengingat-pribadi */
+  buatPengingatPribadi(siklusId: string, m: PengingatPribadiMasukan): Promise<PengingatPribadi>;
+  /** PATCH /pengingat-pribadi/{id} */
+  ubahPengingatPribadi(id: string, m: UbahPengingatPribadiMasukan): Promise<PengingatPribadi>;
+  /** DELETE /pengingat-pribadi/{id} */
+  hapusPengingatPribadi(id: string): Promise<void>;
 }
 
 export interface KlienBelajar {

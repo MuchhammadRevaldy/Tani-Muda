@@ -394,9 +394,22 @@ Tidak ada kolom kata sandi atau nama pengguna (D-04).
 | `pengaturan_pengingat` (`PengaturanPengingat`) | Tipe |
 | --- | --- |
 | `siklus_id` | string |
-| `jam_pagi` | `HH:MM`, 05:00–07:00 |
+| `jam_pagi` | `HH:MM`, 04:00–11:00 (diatur petani, termasuk jam ketik sendiri) |
 | `pengingat_sore` | boolean |
+| `jam_sore` | `HH:MM`, 12:00–21:00, bawaan 16:00 |
 | `tipe_aktif` | `{ sekali, berulang, ukur }`: boolean |
+
+| `pengingat_pribadi` (`PengingatPribadi`) | Tipe |
+| --- | --- |
+| `id` | string |
+| `pengguna_id` | string (tidak dikirim ke klien) |
+| `siklus_id` | string \| null |
+| `judul` | string, 1–80 karakter |
+| `catatan` | string \| null, ≤200 karakter |
+| `jam` | `HH:MM` waktu lokal pengguna |
+| `ulang` | `sekali` \| `harian` \| `mingguan` |
+| `tanggal` | tanggal: hari pengingat (`sekali`), mulai berlaku (`harian`), atau hari dalam minggu yang diulang (`mingguan`) |
+| `aktif` | boolean |
 
 ### 2.8 Belajar
 
@@ -652,7 +665,11 @@ Peran: P = petani, B = pembeli, M = mentor, A = admin, semua = semua pengguna ma
 | `GET /siklus/{id}/jurnal` | P (pemilik) | → `EntriJurnal[]` terbaru dulu | | `kebun.jurnal` |
 | `POST /siklus/{id}/jurnal` | P (pemilik) | `{ tanggal, foto?, catatan? }` → `EntriJurnal` | `VALIDASI` (keduanya kosong) | `kebun.tambahJurnal` |
 | `GET /siklus/{id}/pengingat` | P (pemilik) | → `PengaturanPengingat` | | `kebun.ambilPengingat` |
-| `PUT /siklus/{id}/pengingat` | P (pemilik) | `{ jam_pagi, pengingat_sore, tipe_aktif }` → `PengaturanPengingat` | `VALIDASI` (`jam_pagi` 05:00–07:00) | `kebun.ubahPengingat` |
+| `PUT /siklus/{id}/pengingat` | P (pemilik) | `{ jam_pagi, pengingat_sore, jam_sore?, tipe_aktif }` → `PengaturanPengingat` | `VALIDASI` (`jam_pagi` 04:00–11:00, `jam_sore` 12:00–21:00) | `kebun.ubahPengingat` |
+| `GET /siklus/{id}/pengingat-pribadi` | P (pemilik) | → `PengingatPribadi[]` urut jam | | `kebun.daftarPengingatPribadi` |
+| `POST /siklus/{id}/pengingat-pribadi` | P (pemilik) | `{ judul, catatan?, jam, ulang, tanggal }` → 201 `PengingatPribadi` | `VALIDASI` (juga bila sudah 20 per siklus) | `kebun.buatPengingatPribadi` |
+| `PATCH /pengingat-pribadi/{id}` | P (pemilik) | sebagian dari `{ judul, catatan, jam, ulang, tanggal, aktif }` → `PengingatPribadi` | `VALIDASI` | `kebun.ubahPengingatPribadi` |
+| `DELETE /pengingat-pribadi/{id}` | P (pemilik) | → 204 | | `kebun.hapusPengingatPribadi` |
 
 ### 3.6 Belajar
 

@@ -941,7 +941,7 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
         });
         await harapGalat(
           K.kebun.ubahPengingat('siklus-arif-sawi', {
-            jam_pagi: '08:00',
+            jam_pagi: '11:30',
             pengingat_sore: true,
             tipe_aktif: { sekali: true, berulang: true, ukur: true },
           }),
@@ -958,6 +958,58 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
             })
           ).tipe_aktif.berulang,
         ).toBe(false);
+        const bebas = await K.kebun.ubahPengingat('siklus-arif-sawi', {
+          jam_pagi: '09:45',
+          pengingat_sore: true,
+          jam_sore: '17:30',
+          tipe_aktif: { sekali: true, berulang: true, ukur: true },
+        });
+        expect(bebas).toMatchObject({ jam_pagi: '09:45', jam_sore: '17:30' });
+        await harapGalat(
+          K.kebun.ubahPengingat('siklus-arif-sawi', {
+            jam_pagi: '06:00',
+            pengingat_sore: true,
+            jam_sore: '22:00',
+            tipe_aktif: { sekali: true, berulang: true, ukur: true },
+          }),
+          'VALIDASI',
+          422,
+          'jam_sore',
+        );
+      });
+      it('pengingat buatan sendiri: buat, ubah, hapus', async () => {
+        const x = await K.kebun.buatPengingatPribadi('siklus-arif-sawi', {
+          judul: ' Beli pupuk ',
+          jam: '14:00',
+          ulang: 'mingguan',
+          tanggal: '2026-10-10',
+        });
+        expect(x).toMatchObject({
+          judul: 'Beli pupuk',
+          aktif: true,
+          catatan: null,
+          ulang: 'mingguan',
+        });
+        expect(x).not.toHaveProperty('pengguna_id');
+        expect((await K.kebun.daftarPengingatPribadi('siklus-arif-sawi')).map((y) => y.id)).toEqual(
+          [x.id],
+        );
+        expect((await K.kebun.ubahPengingatPribadi(x.id, { aktif: false, jam: '15:30' })).jam).toBe(
+          '15:30',
+        );
+        await harapGalat(
+          K.kebun.buatPengingatPribadi('siklus-arif-sawi', {
+            judul: '',
+            jam: '25:00',
+            ulang: 'sekali',
+            tanggal: '2026-10-10',
+          }),
+          'VALIDASI',
+          422,
+          'judul',
+        );
+        await K.kebun.hapusPengingatPribadi(x.id);
+        expect(await K.kebun.daftarPengingatPribadi('siklus-arif-sawi')).toEqual([]);
       });
       it('ubah tanggal tanam: tugas selesai tidak berubah (P0-17); akhiri siklus (P0-18)', async () => {
         await K.kebun.ubahTanggalTanam('siklus-arif-sawi', '2026-09-24');
@@ -1932,7 +1984,10 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
         expect(percakapanNomor.id).toBeDefined();
         expect(percakapanNomor.jenis).toBe('kontak');
 
-        const reqKirim = await K.chat.kirimPermintaan({ nomor_hp: '+6281200000001', pesan: 'Halo, saya ingin bermitra.' });
+        const reqKirim = await K.chat.kirimPermintaan({
+          nomor_hp: '+6281200000001',
+          pesan: 'Halo, saya ingin bermitra.',
+        });
         expect(reqKirim.status).toBeDefined();
 
         const daftarPermintaan = await K.chat.daftarPermintaan();

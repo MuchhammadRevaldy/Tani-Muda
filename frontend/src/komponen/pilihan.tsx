@@ -32,7 +32,9 @@ export function PilPilihan<T extends string>({
   className?: string;
 }) {
   const wadah = {
-    pil: 'flex gap-2 overflow-x-auto',
+    // Ruang bawah untuk scrollbar mengambang Chrome Android supaya tidak menimpa tepi chip;
+    // ruang atas untuk cincin fokus yang terpotong overflow (tanpa menggeser tata letak).
+    pil: 'flex gap-2 overflow-x-auto -mt-1 pt-1 pb-2',
     segmen: 'grid auto-cols-fr grid-flow-col gap-1 rounded-md bg-embun-pagi p-1',
     kotak: 'grid grid-cols-2 gap-2',
   }[gaya];

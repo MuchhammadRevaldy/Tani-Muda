@@ -37,6 +37,7 @@ describe('peta API ↔ domain', () => {
         siklus_id: 's',
         jam_pagi: '06:30',
         pengingat_sore: false,
+        jam_sore: '16:00',
         tipe_aktif: { sekali: true, berulang: false, ukur: true },
       }),
     ).toEqual({
