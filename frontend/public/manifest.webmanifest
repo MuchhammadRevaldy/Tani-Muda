@@ -18,5 +18,35 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tugas hari ini",
+      "short_name": "Tugas",
+      "description": "Lihat tugas kebun hari ini di Beranda",
+      "url": "/beranda",
+      "icons": [{ "src": "/ikon/pintasan-tugas.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Kebun saya",
+      "short_name": "Kebun",
+      "description": "Siklus tanam dan jadwal perawatan",
+      "url": "/kebun",
+      "icons": [{ "src": "/ikon/pintasan-kebun.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Pesanan di sekitar",
+      "short_name": "Pesanan",
+      "description": "Pesanan pembeli di sekitar kebunmu",
+      "url": "/pesanan",
+      "icons": [{ "src": "/ikon/pintasan-pesanan.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Belajar",
+      "short_name": "Belajar",
+      "description": "Modul video budidaya",
+      "url": "/belajar",
+      "icons": [{ "src": "/ikon/pintasan-belajar.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
