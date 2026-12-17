@@ -29,6 +29,9 @@ final class KodeGalat
         'PEMBAYARAN_GAGAL' => 402,
         'OTP_TERKUNCI' => 423,
         'NOMOR_SUDAH_DIPAKAI' => 409,
+        'SANDI_SALAH' => 401,
+        'USERNAME_DIPAKAI' => 409,
+        'EMAIL_DIPAKAI' => 409,
         'TERLALU_SERING' => 429,
         'GALAT_SERVER' => 500,
         'SUMBER_BELUM_TERSEDIA' => 503,
@@ -42,7 +45,7 @@ final class KodeGalat
 
     public const TEKS = [
         'VALIDASI' => 'Ada isian yang belum benar',
-        'BELUM_MASUK' => 'Masuk dulu dengan nomor HP',
+        'BELUM_MASUK' => 'Masuk dulu ke akunmu',
         'TIDAK_DIIZINKAN' => 'Akunmu tidak bisa membuka bagian ini',
         'TIDAK_DITEMUKAN' => 'Data ini tidak ditemukan',
         'BENTROK' => 'Data ini sudah berubah. Muat ulang lalu coba lagi',
@@ -54,9 +57,12 @@ final class KodeGalat
         'WILAYAH_WAJIB' => 'Isi desa lahanmu dulu',
         'WILAYAH_BELUM_TERSEDIA' => 'Desa ini belum tersedia di pilot Tani Muda. Pilih desa lain',
         'PRIVASI_WAJIB' => 'Centang persetujuan kebijakan privasi dulu',
-        'OTP_SALAH' => 'Kode salah. Periksa SMS lalu coba lagi',
+        'OTP_SALAH' => 'Kode salah. Periksa email lalu coba lagi',
         'OTP_KEDALUWARSA' => 'Kode sudah kedaluwarsa. Minta kode baru',
         'OTP_TERKUNCI' => 'Terlalu banyak percobaan. Minta kode baru',
+        'SANDI_SALAH' => 'Username, email, atau sandi salah',
+        'USERNAME_DIPAKAI' => 'Username ini sudah dipakai. Coba yang lain',
+        'EMAIL_DIPAKAI' => 'Email ini sudah terdaftar. Masuk atau pakai Lupa sandi',
         'NOMOR_SUDAH_DIPAKAI' => 'Nomor ini sudah dipakai akun lain',
         'NOMOR_SAMA' => 'Ini nomormu sekarang. Isi nomor yang baru',
         'FOTO_WAJIB' => 'Ambil foto hasil panen dulu',
@@ -118,6 +124,10 @@ final class KodeGalat
         'RATING_TIDAK_VALID' => 'Pilih nilai 1 sampai 5 bintang dulu',
         'JADWAL_TERLALU_DEKAT' => 'Panenmu belum sempat untuk jadwal kirim pesanan ini. Cari pesanan lain yang mulai kirimnya lebih lama',
         'NOMOR_HP_TIDAK_VALID' => 'Nomor HP belum benar. Contoh: 0812 3456 7890',
+        'USERNAME_TIDAK_VALID' => 'Username 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau strip',
+        'EMAIL_TIDAK_VALID' => 'Email belum benar. Contoh: nama@gmail.com',
+        'SANDI_TERLALU_PENDEK' => 'Sandi minimal 8 karakter',
+        'SANDI_TIDAK_SAMA' => 'Sandi dan ulangi sandi belum sama',
     ];
 
     public static function status(string $kode): int

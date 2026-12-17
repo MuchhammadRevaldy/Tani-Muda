@@ -45,8 +45,12 @@ Route::get('/publik/contoh', [ResepController::class, 'contohPublik']);
 
 // ---------------------------------------------------------------- masuk (3.1), tanpa sesi
 Route::middleware('throttle:30,1')->group(function () {
-    Route::post('/auth/otp/kirim', [AuthController::class, 'kirim']);
+    Route::post('/auth/daftar', [AuthController::class, 'daftar']);
+    Route::post('/auth/masuk', [AuthController::class, 'masuk']);
+    Route::post('/auth/otp/kirim', [AuthController::class, 'kirimUlang']);
     Route::post('/auth/otp/verifikasi', [AuthController::class, 'verifikasi']);
+    Route::post('/auth/sandi/lupa', [AuthController::class, 'lupaSandi']);
+    Route::post('/auth/sandi/atur-ulang', [AuthController::class, 'aturUlangSandi']);
 });
 
 // ---------------------------------------------------------------- wajib masuk

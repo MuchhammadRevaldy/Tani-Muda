@@ -4,6 +4,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\DataContohSeeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 /* Perintah demo:atur-ulang (D-47, D-57). */
 
@@ -31,20 +32,28 @@ it('ditolak di luar lingkungan lokal', function () {
 it('menghapus pengguna yang mendaftar setelah seeder dan mengosongkan batas laju OTP ([AG-11])', function () {
     DataContohSeeder::isi(CarbonImmutable::now());
     $this->withHeaders(['Origin' => 'http://localhost:5173', 'Referer' => 'http://localhost:5173/']);
-    $this->postJson('/api/v1/auth/otp/kirim', ['nomor_hp' => '0857 0000 1001'])->assertOk();
-    $kode = Cache::get('otp-log:+6285700001001');
-    $this->postJson('/api/v1/auth/otp/verifikasi', ['nomor_hp' => '0857 0000 1001', 'kode' => $kode, 'setuju_privasi' => true])->assertOk();
+    $daftar = ['username' => 'rina.tani', 'email' => 'rina@contoh.id', 'nomor_hp' => '0857 0000 1001', 'sandi' => 'rahasia-123', 'setuju_privasi' => true];
+    $this->postJson('/api/v1/auth/daftar', $daftar)->assertOk();
+    $kode = Cache::get('otp-log:masuk:rina@contoh.id');
+    $this->postJson('/api/v1/auth/otp/verifikasi', ['email' => 'rina@contoh.id', 'kode' => $kode])->assertOk();
     $this->putJson('/api/v1/akun/peran', ['peran' => 'petani', 'nama' => 'Rina', 'wilayah_id' => '33.10.16.2013'])->assertOk();
-    $this->postJson('/api/v1/auth/otp/kirim', ['nomor_hp' => '0857 0000 1001'])->assertStatus(429);
     foreach (range(1, 30) as $i) {
-        $this->postJson('/api/v1/auth/otp/kirim', ['nomor_hp' => '0857 0000 '.str_pad((string) $i, 4, '0', STR_PAD_LEFT)]);
+        $this->postJson('/api/v1/auth/sandi/lupa', ['email' => "uji{$i}@contoh.id"]);
     }
-    $this->postJson('/api/v1/auth/otp/kirim', ['nomor_hp' => '0857 0000 2001'])->assertStatus(429);
+    $this->postJson('/api/v1/auth/sandi/lupa', ['email' => 'rina@contoh.id'])->assertStatus(429);
 
     $this->artisan('demo:atur-ulang')->assertSuccessful();
 
     expect(DB::table('pengguna')->where('nomor_hp', '+6285700001001')->exists())->toBeFalse()
         ->and(DB::table('kode_otp')->count())->toBe(0);
-    // Nomor yang sama bisa langsung dipakai lagi: jeda 60 detik dan throttle per IP kosong.
-    $this->postJson('/api/v1/auth/otp/kirim', ['nomor_hp' => '0857 0000 1001'])->assertOk();
+    // Akun yang sama bisa langsung didaftarkan lagi: throttle per IP kosong.
+    $this->postJson('/api/v1/auth/daftar', $daftar)->assertOk();
+});
+
+it('akun data contoh memakai sandi demo; hanya pengguna uji yang bertanda akun uji', function () {
+    config(['services.akun_demo.sandi' => 'sandi-lomba-2026']);
+    DataContohSeeder::isi(CarbonImmutable::now());
+    $uji = array_column(DataContohSeeder::bacaBerkas('pengguna')['pengguna_uji'], 'pengguna_id');
+    expect(DB::table('pengguna')->where('akun_uji', true)->pluck('id')->sort()->values()->all())->toBe(collect($uji)->sort()->values()->all())
+        ->and(Hash::check('sandi-lomba-2026', (string) DB::table('pengguna')->where('id', 'pembeli-kafe')->value('sandi')))->toBeTrue();
 });

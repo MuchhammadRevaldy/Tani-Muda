@@ -8,7 +8,7 @@ import { teksUmum } from './umum';
 
 export const teksGalatKhususApi: Record<KodeGalatKhususApi, string> = {
   VALIDASI: 'Ada isian yang belum benar',
-  BELUM_MASUK: 'Masuk dulu dengan nomor HP',
+  BELUM_MASUK: 'Masuk dulu ke akunmu',
   TIDAK_DIIZINKAN: 'Akunmu tidak bisa membuka bagian ini',
   TIDAK_DITEMUKAN: 'Data ini tidak ditemukan',
   BENTROK: 'Data ini sudah berubah. Muat ulang lalu coba lagi',

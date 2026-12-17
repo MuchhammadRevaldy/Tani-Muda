@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Console\Commands\AturUlangDemo;
+use App\Domain\Otp\LayananOtp;
 use App\Domain\Otp\PengirimOtpLog;
 use App\Domain\Pengingat\LayananPengingat;
 use App\Http\Bentuk\BentukAkun;
 use App\Http\Controllers\Controller;
 use App\Http\Respons;
 use App\Models\Pengguna;
+use App\Support\AkunMasuk;
 use App\Support\NomorHp;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DataContohSeeder;
@@ -48,12 +50,24 @@ class DemoController extends Controller
         return Respons::data(BentukAkun::dari($pengguna));
     }
 
-    /** GET /demo/kode-otp?nomor_hp= */
+    /**
+     * GET /demo/kode-otp?tujuan=: email (kode masuk atau daftar), "sandi:{email}" (atur ulang sandi),
+     * atau nomor HP (ganti nomor).
+     */
     public function kodeOtp(Request $request): JsonResponse
     {
-        $nomorHp = NomorHp::normalisasi((string) $request->query('nomor_hp'));
+        $tujuan = trim((string) $request->query('tujuan', (string) $request->query('nomor_hp')));
+        if (str_starts_with($tujuan, 'sandi:')) {
+            $email = AkunMasuk::email(substr($tujuan, 6));
+            $kunci = $email === null ? null : LayananOtp::kunciSandi($email);
+        } elseif (str_contains($tujuan, '@')) {
+            $email = AkunMasuk::email($tujuan);
+            $kunci = $email === null ? null : LayananOtp::kunciMasuk($email);
+        } else {
+            $kunci = NomorHp::normalisasi($tujuan);
+        }
 
-        return Respons::data(['kode' => $nomorHp === null ? null : PengirimOtpLog::kodeTerakhir($nomorHp)]);
+        return Respons::data(['kode' => $kunci === null ? null : PengirimOtpLog::kodeTerakhir($kunci)]);
     }
 
     /** POST /demo/atur-ulang: data contoh dengan waktu relatif saat ini (D-47); sesi diakhiri. */

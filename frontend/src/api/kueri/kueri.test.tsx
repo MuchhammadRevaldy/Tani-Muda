@@ -68,7 +68,7 @@ describe('hook kueri dengan klien yang disuntikkan', () => {
       referensi: {
         komoditas: vi
           .fn()
-          .mockRejectedValue(new GalatApi('BELUM_MASUK', 'Masuk dulu dengan nomor HP')),
+          .mockRejectedValue(new GalatApi('BELUM_MASUK', 'Masuk dulu ke akunmu')),
       },
     } as unknown as KlienApi;
     render(
@@ -76,7 +76,7 @@ describe('hook kueri dengan klien yang disuntikkan', () => {
         <DaftarKomoditas />
       </PenyediaKlienApi>,
     );
-    expect(await screen.findByRole('alert')).toHaveTextContent('Masuk dulu dengan nomor HP');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Masuk dulu ke akunmu');
     expect(klien.referensi.komoditas).toHaveBeenCalledTimes(1);
   });
 

@@ -101,7 +101,7 @@ Endpoint berhalaman ditandai **(berhalaman)** di bagian 3.
 
 - Aplikasi web memakai **cookie sesi Sanctum** (D-21). Klien memanggil `GET /sanctum/csrf-cookie` sebelum permintaan yang mengubah data, lalu mengirim cookie `XSRF-TOKEN` sebagai header `X-XSRF-TOKEN`.
 - Aplikasi React Native kelak memakai token Sanctum (`Authorization: Bearer`). Endpoint dan bentuk datanya sama.
-- Semua endpoint wajib masuk, kecuali: `POST /auth/otp/kirim`, `POST /auth/otp/verifikasi`, `GET /akun` (mengembalikan 401 bila belum masuk; klien menerjemahkannya menjadi `null`), `GET /konfigurasi`, `GET /publik/contoh` (D-44), dan `GET /kesehatan` (D-51).
+- Semua endpoint wajib masuk, kecuali: `POST /auth/daftar`, `POST /auth/masuk`, `POST /auth/otp/kirim`, `POST /auth/otp/verifikasi`, `POST /auth/sandi/lupa`, `POST /auth/sandi/atur-ulang`, `GET /akun` (mengembalikan 401 bila belum masuk; klien menerjemahkannya menjadi `null`), `GET /konfigurasi`, `GET /publik/contoh` (D-44), dan `GET /kesehatan` (D-51).
 
 ### 1.7 Kunci idempoten
 
@@ -126,7 +126,10 @@ Kolom bertanda † adalah tambahan di luar Model Data PRD; dasar keputusannya di
 | Kolom | Tipe | Keterangan |
 | --- | --- | --- |
 | `id` | string | |
-| `nomor_hp` | string | ternormalisasi `+62…` (`frontend/src/lib/nomor-hp.ts`) |
+| `username`† | string | unik, 3–30 karakter huruf kecil, angka, `.`, `_`, `-` (`frontend/src/lib/akun-masuk.ts`) |
+| `email`† | string | unik, huruf kecil; tujuan kode OTP masuk dan atur ulang sandi |
+| `email_terverifikasi_pada`† | waktu \| null | diisi saat kode OTP email pertama cocok |
+| `nomor_hp` | string | ternormalisasi `+62…` (`frontend/src/lib/nomor-hp.ts`); untuk kontak |
 | `nama` | string \| null | null sampai memilih peran |
 | `peran` | `petani` \| `pembeli` \| `mentor` \| `admin` \| null | admin tidak bisa dipilih sendiri |
 | `wilayah_id` | string \| null | desa; wajib untuk petani |
@@ -143,7 +146,7 @@ Kolom bertanda † adalah tambahan di luar Model Data PRD; dasar keputusannya di
 | `lokasi_diperbarui_pada`† | waktu \| null | D-64, F-08 |
 | `dibuat_pada` | waktu | |
 
-Tidak ada kolom kata sandi atau nama pengguna (D-04).
+Kolom server saja, tidak pernah ada di respons: `sandi` (hash bcrypt) dan `akun_uji` (akun data contoh yang masuk tanpa OTP). Masuk dengan username atau email dan sandi lalu kode OTP email menggantikan masuk dengan nomor HP saja (D-04 diperbarui 2026-12-18).
 
 **`Akun`** = `{ pengguna: Pengguna, profil_pembeli: ProfilPembeli | null }`.
 
@@ -595,8 +598,12 @@ Peran: P = petani, B = pembeli, M = mentor, A = admin, semua = semua pengguna ma
 
 | Metode dan jalur | Peran | Masukan → respons | Galat khusus | Klien |
 | --- | --- | --- | --- | --- |
-| `POST /auth/otp/kirim` | publik | `{ nomor_hp }` → `{ nomor_hp, kirim_ulang_dalam_detik, kedaluwarsa_dalam_detik }`; **kode tidak pernah ada di respons** | `NOMOR_HP_TIDAK_VALID`, `TERLALU_SERING` (60 detik, 5/jam) | `akun.kirimOtp` |
-| `POST /auth/otp/verifikasi` | publik | `{ nomor_hp, kode, setuju_privasi? }` → `{ akun, pengguna_baru }`; pengguna baru wajib `setuju_privasi: true` | `VALIDASI` (`setuju_privasi`), `OTP_SALAH`, `OTP_KEDALUWARSA` (5 menit), `OTP_TERKUNCI` (5 percobaan) | `akun.verifikasiOtp` |
+| `POST /auth/daftar` | publik | `{ username, email, nomor_hp, sandi, setuju_privasi }` → `TantanganOtp` `{ email, kirim_ulang_dalam_detik, kedaluwarsa_dalam_detik }`; akun dibuat, kode ke email, masuk tertunda dicatat di sesi; **kode tidak pernah ada di respons** | `VALIDASI` (`USERNAME_TIDAK_VALID`, `EMAIL_TIDAK_VALID`, `NOMOR_HP_TIDAK_VALID`, `SANDI_TERLALU_PENDEK` 8–72, `PRIVASI_WAJIB`), `USERNAME_DIPAKAI`, `EMAIL_DIPAKAI`, `NOMOR_SUDAH_DIPAKAI` | `akun.daftar` |
+| `POST /auth/masuk` | publik | `{ identitas, sandi }` (identitas berisi `@` = email, selain itu username) → `{ perlu_otp: true, tantangan: TantanganOtp }`, atau untuk akun uji `{ perlu_otp: false, akun, pengguna_baru }` | `SANDI_SALAH` (401, tanpa membedakan identitas tidak ada), `TERLALU_SERING` (5 sandi salah per identitas per 15 menit) | `akun.masuk` |
+| `POST /auth/otp/kirim` | publik | `{ email }` → `TantanganOtp`; hanya untuk masuk tertunda di sesi ini | `OTP_KEDALUWARSA` (tidak ada masuk tertunda), `TERLALU_SERING` (60 detik selama kode terakhir belum dipakai, 5/jam) | `akun.kirimUlangOtp` |
+| `POST /auth/otp/verifikasi` | publik | `{ email, kode }` → `{ akun, pengguna_baru }`; hanya untuk masuk tertunda di sesi ini (10 menit), email ditandai terverifikasi | `OTP_SALAH`, `OTP_KEDALUWARSA` (5 menit, atau tidak ada masuk tertunda), `OTP_TERKUNCI` (5 percobaan) | `akun.verifikasiOtp` |
+| `POST /auth/sandi/lupa` | publik | `{ email }` → `TantanganOtp`; jawaban sama walau email tidak terdaftar | `VALIDASI` (`EMAIL_TIDAK_VALID`), `TERLALU_SERING` | `akun.lupaSandi` |
+| `POST /auth/sandi/atur-ulang` | publik | `{ email, kode, sandi_baru }` → 204; kode dari `sandi/lupa` (terpisah dari kode masuk), semua sesi pengguna itu diakhiri | `VALIDASI` (`sandi_baru`), `OTP_SALAH`, `OTP_KEDALUWARSA`, `OTP_TERKUNCI` | `akun.aturUlangSandi` |
 | `POST /auth/keluar` | semua | → 204 | | `akun.keluar` |
 | `GET /akun` | semua | → `Akun` (401 bila belum masuk) | | `akun.ambil` |
 | `PUT /akun/peran` | semua, peran kosong | `{ peran, nama, wilayah_id? }` → `Akun` | `WILAYAH_WAJIB` (petani), `WILAYAH_BELUM_TERSEDIA` (petani), `STATUS_TIDAK_SESUAI` (sudah berperan) | `akun.pilihPeran` |
@@ -755,7 +762,7 @@ Rute ini **hanya didaftarkan saat `APP_ENV=local`**; di lingkungan lain jawabann
 | --- | --- | --- | --- |
 | `GET /demo/pengguna` | publik (lokal) | → `{ id, nama, peran, keterangan }[]` pengguna uji data contoh | `penggunaUji` |
 | `POST /demo/masuk` | publik (lokal) | `{ pengguna_id }` → `Akun`; membuka sesi seperti verifikasi OTP | `masukSebagai` |
-| `GET /demo/kode-otp?nomor_hp=` | publik (lokal) | → `{ kode: string \| null }`, kode terakhir yang dikirim driver log | `kodeUji` |
+| `GET /demo/kode-otp?tujuan=` | publik (lokal) | → `{ kode: string \| null }`, kode terakhir yang dikirim driver log; `tujuan` = email (kode masuk), `sandi:{email}` (atur ulang sandi), atau nomor HP (ganti nomor) | `kodeUji`, `kodeUjiSandi` |
 | `POST /demo/atur-ulang` | publik (lokal) | → 204; sama dengan `php artisan demo:atur-ulang` (data contoh dengan waktu relatif saat ini, D-47), lalu sesi diakhiri | `aturUlang` |
 
 ### 3.14 Fitur Tambahan (F-04 Deteksi Penyakit, F-05 Chatbot, F-06 Cuaca)†
@@ -815,7 +822,7 @@ Rute ini **hanya didaftarkan saat `APP_ENV=local`**; di lingkungan lain jawabann
 | T4.29 Panel admin | `GET /admin/pembeli`, `POST /admin/pembeli/{id}/verifikasi`, `GET /admin/sengketa`, `POST /admin/sengketa/{id}/putuskan`, `GET /admin/petani/{id}`, `POST /admin/petani/{id}/catatan`, `POST /admin/petani/{id}/status` |
 | T4.30–T4.31 Belajar, pemutar modul | `GET /modul`, `GET /modul/{id}`, `POST /modul/{id}/selesai` |
 | T4.32 Halaman depan | `GET /konfigurasi`, `GET /publik/contoh` |
-| T4.33 Masuk | `POST /auth/otp/kirim`, `POST /auth/otp/verifikasi` |
+| T4.33 Masuk | `POST /auth/masuk`, `POST /auth/daftar`, `POST /auth/otp/kirim`, `POST /auth/otp/verifikasi`, `POST /auth/sandi/lupa`, `POST /auth/sandi/atur-ulang` |
 | T4.34 Pilih peran dan desa | `GET /wilayah`, `PUT /akun/peran` |
 | T4.35–T4.36 Profil | `GET /akun`, `PATCH /akun`, `GET /akun/catatan`, `GET /pengguna/{id}/rating`, `GET /lahan`, `GET /siklus`, `GET /kiriman/saya`, `GET /siklus/{id}/pengingat`, `GET /wilayah`, `POST /berkas`, `POST /akun/nomor-hp/otp`, `PUT /akun/nomor-hp`, `POST /auth/keluar` |
 | T4.37 Halaman statis | `GET /konfigurasi` |

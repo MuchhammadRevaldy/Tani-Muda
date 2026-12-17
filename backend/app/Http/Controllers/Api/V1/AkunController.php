@@ -277,7 +277,8 @@ class AkunController extends Controller
         $nomorHp = NomorHp::wajib($request->input('nomor_hp'));
         $this->periksaNomorBaru($p, $nomorHp);
 
-        return Respons::data($otp->kirim($nomorHp));
+        // Tanpa SMS, kode ganti nomor dikirim ke email akun saat OTP_DRIVER=email.
+        return Respons::data(['nomor_hp' => $nomorHp] + $otp->kirim($nomorHp, $p->email));
     }
 
     /** PUT /akun/nomor-hp: semua sesi lain pengguna ini diakhiri (D-45). */

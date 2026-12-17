@@ -43,7 +43,7 @@ it('pesan validasi berbahasa Indonesia', function () {
 
 it('401 BELUM_MASUK tanpa sesi', function () {
     $this->getJson('/api/v1/uji/masuk')->assertStatus(401)->assertExactJson(['galat' => [
-        'kode' => 'BELUM_MASUK', 'pesan' => 'Masuk dulu dengan nomor HP',
+        'kode' => 'BELUM_MASUK', 'pesan' => 'Masuk dulu ke akunmu',
     ]]);
 });
 

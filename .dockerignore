@@ -1,0 +1,18 @@
+# Build backend Railway (backend/Dockerfile) hanya butuh backend/ dan shared/.
+frontend
+design
+docs
+video
+scratch
+scripts
+node_modules
+**/node_modules
+.git
+backend/vendor
+backend/.env
+backend/.phpunit.cache
+backend/storage/logs/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php

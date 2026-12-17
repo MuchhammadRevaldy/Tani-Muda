@@ -11,26 +11,26 @@ use Illuminate\Support\Facades\Log;
  */
 final class PengirimOtpLog implements PengirimOtp
 {
-    public function kirim(string $nomorHp, string $kode): void
+    public function kirim(string $tujuan, string $kode, ?string $emailPenerima = null): void
     {
-        Log::info("Kode OTP untuk {$nomorHp}: {$kode}");
-        Cache::put(self::kunciCache($nomorHp), $kode, now()->addSeconds(LayananOtp::KEDALUWARSA_DETIK));
+        Log::info("Kode OTP untuk {$tujuan}: {$kode}");
+        Cache::put(self::kunciCache($tujuan), $kode, now()->addSeconds(LayananOtp::KEDALUWARSA_DETIK));
     }
 
-    public static function kodeTerakhir(string $nomorHp): ?string
+    public static function kodeTerakhir(string $tujuan): ?string
     {
-        $kode = Cache::get(self::kunciCache($nomorHp));
+        $kode = Cache::get(self::kunciCache($tujuan));
 
         return is_string($kode) ? $kode : null;
     }
 
-    public static function lupakan(string $nomorHp): void
+    public static function lupakan(string $tujuan): void
     {
-        Cache::forget(self::kunciCache($nomorHp));
+        Cache::forget(self::kunciCache($tujuan));
     }
 
-    private static function kunciCache(string $nomorHp): string
+    private static function kunciCache(string $tujuan): string
     {
-        return "otp-log:{$nomorHp}";
+        return "otp-log:{$tujuan}";
     }
 }

@@ -6,6 +6,7 @@ use App\Support\TanggalRelatif;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 /**
@@ -93,8 +94,26 @@ class DataContohSeeder extends Seeder
                     $baris = array_map(fn ($b, $i) => $b + ['urutan' => $i + 1], $baris, array_keys($baris));
                 }
                 self::sisipkan($tabel, $baris);
+                if ($tabel === 'pengguna') {
+                    self::isiSandiDemo($berkas['pengguna']['pengguna_uji'] ?? []);
+                }
             }
         });
+    }
+
+    /**
+     * Semua akun data contoh memakai sandi demo (SANDI_AKUN_DEMO, di-hash sekali); akun di daftar
+     * pengguna uji ditandai `akun_uji` supaya langsung masuk tanpa OTP email.
+     *
+     * @param  list<array{pengguna_id: string}>  $uji
+     */
+    private static function isiSandiDemo(array $uji): void
+    {
+        DB::table('pengguna')->update([
+            'sandi' => Hash::make((string) config('services.akun_demo.sandi')),
+            'akun_uji' => false,
+        ]);
+        DB::table('pengguna')->whereIn('id', array_column($uji, 'pengguna_id'))->update(['akun_uji' => true]);
     }
 
     /** @return array<mixed> */

@@ -6,6 +6,7 @@ use App\Domain\AI\DriverOpenAI;
 use App\Domain\AI\DriverTiruan;
 use App\Domain\AI\PenyediaAI;
 use App\Domain\Otp\PengirimOtp;
+use App\Domain\Otp\PengirimOtpEmail;
 use App\Domain\Otp\PengirimOtpLog;
 use App\Domain\Pembayaran\PembayaranTiruan;
 use App\Domain\Pembayaran\PenyediaPembayaran;
@@ -28,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PengirimPush::class, PengirimWebPush::class);
 
         // Pengirim OTP (arsitektur-backend.md bagian 5). Driver log hanya boleh di lingkungan lokal:
-        // kode tertulis di log dan terbaca lewat /demo/kode-otp.
+        // kode tertulis di log dan terbaca lewat /demo/kode-otp. Driver email untuk produksi.
         $this->app->bind(PengirimOtp::class, function () {
             $driver = config('services.otp.driver');
             if ($driver === 'log') {
@@ -37,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 return new PengirimOtpLog;
+            }
+            if ($driver === 'email') {
+                return new PengirimOtpEmail;
             }
             throw new RuntimeException("OTP_DRIVER tidak dikenal: {$driver}");
         });
