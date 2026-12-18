@@ -112,6 +112,40 @@ export const teksPanel = {
       dinonaktifkan_sementara: 'Petani tetap bisa melihat pesanan tetapi tidak bisa mengambilnya.',
     },
     statusTersimpan: (status: string) => `Status akun sekarang: ${status}.`,
+    alasanNonaktifJudul: 'Alasan dinonaktifkan',
+    nonaktifkanJudul: (nama: string) => `Nonaktifkan ${nama}?`,
+    nonaktifkanKet:
+      'Alasan ditampilkan ke petani di aplikasinya. Petani bisa mengajukan pemulihan akun ke admin.',
+    alasanNonaktif: 'Alasan menonaktifkan',
+    isiAlasanNonaktif: 'Isi alasan menonaktifkan akun',
+    nonaktifkanKirim: 'Nonaktifkan akun',
+
+    pemulihanJudul: 'Permintaan pemulihan akun',
+    pemulihanKet: 'Akun yang dinonaktifkan meminta diaktifkan kembali.',
+    pemulihanKosong: 'Tidak ada permintaan pemulihan yang menunggu.',
+    pemulihanProses: 'Proses',
+    pemulihanPesan: 'Pesan petani',
+    pemulihanDiajukan: (tanggal: string) => `Diajukan ${tanggal}`,
+    pemulihanStatus: {
+      menunggu: 'Menunggu keputusan',
+      disetujui: 'Disetujui, akun aktif kembali',
+      ditolak: 'Ditolak',
+    },
+    pemulihanSetujui: 'Setujui dan aktifkan',
+    pemulihanTolak: 'Tolak',
+    pemulihanTolakJudul: (nama: string) => `Tolak pemulihan ${nama}?`,
+    pemulihanTolakKet: 'Catatan ini dibaca petani supaya ia tahu apa yang perlu diperbaiki.',
+    pemulihanCatatan: 'Catatan untuk petani',
+    isiCatatanPemulihan: 'Isi catatan untuk petani',
+    pemulihanTolakKirim: 'Tolak permintaan',
+    pemulihanDisetujui: (nama: string) => `${nama} aktif kembali.`,
+    pemulihanDitolak: (nama: string) => `Permintaan ${nama} ditolak.`,
+    pemulihanCatatanAdmin: (catatan: string) => `Catatan admin: ${catatan}`,
+    bukaPetani: (nama: string) => `Buka ${nama}`,
+
+    permintaanResepJudul: 'Permintaan resep',
+    permintaanResepKet:
+      'Tanaman yang diminta petani lewat "Minta resep ini", terbanyak di atas. Teruskan ke penyuluh untuk dibuatkan resep.',
   },
 
   // ---- mentor

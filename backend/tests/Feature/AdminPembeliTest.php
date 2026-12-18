@@ -17,10 +17,11 @@ function masukSebagaiAdminUji(string $id): void
 }
 
 it('admin melihat pembeli menunggu, menolak tanpa alasan ditolak, lalu memverifikasi; pembeli bisa memasang pesanan', function () {
-    $menunggu = DB::table('profil_pembeli')->where('status_verifikasi', 'menunggu')->value('pengguna_id');
+    $semua = DB::table('profil_pembeli')->where('status_verifikasi', 'menunggu')->orderBy('pengguna_id')->pluck('pengguna_id')->all();
+    $menunggu = 'pembeli-baru';
     masukSebagaiAdminUji('admin-tani');
     $daftar = $this->getJson('/api/v1/admin/pembeli?status=menunggu')->assertOk()->json('data');
-    expect(array_column($daftar, 'pengguna_id'))->toBe([$menunggu])
+    expect(array_column($daftar, 'pengguna_id'))->toBe($semua)->toContain($menunggu)
         ->and($daftar[0])->toHaveKeys(['nama', 'nomor_hp', 'nama_usaha', 'status_verifikasi'])->not->toHaveKey('dibuat_pada');
 
     $this->postJson("/api/v1/admin/pembeli/{$menunggu}/verifikasi", ['keputusan' => 'ditolak'])
@@ -29,7 +30,7 @@ it('admin melihat pembeli menunggu, menolak tanpa alasan ditolak, lalu memverifi
     $this->postJson('/api/v1/admin/pembeli/tidak-ada/verifikasi', ['keputusan' => 'terverifikasi'])->assertStatus(404);
     $this->postJson("/api/v1/admin/pembeli/{$menunggu}/verifikasi", ['keputusan' => 'terverifikasi'])
         ->assertOk()->assertJsonPath('data.status_verifikasi', 'terverifikasi')->assertJsonPath('data.alasan_ditolak', null);
-    $this->getJson('/api/v1/admin/pembeli?status=menunggu')->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/admin/pembeli?status=menunggu')->assertOk()->assertJsonCount(count($semua) - 1, 'data');
 
     masukSebagaiAdminUji($menunggu);
     $this->postJson('/api/v1/pembeli/pesanan', ['jenis' => 'rutin', 'komoditas_id' => 'sawi', 'jumlah_per_kiriman_kg' => 5, 'frekuensi_hari' => 7,

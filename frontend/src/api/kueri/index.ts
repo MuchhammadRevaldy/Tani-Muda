@@ -13,6 +13,10 @@ export { kunciIdempotenBaru } from './bantu';
 export const useAkun = () => q(kk('akun', 'saya'), (k) => k.akun.ambil());
 export const useCatatanSaya = (aktif = true) =>
   q(kk('akun', 'catatan'), (k) => k.akun.catatanSaya(), aktif);
+export const usePemulihanSaya = (aktif = true) =>
+  q(kk('akun', 'pemulihan'), (k) => k.akun.pemulihanSaya(), aktif);
+export const useAjukanPemulihan = () =>
+  m((k, x: { pesan: string }) => k.akun.ajukanPemulihan(x), ['akun']);
 export const useLevelPengguna = (aktif = true) =>
   q(kk('akun', 'level'), (k) => k.akun.level(), aktif);
 export const useDaftar = () => m((k, x: T.DaftarMasukan) => k.akun.daftar(x), []);
@@ -326,6 +330,13 @@ export const useUbahStatusPetani = () =>
   m(
     (k, x: { petaniId: string } & T.UbahStatusPetaniMasukan) =>
       k.admin.ubahStatusPetani(x.petaniId, x),
+    ['admin'],
+  );
+export const usePemulihanMenunggu = () =>
+  q(kk('admin', 'pemulihan'), (k) => k.admin.pemulihanMenunggu());
+export const usePutuskanPemulihan = () =>
+  m(
+    (k, x: { id: string } & T.PutuskanPemulihanMasukan) => k.admin.putuskanPemulihan(x.id, x),
     ['admin'],
   );
 export const useResepMentor = () => q(kk('mentor', 'resep'), (k) => k.mentor.daftarResep());

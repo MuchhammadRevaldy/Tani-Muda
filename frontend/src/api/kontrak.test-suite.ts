@@ -1738,8 +1738,12 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
     describe('admin', () => {
       beforeEach(() => masuk('admin-tani'));
       it('verifikasi pembeli', async () => {
-        expect((await K.admin.pembeliMenunggu()).map((p) => p.nama_usaha)).toEqual([
+        const usaha = async () => (await K.admin.pembeliMenunggu()).map((p) => p.nama_usaha).sort();
+        expect(await usaha()).toEqual([
           'Kedai Sayur Pagi',
+          'Resto Lesehan Hadi',
+          'Sinta Catering Sehat',
+          'Warung Makan Pak Tono',
         ]);
         await harapGalat(
           K.admin.verifikasiPembeli('pembeli-baru', { keputusan: 'ditolak' }),
@@ -1751,7 +1755,50 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
           (await K.admin.verifikasiPembeli('pembeli-baru', { keputusan: 'terverifikasi' }))
             .status_verifikasi,
         ).toBe('terverifikasi');
-        expect(await K.admin.pembeliMenunggu()).toEqual([]);
+        expect(await usaha()).not.toContain('Kedai Sayur Pagi');
+      });
+      it('pemulihan akun: alasan nonaktif, tolak dengan catatan, ajukan lagi, setujui', async () => {
+        await harapGalat(
+          K.admin.ubahStatusPetani('petani-arif', { status_akun: 'dinonaktifkan_sementara' }),
+          'VALIDASI',
+          422,
+          'alasan',
+        );
+        const menunggu = await K.admin.pemulihanMenunggu();
+        expect(menunggu.map((x) => x.pengguna_id)).toEqual(['petani-budi']);
+        expect(menunggu[0]?.alasan_nonaktif).toBeTruthy();
+        const id = menunggu[0]!.id;
+        await harapGalat(
+          K.admin.putuskanPemulihan(id, { keputusan: 'ditolak' }),
+          'VALIDASI',
+          422,
+          'catatan',
+        );
+        expect(
+          (await K.admin.putuskanPemulihan(id, { keputusan: 'ditolak', catatan: 'Lengkapi dulu.' }))
+            .status,
+        ).toBe('ditolak');
+
+        await masuk('petani-budi');
+        expect(await K.akun.pemulihanSaya()).toMatchObject({
+          status: 'ditolak',
+          catatan_admin: 'Lengkapi dulu.',
+        });
+        await harapGalat(K.akun.ajukanPemulihan({ pesan: 'pendek' }), 'VALIDASI', 422, 'pesan');
+        const baru = await K.akun.ajukanPemulihan({ pesan: 'Jadwal panen sudah saya lengkapi.' });
+        expect(baru.status).toBe('menunggu');
+        await harapGalat(
+          K.akun.ajukanPemulihan({ pesan: 'Mohon segera diaktifkan kembali.' }),
+          'STATUS_TIDAK_SESUAI',
+          409,
+        );
+
+        await masuk('admin-tani');
+        expect((await K.admin.petani('petani-budi')).pemulihan?.id).toBe(baru.id);
+        await K.admin.putuskanPemulihan(baru.id, { keputusan: 'disetujui' });
+        const budi = (await K.admin.petani('petani-budi')).pengguna;
+        expect(budi.status_akun).toBe('aktif');
+        expect(budi.alasan_nonaktif ?? null).toBeNull();
       });
       it('putus sengketa: cairkan ke petani melunasi bagian yang ditolak', async () => {
         const s = await K.admin.sengketa({ status: 'terbuka' });

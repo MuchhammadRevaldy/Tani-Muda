@@ -49,6 +49,7 @@ class DataContohSeeder extends Seeder
         ['pesanan', 'rating', 'rating'],
         ['pesanan', 'sengketa', 'sengketa'],
         ['pengguna', 'catatan_petani', 'catatan_petani'],
+        ['pengguna', 'permintaan_pemulihan', 'permintaan_pemulihan'],
         ['pesanan', 'permintaan_resep', 'permintaan_resep'],
         ['stok', 'stok', 'stok'],
         ['chat', 'percakapan', 'percakapan'],

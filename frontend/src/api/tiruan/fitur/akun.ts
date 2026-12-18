@@ -18,9 +18,17 @@ import { jarakKm } from '../../../lib/jarak';
 import { zonaSah, ZONA_BAWAAN } from '../../../lib/zona-waktu';
 import type { KlienAkun, KlienBerkas, KlienNotifikasi, KlienWilayah } from '../../klien';
 import type { KodeGalatApi } from '../../galat';
-import type { Akun, Pengguna, TantanganOtp } from '../../tipe';
+import type { Akun, Pengguna, PermintaanPemulihan, TantanganOtp } from '../../tipe';
 import type { Konteks } from '../konteks';
 import { perbaruiLokasiTiruan } from './peta';
+
+/**
+ * Tabel permintaan pemulihan akun. Data tersimpan dari versi lama belum punya tabel ini, jadi
+ * dibuat kosong saat pertama dipakai.
+ */
+export function daftarPemulihan(k: Konteks): PermintaanPemulihan[] {
+  return (k.db.pengguna.permintaan_pemulihan ??= []);
+}
 
 /**
  * Sandi semua akun data contoh di mode demo (tampil di halaman Akun demo). Pengguna yang daftar
@@ -289,6 +297,34 @@ export function buatKlienAkun(k: Konteks): KlienAkun {
     async catatanSaya() {
       const p = k.wajibPeran('petani');
       return k.salin(k.db.pengguna.catatan_petani.filter((c) => c.petani_id === p.id));
+    },
+
+    async pemulihanSaya() {
+      const p = k.penggunaMasuk();
+      const milik = daftarPemulihan(k).filter((x) => x.pengguna_id === p.id);
+      return milik.length ? k.salin(milik[milik.length - 1]!) : null;
+    },
+
+    async ajukanPemulihan(m) {
+      const p = k.penggunaMasuk();
+      const pesan = (m.pesan ?? '').trim();
+      if (pesan.length < 10 || pesan.length > 500) k.validasi({ pesan: 'VALIDASI' });
+      if (p.status_akun !== 'dinonaktifkan_sementara') k.galat('STATUS_TIDAK_SESUAI');
+      const daftar = daftarPemulihan(k);
+      if (daftar.some((x) => x.pengguna_id === p.id && x.status === 'menunggu'))
+        k.galat('STATUS_TIDAK_SESUAI');
+      const x: PermintaanPemulihan = {
+        id: k.idBaru('pemulihan'),
+        pengguna_id: p.id,
+        pesan,
+        status: 'menunggu',
+        catatan_admin: null,
+        diproses_pada: null,
+        dibuat_pada: k.sekarangIso(),
+      };
+      daftar.push(x);
+      k.simpan();
+      return k.salin(x);
     },
 
     async simpanProfilPembeli(m) {

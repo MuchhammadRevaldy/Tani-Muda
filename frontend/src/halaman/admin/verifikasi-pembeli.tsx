@@ -1,7 +1,8 @@
 /**
  * Verifikasi pembeli (turunan, T4.29, PRD P0-02): pembeli baru menunggu pemeriksaan data usaha.
  * Admin menyetujui, atau menolak dengan alasan yang dikirim ke pembeli. Desktop saja, tabel
- * sederhana (D-07); di HP tabel bisa digeser di dalam wadahnya.
+ * sederhana (D-07); di HP tabel bisa digeser di dalam wadahnya. Halaman ini juga dashboard admin:
+ * di bawahnya ada ringkasan permintaan resep dari petani.
  */
 import { useState } from 'react';
 import { adalahGalatApi } from '../../api/galat';
@@ -18,6 +19,7 @@ import { teksPembeli } from '../../teks/pembeli';
 import { teksUmum } from '../../teks/umum';
 import { teksGagalMuat } from '../../teks/galat-api';
 import { Memuat } from '../memuat';
+import { TabelPermintaanResep } from '../mentor/permintaan-resep';
 import { KerangkaPanelSesi } from '../panel/kerangka-panel-sesi';
 
 const t = teksPanel.admin;
@@ -179,6 +181,15 @@ export function HalamanVerifikasiPembeli() {
         onTutup={() => setDitolak(null)}
         onSelesai={(nama) => setInfo(t.ditolak(nama))}
       />
+      <section aria-labelledby="judul-permintaan-resep" className="flex flex-col gap-3 pt-4">
+        <div>
+          <h2 id="judul-permintaan-resep" className="m-0 text-judul-bagian font-semibold">
+            {t.permintaanResepJudul}
+          </h2>
+          <p className="m-0 text-teks-pendukung">{t.permintaanResepKet}</p>
+        </div>
+        <TabelPermintaanResep label={t.permintaanResepJudul} />
+      </section>
     </KerangkaPanelSesi>
   );
 }

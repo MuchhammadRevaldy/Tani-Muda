@@ -2,7 +2,9 @@
 import type {
   CatatanPetani,
   JenisCatatanPetani,
+  Peran,
   Pengguna,
+  PermintaanPemulihan,
   ProfilPembeli,
   StatusAkun,
 } from './akun';
@@ -32,6 +34,23 @@ export interface PetaniRingkasAdmin {
 export interface PetaniUntukAdmin {
   pengguna: Pengguna;
   catatan: CatatanPetani[];
+  /** Permintaan pemulihan terakhir petani ini (menunggu atau sudah diputuskan), atau null. */
+  pemulihan?: PermintaanPemulihan | null;
+}
+
+/** Permintaan pemulihan di panel admin, dengan data akun peminta. */
+export interface PemulihanUntukAdmin extends PermintaanPemulihan {
+  nama: string | null;
+  username: string;
+  peran: Peran | null;
+  status_akun: StatusAkun;
+  alasan_nonaktif: string | null;
+}
+
+export interface PutuskanPemulihanMasukan {
+  keputusan: 'disetujui' | 'ditolak';
+  /** Wajib bila ditolak; dibaca pemilik akun. */
+  catatan?: string;
 }
 
 export interface RingkasanPermintaanResep {
@@ -78,6 +97,8 @@ export interface TulisCatatanMasukan {
 }
 export interface UbahStatusPetaniMasukan {
   status_akun: StatusAkun;
+  /** Wajib saat menonaktifkan (paling banyak 300 karakter); ditampilkan ke petani. */
+  alasan?: string;
 }
 export interface UnggahBerkasMasukan {
   nama: string;

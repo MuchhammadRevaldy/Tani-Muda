@@ -4,8 +4,15 @@ import { validasiResep, type KolomResep } from '../../../lib/validasi-resep';
 import type { KodeGalatApi } from '../../galat';
 import type { KlienAdmin, KlienMentor } from '../../klien';
 import { resepKeDomain } from '../../peta';
-import type { PembeliUntukAdmin, PetaniUntukAdmin, SengketaUntukAdmin } from '../../tipe';
+import type {
+  PembeliUntukAdmin,
+  PemulihanUntukAdmin,
+  PermintaanPemulihan,
+  PetaniUntukAdmin,
+  SengketaUntukAdmin,
+} from '../../tipe';
 import type { Konteks } from '../konteks';
+import { daftarPemulihan } from './akun';
 import { namaPengguna } from './bantu';
 
 export function buatKlienAdmin(k: Konteks): KlienAdmin {
@@ -32,9 +39,22 @@ export function buatKlienAdmin(k: Konteks): KlienAdmin {
       (x) => x.id === id,
       (x) => x.peran === 'petani',
     );
+    const pemulihan = daftarPemulihan(k).filter((x) => x.pengguna_id === id);
     return k.salin({
       pengguna: u,
       catatan: k.db.pengguna.catatan_petani.filter((c) => c.petani_id === id),
+      pemulihan: pemulihan[pemulihan.length - 1] ?? null,
+    });
+  };
+  const bentukPemulihan = (x: PermintaanPemulihan): PemulihanUntukAdmin => {
+    const u = k.db.pengguna.pengguna.find((p) => p.id === x.pengguna_id);
+    return k.salin({
+      ...x,
+      nama: u?.nama ?? null,
+      username: u?.username ?? x.pengguna_id,
+      peran: u?.peran ?? null,
+      status_akun: u?.status_akun ?? 'aktif',
+      alasan_nonaktif: u?.alasan_nonaktif ?? null,
     });
   };
   return {
@@ -180,9 +200,57 @@ export function buatKlienAdmin(k: Konteks): KlienAdmin {
       );
       if (m.status_akun !== 'aktif' && m.status_akun !== 'dinonaktifkan_sementara')
         k.validasi({ status_akun: 'VALIDASI' });
-      u.status_akun = m.status_akun;
+      const alasan = (m.alasan ?? '').trim();
+      if (m.status_akun === 'dinonaktifkan_sementara') {
+        // Menonaktifkan wajib disertai alasan; alasan ini dibaca petani di aplikasinya.
+        if (!alasan || alasan.length > 300) k.validasi({ alasan: 'VALIDASI' });
+        if (u.status_akun !== 'dinonaktifkan_sementara') u.dinonaktifkan_pada = k.sekarangIso();
+        u.status_akun = 'dinonaktifkan_sementara';
+        u.alasan_nonaktif = alasan;
+      } else if (u.status_akun !== 'aktif') {
+        u.status_akun = 'aktif';
+        u.alasan_nonaktif = null;
+        u.dinonaktifkan_pada = null;
+        for (const x of daftarPemulihan(k))
+          if (x.pengguna_id === u.id && x.status === 'menunggu') {
+            x.status = 'disetujui';
+            x.diproses_pada = k.sekarangIso();
+          }
+      }
       k.simpan();
       return petani(petaniId);
+    },
+
+    async pemulihanMenunggu() {
+      k.wajibPeran('admin');
+      return daftarPemulihan(k)
+        .filter((x) => x.status === 'menunggu')
+        .sort((a, b) => a.dibuat_pada.localeCompare(b.dibuat_pada))
+        .map(bentukPemulihan);
+    },
+
+    async putuskanPemulihan(id, m) {
+      k.wajibPeran('admin');
+      if (m.keputusan !== 'disetujui' && m.keputusan !== 'ditolak')
+        k.validasi({ keputusan: 'VALIDASI' });
+      const catatan = (m.catatan ?? '').trim();
+      if ((m.keputusan === 'ditolak' && !catatan) || catatan.length > 300)
+        k.validasi({ catatan: 'VALIDASI' });
+      const x = k.milik(daftarPemulihan(k), (p) => p.id === id);
+      if (x.status !== 'menunggu') k.galat('STATUS_TIDAK_SESUAI');
+      x.status = m.keputusan;
+      x.catatan_admin = catatan || null;
+      x.diproses_pada = k.sekarangIso();
+      if (m.keputusan === 'disetujui') {
+        const u = k.db.pengguna.pengguna.find((p) => p.id === x.pengguna_id);
+        if (u) {
+          u.status_akun = 'aktif';
+          u.alasan_nonaktif = null;
+          u.dinonaktifkan_pada = null;
+        }
+      }
+      k.simpan();
+      return bentukPemulihan(x);
     },
   };
 }

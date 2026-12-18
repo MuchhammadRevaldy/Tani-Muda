@@ -9,6 +9,7 @@ import {
   type Lencana,
   type MenuPetani,
 } from './navigasi';
+import { BannerAkunNonaktif } from './banner-akun-nonaktif';
 import { ChatbotMengambang } from './chatbot-mengambang';
 
 /**
@@ -55,6 +56,7 @@ export function KerangkaPetani({
             key={kunciHalaman}
             className="mx-auto flex max-w-konten animate-masuk-halaman flex-col gap-6"
           >
+            <BannerAkunNonaktif />
             {children}
           </div>
         </main>

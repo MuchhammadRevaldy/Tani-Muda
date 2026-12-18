@@ -10,6 +10,7 @@ cd backend
 export COMPOSER_ALLOW_SUPERUSER=1
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
+php artisan demo:lengkapi || true
 php artisan demo:sandi || true
 chown -R www-data:www-data storage bootstrap/cache
 sudo -u www-data php artisan config:cache

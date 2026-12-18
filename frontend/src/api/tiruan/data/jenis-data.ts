@@ -10,6 +10,7 @@
 import type {
   AlokasiTersimpan,
   CatatanPetani,
+  PermintaanPemulihan,
   EntriJurnal,
   HasilPengukuran,
   InputPertanian,
@@ -75,6 +76,8 @@ export interface DataPengguna {
   pengguna: Pengguna[];
   profil_pembeli: ProfilPembeli[];
   catatan_petani: CatatanPetani[];
+  /** Permintaan pemulihan akun yang dinonaktifkan (opsional di data tersimpan versi lama). */
+  permintaan_pemulihan?: PermintaanPemulihan[];
   /** Pengguna uji per peran dan keadaan (T3.08), untuk pemilih akun demo. */
   pengguna_uji: PenggunaUji[];
 }

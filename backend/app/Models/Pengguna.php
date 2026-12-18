@@ -33,6 +33,8 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $wilayah_id
  * @property string|null $foto_profil
  * @property StatusAkun $status_akun
+ * @property string|null $alasan_nonaktif
+ * @property Carbon|null $dinonaktifkan_pada
  * @property string $zona_waktu
  * @property bool $terdaftar_kelompok_tani
  * @property Carbon|null $setuju_privasi_pada
@@ -68,6 +70,7 @@ class Pengguna extends Authenticatable
             'foto_profil' => FotoBerkas::class,
             'peran' => Peran::class,
             'status_akun' => StatusAkun::class,
+            'dinonaktifkan_pada' => 'datetime',
             'terdaftar_kelompok_tani' => 'boolean',
             'email_terverifikasi_pada' => 'datetime',
             'akun_uji' => 'boolean',

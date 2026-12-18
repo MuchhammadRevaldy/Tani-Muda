@@ -194,6 +194,8 @@ export function buatKlienHttp(o: OpsiKlienHttp = {}): {
       kirimOtpNomorBaru: (m) => denganKodeUji(h.post<KirimOtpHasil>('/akun/nomor-hp/otp', m)),
       gantiNomorHp: (m) => h.put('/akun/nomor-hp', m),
       catatanSaya: () => h.get('/akun/catatan'),
+      pemulihanSaya: () => h.get('/akun/pemulihan'),
+      ajukanPemulihan: (m) => h.post('/akun/pemulihan', m),
       simpanProfilPembeli: (m) => h.put('/akun/profil-pembeli', m),
       level: () => h.get('/akun/level'),
       setujuAi: () => h.post('/akun/setuju-ai'),
@@ -298,6 +300,8 @@ export function buatKlienHttp(o: OpsiKlienHttp = {}): {
       petani: (petaniId) => h.get(`/admin/petani/${e(petaniId)}`),
       tulisCatatan: (petaniId, m) => h.post(`/admin/petani/${e(petaniId)}/catatan`, m),
       ubahStatusPetani: (petaniId, m) => h.post(`/admin/petani/${e(petaniId)}/status`, m),
+      pemulihanMenunggu: () => h.get('/admin/pemulihan'),
+      putuskanPemulihan: (id, m) => h.post(`/admin/pemulihan/${e(id)}/putuskan`, m),
     },
     mentor: {
       daftarResep: () => h.get('/mentor/resep'),

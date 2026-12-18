@@ -13,6 +13,7 @@ use App\Models\PermintaanResep;
 use App\Models\ResepTanam;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** Resep (kontrak 3.3, D-12, D-44, D-45). */
 class ResepController extends Controller
@@ -113,6 +114,29 @@ class ResepController extends Controller
         ]);
 
         return Respons::data(['permintaan' => self::permintaan($baru->refresh()), 'sudah_diminta' => false]);
+    }
+
+    /**
+     * GET /mentor/permintaan-resep (mentor, admin): jumlah permintaan resep per komoditas, metode,
+     * dan kecamatan, terbanyak dulu. Tanpa data pribadi peminta.
+     */
+    public function ringkasanPermintaan(): JsonResponse
+    {
+        $baris = DB::table('permintaan_resep as p')
+            ->leftJoin('wilayah as w', 'w.id', '=', 'p.wilayah_id')
+            ->selectRaw("p.komoditas_id, p.metode_id, coalesce(w.kecamatan, '') as kecamatan, count(*) as jumlah")
+            ->groupBy('p.komoditas_id', 'p.metode_id', 'kecamatan')
+            ->get()
+            ->map(fn ($x) => [
+                'komoditas_id' => (string) $x->komoditas_id,
+                'metode_id' => $x->metode_id === null ? null : (string) $x->metode_id,
+                'kecamatan' => (string) $x->kecamatan,
+                'jumlah' => (int) $x->jumlah,
+            ])
+            ->sort(fn ($a, $b) => [$b['jumlah'], $a['komoditas_id']] <=> [$a['jumlah'], $b['komoditas_id']])
+            ->values()->all();
+
+        return Respons::data($baris);
     }
 
     /** GET /permintaan-resep/saya (petani) */

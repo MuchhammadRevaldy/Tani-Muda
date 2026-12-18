@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\KirimanController;
 use App\Http\Controllers\Api\V1\LahanController;
 use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PembeliController;
+use App\Http\Controllers\Api\V1\PemulihanController;
 use App\Http\Controllers\Api\V1\PengingatPribadiController;
 use App\Http\Controllers\Api\V1\PesananController;
 use App\Http\Controllers\Api\V1\PesananStokController;
@@ -36,7 +37,6 @@ $endpointBelumTersedia = [
     ['GET', '/mentor/resep'],
     ['POST', '/mentor/resep'],
     ['POST', '/mentor/resep/{id}/validasi'],
-    ['GET', '/mentor/permintaan-resep'],
 ];
 
 Route::get('/kesehatan', KesehatanController::class);
@@ -67,6 +67,8 @@ Route::middleware('auth:sanctum')->group(function () use ($endpointBelumTersedia
     Route::post('/akun/nomor-hp/otp', [AkunController::class, 'otpNomorBaru'])->middleware('throttle:30,1');
     Route::put('/akun/nomor-hp', [AkunController::class, 'gantiNomor']);
     Route::get('/akun/catatan', [AkunController::class, 'catatan'])->middleware('peran:petani');
+    Route::get('/akun/pemulihan', [PemulihanController::class, 'milikSaya']);
+    Route::post('/akun/pemulihan', [PemulihanController::class, 'ajukan'])->middleware('throttle:5,60');
     Route::put('/akun/profil-pembeli', [AkunController::class, 'simpanProfilPembeli'])->middleware('peran:pembeli');
     Route::put('/akun/lokasi', [AkunController::class, 'perbaruiLokasi']);
     Route::post('/akun/setuju-ai', [DeteksiController::class, 'setujuAI']);
@@ -211,6 +213,8 @@ Route::middleware('auth:sanctum')->group(function () use ($endpointBelumTersedia
     });
 
     // Admin (3.10): verifikasi pembeli
+    Route::get('/mentor/permintaan-resep', [ResepController::class, 'ringkasanPermintaan'])->middleware('peran:mentor,admin');
+
     Route::middleware('peran:admin')->group(function () {
         Route::get('/admin/pembeli', [AdminController::class, 'pembeliMenunggu']);
         Route::post('/admin/pembeli/{id}/verifikasi', [AdminController::class, 'verifikasi']);
@@ -222,6 +226,8 @@ Route::middleware('auth:sanctum')->group(function () use ($endpointBelumTersedia
         Route::get('/admin/petani/{id}', [AdminController::class, 'petani']);
         Route::post('/admin/petani/{id}/catatan', [AdminController::class, 'tulisCatatan']);
         Route::post('/admin/petani/{id}/status', [AdminController::class, 'ubahStatusPetani']);
+        Route::get('/admin/pemulihan', [PemulihanController::class, 'menunggu']);
+        Route::post('/admin/pemulihan/{id}/putuskan', [PemulihanController::class, 'putuskan']);
     });
 
     // Langganan web push perangkat (kontrak 2.12, [AG-59])

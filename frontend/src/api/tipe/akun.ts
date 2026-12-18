@@ -21,6 +21,9 @@ export interface Pengguna {
   wilayah_id: string | null;
   foto_profil: string | null;
   status_akun: StatusAkun;
+  /** Alasan dari admin saat akun dinonaktifkan; ditampilkan ke pemilik akun. */
+  alasan_nonaktif?: string | null;
+  dinonaktifkan_pada?: WaktuISO | null;
   /** Zona waktu IANA, bawaan "Asia/Jakarta" (D-31). */
   zona_waktu: string;
   /** Petani menyatakan terdaftar di kelompok tani (dasar bawaan pilihan subsidi, D-38). */
@@ -58,6 +61,20 @@ export interface ProfilPembeli {
 export interface Akun {
   pengguna: Pengguna;
   profil_pembeli: ProfilPembeli | null;
+}
+
+export type StatusPemulihan = 'menunggu' | 'disetujui' | 'ditolak';
+
+/** Permintaan pemulihan akun yang dinonaktifkan, diajukan pemilik akun ke admin. */
+export interface PermintaanPemulihan {
+  id: string;
+  pengguna_id: string;
+  pesan: string;
+  status: StatusPemulihan;
+  /** Catatan admin; wajib bila ditolak. */
+  catatan_admin: string | null;
+  diproses_pada: WaktuISO | null;
+  dibuat_pada: WaktuISO;
 }
 
 export type JenisCatatanPetani = 'tidak_memberi_kabar' | 'lainnya';
