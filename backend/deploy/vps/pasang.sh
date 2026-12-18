@@ -164,8 +164,9 @@ ln -sf /etc/nginx/sites-available/tani-muda /etc/nginx/sites-enabled/tani-muda
 rm -f /etc/nginx/sites-enabled/default
 sed -i 's/^upload_max_filesize = .*/upload_max_filesize = 10M/; s/^post_max_size = .*/post_max_size = 12M/' "/etc/php/$PHP/fpm/php.ini"
 nginx -t
-systemctl enable --now "php$PHP-fpm" nginx
-systemctl reload "php$PHP-fpm" nginx
+systemctl enable "php$PHP-fpm" nginx
+# Restart, bukan reload: Nginx bawaan yang menyala saat apt install masih memegang 0.0.0.0:80.
+systemctl restart "php$PHP-fpm" nginx
 
 langkah "8/9 Cron: penjadwal pengingat tiap menit dan cadangan basis data tiap malam 02.00"
 mkdir -p /var/backups/tani-muda && chmod 700 /var/backups/tani-muda
