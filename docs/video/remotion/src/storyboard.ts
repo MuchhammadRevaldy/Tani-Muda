@@ -191,8 +191,8 @@ export const STORYBOARD: DefinisiAdegan[] = [
     aset: {
       potongan: [
         { idFootage: 'daftar-otp', mulaiDariDetik: 0.4, playbackRate: 1.4, tMulaiAdegan: 0, tAkhirAdegan: 3.6 },
-        { idFootage: 'daftar-otp', mulaiDariDetik: 19.3, playbackRate: 1.35, tMulaiAdegan: 10.6, tAkhirAdegan: 15.8 },
-        { idFootage: 'daftar-otp', mulaiDariDetik: 46.8, playbackRate: 1.15, tMulaiAdegan: 15.8 },
+        { idFootage: 'daftar-otp', mulaiDariDetik: 18.9, playbackRate: 1.35, tMulaiAdegan: 10.6, tAkhirAdegan: 15.8 },
+        { idFootage: 'daftar-otp', mulaiDariDetik: 38.85, playbackRate: 1.15, tMulaiAdegan: 15.8 },
       ],
       gambar: ['email-otp.png'],
     },
@@ -390,7 +390,7 @@ export const STORYBOARD: DefinisiAdegan[] = [
     transisiBerikutnya: 'fade',
     tataLetak: 'hp-tunggal',
     aset: {
-      potongan: [{ idFootage: 'belajar', mulaiDariDetik: 0.8, playbackRate: 1.15 }],
+      potongan: [{ idFootage: 'belajar', mulaiDariDetik: 0.3, playbackRate: 1.15 }],
     },
     efekKamera: {
       ikutiJejak: true,

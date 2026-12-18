@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
 import { Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { AnimasiNotifikasiPwa } from './komponen/AnimasiNotifikasiPwa';
-import { KeteranganBawah, KotakPengganti, Langkah, Sorotan } from './komponen/Antarmuka';
+import { KotakPengganti, Langkah, Sorotan } from './komponen/Antarmuka';
+import { LabelKolom } from './komponen/LabelKolom';
 import { BingkaiHp, BingkaiLaptop, hitungPlaybackRate, PutarFootage } from './komponen/BingkaiPerangkat';
+import { DiagramArsitektur } from './komponen/DiagramArsitektur';
 import { IkonGaris } from './komponen/IkonGaris';
 import { jejakKeTitikFokus, Kamera } from './komponen/Kamera';
 import { DefinisiAdegan, NAMA_TIM, persenKeKotakLayar } from './storyboard';
@@ -155,7 +157,7 @@ const AdeganPembuka: React.FC = () => {
           transform: `translateY(${((1 - munculTema) * 12).toFixed(2)}px)`,
         }}
       >
-        Dive into the Ultimate Tech Core of Digital Innovation
+        Teman anak muda bertani, dari belajar sampai menjual hasil panen
       </div>
     </div>
   );
@@ -457,7 +459,7 @@ const AdeganSolusi: React.FC<{ adegan: DefinisiAdegan }> = ({ adegan }) => {
           transform: `translateY(${((1 - munculTagline) * 18).toFixed(2)}px)`,
         }}
       >
-        “Bertani itu bisa untung, asal direncanakan.”
+        Bertani itu bisa untung, asal direncanakan.
       </div>
 
       {/* Empat langkah Belajar -> Hitung -> Rawat -> Jual */}
@@ -474,9 +476,9 @@ const AdeganSolusi: React.FC<{ adegan: DefinisiAdegan }> = ({ adegan }) => {
           const aktif = frame >= fM;
           const p =
             frame < fM
-              ? 0.25
-              : 0.25 +
-                0.75 *
+              ? 0.6
+              : 0.6 +
+                0.4 *
                   spring({
                     frame: frame - fM,
                     fps,
@@ -641,9 +643,11 @@ const AdeganLaptopTunggal: React.FC<{
       </Kamera>
 
       {adegan.keteranganBawah ? (
-        <KeteranganBawah
+        <LabelKolom
+          idAdegan={adegan.id}
           judul={adegan.keteranganBawah.judul}
-          manfaat={adegan.keteranganBawah.manfaat}
+          titikFokus={titikFokus}
+          perangkat={[{ x: posBingkaiX, y: posBingkaiY, w: lebarLayar + bezel * 2, h: Math.round(lebarLayar * (10 / 16)) + tinggiBilah + bezel * 2 }]}
         />
       ) : null}
     </div>
@@ -745,9 +749,11 @@ const AdeganHpTunggal: React.FC<{
       </Kamera>
 
       {adegan.keteranganBawah ? (
-        <KeteranganBawah
+        <LabelKolom
+          idAdegan={adegan.id}
           judul={adegan.keteranganBawah.judul}
-          manfaat={adegan.keteranganBawah.manfaat}
+          titikFokus={titikFokus}
+          perangkat={[{ x: posX, y: posY, w: lebarLayar + bezel * 2, h: tinggiLayar + bezel * 2 }]}
         />
       ) : null}
     </div>
@@ -918,9 +924,11 @@ const AdeganMasukOtp: React.FC<{
       </Kamera>
 
       {adegan.keteranganBawah ? (
-        <KeteranganBawah
+        <LabelKolom
+          idAdegan={adegan.id}
           judul={adegan.keteranganBawah.judul}
-          manfaat={adegan.keteranganBawah.manfaat}
+          titikFokus={titikFokus}
+          perangkat={[{ x: posX, y: posY, w: lebarLayar + bezel * 2, h: tinggiLayar + bezel * 2 }]}
         />
       ) : null}
     </div>
@@ -1062,9 +1070,11 @@ const AdeganBerandaLabel: React.FC<{
       </Kamera>
 
       {adegan.keteranganBawah ? (
-        <KeteranganBawah
+        <LabelKolom
+          idAdegan={adegan.id}
           judul={adegan.keteranganBawah.judul}
-          manfaat={adegan.keteranganBawah.manfaat}
+          titikFokus={titikFokus}
+          perangkat={[{ x: posX, y: posY, w: lebarLayar + bezel * 2, h: tinggiLayar + bezel * 2 }]}
         />
       ) : null}
     </div>
@@ -1245,9 +1255,11 @@ const AdeganPesanSebelumTanam: React.FC<{
       </Kamera>
 
       {adegan.keteranganBawah ? (
-        <KeteranganBawah
+        <LabelKolom
+          idAdegan={adegan.id}
           judul={adegan.keteranganBawah.judul}
-          manfaat={adegan.keteranganBawah.manfaat}
+          titikFokus={titikFokus}
+          perangkat={[{ x: xLaptop, y: yLaptop, w: lebarLaptop + bezelLaptop * 2, h: tinggiLaptop + tinggiBilah + bezelLaptop * 2 }, { x: xHp, y: yHp, w: lebarHp + bezelHp * 2, h: tinggiHp + bezelHp * 2 }]}
         />
       ) : null}
     </div>
@@ -1500,9 +1512,11 @@ const AdeganPwaTigaBabak: React.FC<{
       </Kamera>
 
       {adegan.keteranganBawah ? (
-        <KeteranganBawah
+        <LabelKolom
+          idAdegan={adegan.id}
           judul={adegan.keteranganBawah.judul}
-          manfaat={adegan.keteranganBawah.manfaat}
+          titikFokus={titikFokus}
+          perangkat={[{ x: posX, y: posY, w: lebarLayar + bezel * 2, h: tinggiLayar + bezel * 2 }]}
         />
       ) : null}
     </div>
@@ -1632,122 +1646,20 @@ const AdeganAdminGanda: React.FC<{
       </Kamera>
 
       {adegan.keteranganBawah ? (
-        <KeteranganBawah
+        <LabelKolom
+          idAdegan={adegan.id}
           judul={adegan.keteranganBawah.judul}
-          manfaat={adegan.keteranganBawah.manfaat}
+          titikFokus={titikFokus}
+          perangkat={[{ x: xLaptop, y: yLaptop, w: lebarLaptop + bezelLaptop * 2, h: tinggiLaptop + tinggiBilah + bezelLaptop * 2 }, { x: xHp, y: yHp, w: lebarHp + bezelHp * 2, h: tinggiHp + bezelHp * 2 }]}
         />
       ) : null}
     </div>
   );
 };
 
-// ---------------------------------------------------------------- S18 Kisi Enam Kartu Teknologi
+// ---------------------------------------------------------------- S18 Diagram Arsitektur
 
-const AdeganTeknologi: React.FC<{ adegan: DefinisiAdegan }> = ({ adegan }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const kartu = adegan.kontenKhusus?.kartuTeknologi ?? [];
-
-  const munculKepala = spring({ frame, fps, config: { damping: 200, mass: 0.9 } });
-
-  return (
-    <div
-      style={{
-        width: LEBAR_VIDEO,
-        height: TINGGI_VIDEO,
-        background: WARNA.latarGelap,
-        fontFamily: HURUF_OUTFIT,
-        color: WARNA.putih,
-        padding: '68px 104px',
-        boxSizing: 'border-box',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-      }}
-    >
-      <div
-        style={{
-          marginBottom: 38,
-          opacity: munculKepala,
-          transform: `translateY(${((1 - munculKepala) * 14).toFixed(2)}px)`,
-        }}
-      >
-        <div
-          style={{
-            display: 'inline-block',
-            padding: '6px 18px',
-            borderRadius: 9999,
-            background: 'rgba(134, 194, 50, 0.16)',
-            border: `1.5px solid ${WARNA.limau}`,
-            color: WARNA.limau,
-            fontSize: 19,
-            fontWeight: 700,
-            marginBottom: 12,
-          }}
-        >
-          Arsitektur &amp; Infrastruktur
-        </div>
-        <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.02em' }}>
-          Teknologi modern dengan keamanan berlapis
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 24,
-        }}
-      >
-        {kartu.map((item, idx) => {
-          const tundaFrame = 8 + idx * 8;
-          const p =
-            frame < tundaFrame
-              ? 0
-              : spring({
-                  frame: frame - tundaFrame,
-                  fps,
-                  config: { damping: 18, mass: 0.85 },
-                });
-          return (
-            <div
-              key={item.judul}
-              style={{
-                background: WARNA.kartuGelap,
-                borderRadius: 24,
-                padding: '28px 28px',
-                border: '1.5px solid rgba(134, 194, 50, 0.25)',
-                boxShadow: '0 18px 40px rgba(0, 0, 0, 0.25)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 14,
-                opacity: p,
-                transform: `translateY(${((1 - p) * 26).toFixed(2)}px)`,
-              }}
-            >
-              <div
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 18,
-                  background: 'rgba(134, 194, 50, 0.16)',
-                  color: WARNA.limau,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <IkonGaris nama={item.ikon} ukuran={28} />
-              </div>
-              <div style={{ fontSize: 25, fontWeight: 700, lineHeight: 1.25 }}>{item.judul}</div>
-              <div style={{ fontSize: 19, color: '#B4C0D0', lineHeight: 1.4 }}>{item.rincian}</div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+const AdeganTeknologi: React.FC<{ adegan: DefinisiAdegan }> = () => <DiagramArsitektur />;
 
 // ---------------------------------------------------------------- S19 Penutup
 

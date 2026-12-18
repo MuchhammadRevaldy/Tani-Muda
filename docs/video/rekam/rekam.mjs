@@ -11,6 +11,8 @@ const ROOT = resolve(__dirname, '..', '..', '..');
 const FOOTAGE_DIR = resolve(__dirname, '..', 'footage');
 const TEMP_DIR = resolve(__dirname, '.temp');
 const FOTO_SAWI = resolve(ROOT, 'frontend', 'public', 'foto', 'komoditas', 'sawi.webp');
+// Foto daun tanaman hidup bergejala dari pemilik produk, khusus klip deteksi.
+const FOTO_DAUN = resolve(__dirname, '..', 'gambar', 'daun-uji.jpg');
 
 const URL_LOKAL = process.env.URL_LOKAL ?? 'http://localhost:5190';
 const URL_PROD = process.env.URL_PROD ?? 'https://www.tani-muda.my.id';
@@ -373,8 +375,9 @@ async function buatSesi(browser, id, modeUkuran) {
       await this.page.mouse.click(cx, cy, { delay: 45 });
       await this.page.waitForTimeout(100);
       if (hapusDulu) {
+        // Pilih semua lalu ketik menimpa. Jangan dikosongkan dulu: isian harga mengisi ulang nilai
+        // bawaan saat kosong, sehingga ketikan menempel (5.000 + 5000 = 50.005.000).
         await this.page.keyboard.press('Control+A');
-        await this.page.keyboard.press('Backspace');
         await this.page.waitForTimeout(80);
       }
       const tMulai = this.sekarang();
@@ -427,12 +430,25 @@ async function buatSesi(browser, id, modeUkuran) {
         const e0 = (ss + mulaiPotong).toFixed(3);
         const s1 = (ss + akhirPotong).toFixed(3);
         const e1 = (ss + durasiMentah).toFixed(3);
-        const filter = `[0:v]trim=start=${s0}:end=${e0},setpts=PTS-STARTPTS[v0];[0:v]trim=start=${s1}:end=${e1},setpts=PTS-STARTPTS[v1];[v0][v1]concat=n=2:v=1:a=0[out]`;
-        execFileSync(
-          'ffmpeg',
-          ['-y', '-i', webmMentah, '-filter_complex', filter, '-map', '[out]', '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', mp4Tujuan],
-          { stdio: 'pipe' },
-        );
+        // Dua potongan dienkode terpisah lalu digabung dengan concat demuxer, supaya tidak butuh filter
+        // setpts (ffmpeg bawaan Remotion tidak memilikinya).
+        const bagian = [
+          [s0, e0],
+          [s1, e1],
+        ].map(([a, b], i) => {
+          const jalur = join(this.dirKlip, `${this.id}-bagian${i}.mp4`);
+          execFileSync(
+            'ffmpeg',
+            ['-y', '-ss', a, '-i', webmMentah, '-t', (Number(b) - Number(a)).toFixed(3), '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', jalur],
+            { stdio: 'pipe' },
+          );
+          return jalur;
+        });
+        const daftarBagian = join(this.dirKlip, 'bagian.txt');
+        writeFileSync(daftarBagian, bagian.map((b) => `file '${b.replace(/\\/g, '/')}'`).join('\n') + '\n');
+        execFileSync('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', daftarBagian, '-c', 'copy', mp4Tujuan], {
+          stdio: 'pipe',
+        });
       } else {
         execFileSync(
           'ffmpeg',
@@ -818,7 +834,7 @@ const DAFTAR_KLIP = [
       sesi.peristiwa.push({
         t: sesi.sekarang(),
         aksi: 'ketuk',
-        label: 'Unggah foto daun sawi',
+        label: 'Unggah foto daun bergejala',
         kotak: kotakGaleri,
       });
       // Pemicu riak visual tanpa klik label file input OS.
@@ -831,7 +847,7 @@ const DAFTAR_KLIP = [
       );
 
       const inputFile = dialog.locator('input[type="file"]:not([capture])').or(dialog.locator('input[type="file"]')).first();
-      await inputFile.setInputFiles(FOTO_SAWI);
+      await inputFile.setInputFiles(FOTO_DAUN);
       await dialog.locator('img[alt="Tanaman"]').waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
       await page.waitForTimeout(1000);
 
@@ -914,7 +930,7 @@ const DAFTAR_KLIP = [
       const gelembungAsisten = panel.locator('div.items-start > div.bg-embun-pagi');
       const jumlahSebelum = await gelembungAsisten.count();
 
-      await sesi.ketik(page.locator('#input-chatbot'), 'Pertanyaan budidaya', 'Kapan pupuk pertama sawi?', {
+      await sesi.ketik(page.locator('#input-chatbot'), 'Pertanyaan budidaya', 'Berapa umur panen sawi hijau?', {
         jeda: 700,
       });
       await sesi.klik(page.locator('#tombol-kirim-chatbot'), 'Kirim pertanyaan', { jeda: 500 });
@@ -1072,7 +1088,8 @@ const DAFTAR_KLIP = [
       const daftarModul = page.locator('section[aria-labelledby="judul-daftar-modul"]').first();
       await sesi.tampil(daftarModul, 'Daftar modul belajar', { tahan: 1500 });
 
-      const modulPertama = page.locator('a[aria-label^="Putar modul "]').first();
+      // Modul Semai punya video contoh; modul pertama masih placeholder "video sedang disiapkan".
+      const modulPertama = page.locator('a[aria-label^="Putar modul Semai"]').first();
       await sesi.klik(modulPertama, 'Buka modul belajar', { jeda: 1800 });
       await sesi.tampil(page.locator('main h1').first(), 'Halaman pemutar modul', { tahan: 1600 });
     },
@@ -1277,7 +1294,8 @@ if (!existsSync(FOTO_SAWI)) {
   console.warn(`Peringatan: foto sawi tidak ditemukan di ${FOTO_SAWI}`);
 }
 
-const browser = await chromium.launch({ headless: true });
+// CHROMIUM_PATH: pakai Chromium yang sudah terpasang bila versi bawaan Playwright belum diunduh.
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined });
 const ringkasan = [];
 
 try {

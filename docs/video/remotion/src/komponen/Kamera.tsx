@@ -146,12 +146,15 @@ interface KameraProps {
   children: React.ReactNode;
 }
 
-export const Kamera: React.FC<KameraProps> = ({
-  titikFokus,
-  lebar = LEBAR_VIDEO,
-  tinggi = TINGGI_VIDEO,
-  children,
-}) => {
+/**
+ * Transformasi kamera (geser lalu skala dari titik 0,0) pada frame aktif. Dipakai Kamera dan oleh
+ * label kolom untuk tahu di mana perangkat tampil, supaya label tidak pernah menutupinya.
+ */
+export function useTransformKamera(
+  titikFokus: TitikFokus[],
+  lebar: number = LEBAR_VIDEO,
+  tinggi: number = TINGGI_VIDEO,
+): { tx: number; ty: number; skala: number } {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const durasiAdeganDtk = durationInFrames / fps;
@@ -194,6 +197,17 @@ export const Kamera: React.FC<KameraProps> = ({
   // Clamp ketat agar kamera tidak pernah menampilkan area di luar konten [0..lebar] x [0..tinggi].
   const tx = Math.min(0, Math.max(lebar * (1 - sAman), txIdeal));
   const ty = Math.min(0, Math.max(tinggi * (1 - sAman), tyIdeal));
+
+  return { tx, ty, skala: sAman };
+}
+
+export const Kamera: React.FC<KameraProps> = ({
+  titikFokus,
+  lebar = LEBAR_VIDEO,
+  tinggi = TINGGI_VIDEO,
+  children,
+}) => {
+  const { tx, ty, skala: sAman } = useTransformKamera(titikFokus, lebar, tinggi);
 
   return (
     <div
