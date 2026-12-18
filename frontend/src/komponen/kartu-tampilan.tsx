@@ -1,10 +1,11 @@
 /**
- * Pengaturan tampilan: tema terang, gelap, atau mengikuti HP. Dipakai di Profil petani dan Profil
+ * Pengaturan tampilan: tema terang, gelap, atau mengikuti HP, dan tombol pasang aplikasi (HP). Dipakai di Profil petani dan Profil
  * pembeli; panel admin dan penyuluh memakai TombolTema di kepala halaman.
  */
 import { usePilihanTema, type PilihanTema } from '../api/tema';
 import { Kartu } from './kartu';
 import { PilPilihan } from './pilihan';
+import { TombolPasangAplikasi, teksPasang } from './tombol-pasang-aplikasi';
 
 export const teksTampilan = {
   judul: 'Tampilan',
@@ -31,6 +32,11 @@ export function KartuTampilan() {
         onPilih={ubah}
         opsi={URUTAN.map((p) => ({ nilai: p, label: teksTampilan.pilihan[p] }))}
       />
+      {/* Pasang sebagai aplikasi: hanya di HP (desktop tetap lewat menu peramban). */}
+      <div className="mt-4 flex flex-col gap-2 border-t border-garis pt-4 lg:hidden">
+        <span className="text-keterangan text-teks-pendukung">{teksPasang.keterangan}</span>
+        <TombolPasangAplikasi tampilkanSudah />
+      </div>
     </Kartu>
   );
 }

@@ -5,6 +5,8 @@ import { PenyediaKlienApi } from './api/penyedia-klien';
 import { siapkanKlien } from './api/sumber';
 import { tutupLayarMemuat } from './lib/layar-memuat';
 import { daftarkanServiceWorker } from './api/pwa';
+// Tangkap beforeinstallprompt sedini mungkin untuk tombol Pasang aplikasi.
+import './api/pasang-aplikasi';
 import { pantauTemaSistem } from './api/tema';
 import { router } from './rute';
 import './index.css';

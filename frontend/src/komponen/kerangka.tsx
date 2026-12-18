@@ -63,7 +63,7 @@ export function KerangkaPetani({
             data-nav-bawah
             className="sticky bottom-0 z-10 px-3 pb-[calc(theme(spacing.4)+env(safe-area-inset-bottom,0px))] lg:hidden"
           >
-            <NavigasiBawah lencana={lencana} />
+            <NavigasiBawah lencana={lencana} lencanaChat={lencanaChat} />
           </div>
         )}
         <ChatbotMengambang />
