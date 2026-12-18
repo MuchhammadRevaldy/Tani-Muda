@@ -230,6 +230,9 @@ const config: Config = {
       keterangan: ['16px', '22px'],
       isi: ['16px', '24px'],
       nav: ['16px', '20px'],
+      // Label navigasi bawah HP (5 menu): satu-satunya pengecualian batas 16px, atas permintaan pemilik
+      // produk supaya label tidak berdesakan dengan penanda kaca.
+      'nav-hp': ['14px', '18px'],
       'judul-bagian': ['18px', '26px'],
       uang: ['20px', '28px'],
       'judul-halaman': ['22px', '28px'],

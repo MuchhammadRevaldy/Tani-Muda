@@ -138,16 +138,21 @@ function PenandaKaca({
     <span
       aria-hidden="true"
       className={cx(
-        'pointer-events-none absolute bottom-2 left-2 top-2',
+        'pointer-events-none absolute',
         !diseret &&
           'transition-[transform,opacity] duration-sedang ease-keluar motion-reduce:transition-none',
         indeks < 0 && !diseret && 'opacity-0',
       )}
       style={{
+        // Posisi diturunkan dari konstanta yang sama dengan KELAS_NAV_KACA supaya penanda selalu
+        // tepat di bawah menu, berapa pun bantalan dan jaraknya.
+        top: BANTALAN_NAV,
+        bottom: BANTALAN_NAV,
+        left: BANTALAN_NAV,
         width: lebar,
         transform: diseret
           ? `translateX(${geser}px)`
-          : `translateX(calc(${Math.max(indeks, 0)} * (100% + 4px)))`,
+          : `translateX(calc(${Math.max(indeks, 0)} * (100% + ${JARAK_NAV}px)))`,
       }}
     >
       {/* Kunci per menu: zoom diputar ulang setiap kali berpindah. */}
@@ -164,7 +169,7 @@ function PenandaKaca({
 
 const kelasItemNav = (aktif: boolean) =>
   cx(
-    'fokus-cincin group relative z-10 flex min-h-nav-item flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-sheet px-0.5 py-1 text-nav tracking-rapat no-underline',
+    'fokus-cincin group relative z-10 flex min-h-nav-item flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-sheet px-0.5 py-1 text-nav-hp no-underline',
     aktif
       ? 'font-semibold text-daun-tua hover:text-daun-tua'
       : 'font-medium text-teks-pendukung hover:text-teks',

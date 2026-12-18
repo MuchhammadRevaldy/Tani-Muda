@@ -24,10 +24,18 @@ export function resepKeDomain(r: A.ResepTanam): D.ResepTanam {
       : {}),
     ...(r.persen_panen_jelek !== null ? { persenPanenJelek: r.persen_panen_jelek } : {}),
     ...(r.alasan_panen_jelek !== null ? { alasanPanenJelek: r.alasan_panen_jelek } : {}),
-    ...(r.suhu_ideal_min !== undefined && r.suhu_ideal_min !== null ? { suhuIdealMin: r.suhu_ideal_min } : {}),
-    ...(r.suhu_ideal_maks !== undefined && r.suhu_ideal_maks !== null ? { suhuIdealMaks: r.suhu_ideal_maks } : {}),
-    ...(r.suhu_batas_min !== undefined && r.suhu_batas_min !== null ? { suhuBatasMin: r.suhu_batas_min } : {}),
-    ...(r.suhu_batas_maks !== undefined && r.suhu_batas_maks !== null ? { suhuBatasMaks: r.suhu_batas_maks } : {}),
+    ...(r.suhu_ideal_min !== undefined && r.suhu_ideal_min !== null
+      ? { suhuIdealMin: r.suhu_ideal_min }
+      : {}),
+    ...(r.suhu_ideal_maks !== undefined && r.suhu_ideal_maks !== null
+      ? { suhuIdealMaks: r.suhu_ideal_maks }
+      : {}),
+    ...(r.suhu_batas_min !== undefined && r.suhu_batas_min !== null
+      ? { suhuBatasMin: r.suhu_batas_min }
+      : {}),
+    ...(r.suhu_batas_maks !== undefined && r.suhu_batas_maks !== null
+      ? { suhuBatasMaks: r.suhu_batas_maks }
+      : {}),
     ...(r.saran_suhu_tinggi ? { saranSuhuTinggi: r.saran_suhu_tinggi } : {}),
     ...(r.saran_suhu_rendah ? { saranSuhuRendah: r.saran_suhu_rendah } : {}),
     standarKualitas: [...r.standar_kualitas],

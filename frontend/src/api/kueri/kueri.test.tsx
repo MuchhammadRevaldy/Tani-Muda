@@ -66,9 +66,7 @@ describe('hook kueri dengan klien yang disuntikkan', () => {
   it('galat API ditampilkan dengan pesan Indonesia dan galat 4xx tidak diulang', async () => {
     const klien = {
       referensi: {
-        komoditas: vi
-          .fn()
-          .mockRejectedValue(new GalatApi('BELUM_MASUK', 'Masuk dulu ke akunmu')),
+        komoditas: vi.fn().mockRejectedValue(new GalatApi('BELUM_MASUK', 'Masuk dulu ke akunmu')),
       },
     } as unknown as KlienApi;
     render(

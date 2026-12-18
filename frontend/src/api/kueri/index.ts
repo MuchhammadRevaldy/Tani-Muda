@@ -360,6 +360,8 @@ export const useTanyaChatbot = () =>
   );
 export const useRiwayatChatbot = (percakapanId?: string, aktif = true) =>
   q(kk('chatbot', 'riwayat', percakapanId ?? null), (k) => k.chatbot.riwayat(percakapanId), aktif);
+export const useStatusChatbot = (aktif = true) =>
+  q(kk('chatbot', 'status'), (k) => k.chatbot.status(), aktif);
 
 export const useCuaca = (aktif = true) => q(kk('cuaca', 'saat-ini'), (k) => k.cuaca.ambil(), aktif);
 

@@ -23,6 +23,11 @@ const SISTEM =
 const JAWABAN_AMAN =
   'Tindakan yang disarankan: isolasi tanaman atau pangkas daun yang bergejala, perbaiki sirkulasi udara dan sanitasi lahan. Untuk penanganan obat atau pestisida yang tepat, konsultasikan dengan penyuluh pertanian setempat.';
 
+/** GET /api/chat: indikator Online/Offline di kepala asisten; tidak memanggil penyedia AI. */
+export function GET(): Response {
+  return json({ terhubung: konfigurasi('teks') !== null });
+}
+
 export async function POST(req: Request): Promise<Response> {
   if (!asalSah(req)) return galat('TIDAK_DIIZINKAN', 403);
   const k = konfigurasi('teks');

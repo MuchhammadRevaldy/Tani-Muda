@@ -50,3 +50,15 @@ export const deteksiLewatJembatan = (foto_base64: string, catatan?: string) =>
 
 export const tanyaLewatJembatan = (pesan: string) =>
   kirim<{ jawaban: string; model: string }>('/api/chat', { pesan });
+
+/** GET /api/chat: true bila kunci AI situs demo terpasang. Preview lokal dan tes selalu false. */
+export async function statusJembatanChat(): Promise<boolean> {
+  if (!aktif()) return false;
+  try {
+    const r = await fetch('/api/chat', { method: 'GET' });
+    if (!r.ok) return false;
+    return ((await r.json()) as { terhubung?: unknown }).terhubung === true;
+  } catch {
+    return false;
+  }
+}

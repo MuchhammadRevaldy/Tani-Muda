@@ -326,6 +326,7 @@ export function buatKlienHttp(o: OpsiKlienHttp = {}): {
         h.post('/chatbot', { pesan, ...(percakapanId ? { percakapan_id: percakapanId } : {}) }),
       riwayat: (percakapanId) =>
         h.get('/chatbot/riwayat', percakapanId ? { percakapan_id: percakapanId } : undefined),
+      status: () => h.get('/chatbot/status'),
     },
     cuaca: {
       ambil: () => h.get('/cuaca'),

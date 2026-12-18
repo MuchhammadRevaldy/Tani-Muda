@@ -369,6 +369,8 @@ export interface KlienChatbot {
   tanya(pesan: string, percakapanId?: string): Promise<import('./tipe').JawabanChatbot>;
   /** GET /chatbot/riwayat */
   riwayat(percakapanId?: string): Promise<import('./tipe').PesanObrolanBot[]>;
+  /** GET /chatbot/status: penyedia AI tersambung (Online) atau asisten memakai jawaban cadangan. */
+  status(): Promise<{ terhubung: boolean }>;
 }
 
 export interface KlienCuaca {

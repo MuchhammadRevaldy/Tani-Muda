@@ -10,11 +10,15 @@ use App\Http\Galat\GalatApi;
 use App\Models\ObrolanBot;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Throwable;
 
 class ChatbotController extends Controller
 {
+    /** Kunci cache hasil panggilan AI terakhir, untuk indikator Online/Offline. */
+    public const KUNCI_GAGAL_AI = 'chatbot:ai-gagal';
+
     public function __construct(
         protected PenyediaAI $ai,
         protected PencariPengetahuan $pencari,
@@ -79,7 +83,9 @@ class ChatbotController extends Controller
                     ['role' => 'user', 'content' => $promptPengguna],
                 ]);
                 $rawJawaban = $resp->konten;
+                Cache::forget(self::KUNCI_GAGAL_AI);
             } catch (Throwable) {
+                Cache::put(self::KUNCI_GAGAL_AI, true, now()->addMinutes(10));
                 // Driver tiruan atau fallback bila AI tidak tersedia
                 $rawJawaban = 'Halo petani muda! Pastikan kebutuhan air dan nutrisi tanamanmu tercukupi dengan baik sesuai jadwal perawatan di Tani Muda.';
             }
@@ -122,6 +128,23 @@ class ChatbotController extends Controller
                 'percakapan_id' => $percakapanId,
                 'metode_pencarian' => $metode,
             ],
+        ]);
+    }
+
+    /**
+     * GET /api/v1/chatbot/status: Online bila driver AI sungguhan terpasang (bukan tiruan) dan
+     * panggilan terakhir dalam 10 menit tidak gagal. Tidak memanggil penyedia AI.
+     */
+    public function status(Request $request): JsonResponse
+    {
+        if (! $request->user()) {
+            throw new GalatApi('BELUM_MASUK');
+        }
+
+        $terpasang = config('ai.driver') === 'openai' && ! empty(config('ai.api_key'));
+
+        return response()->json([
+            'data' => ['terhubung' => $terpasang && ! Cache::has(self::KUNCI_GAGAL_AI)],
         ]);
     }
 

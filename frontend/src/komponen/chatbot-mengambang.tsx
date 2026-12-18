@@ -12,6 +12,7 @@ import {
   useAkun,
   useKonfigurasi,
   useRiwayatChatbot,
+  useStatusChatbot,
   useSetujuAi,
   useTanyaChatbot,
 } from '../api/kueri';
@@ -40,6 +41,8 @@ export function ChatbotMengambang() {
   const kueriRiwayat = useRiwayatChatbot(undefined, Boolean(akun?.pengguna.id));
 
   const [terbuka, setTerbuka] = useState(false);
+  const kueriStatus = useStatusChatbot(terbuka && Boolean(akun?.pengguna.id));
+  const daring = kueriStatus.data?.terhubung === true;
   const [sedangTutup, setSedangTutup] = useState(false);
   const [pesan, setPesan] = useState('');
   const [pesanLokal, setPesanLokal] = useState<PesanObrolanBot[]>([]);
@@ -116,6 +119,14 @@ export function ChatbotMengambang() {
 
     try {
       const res = await mutasiTanya.mutateAsync({ pesan: teks });
+      // Server sudah menyimpan pertanyaan dan jawabannya, dan riwayat dimuat ulang setelah kirim.
+      // Salinan lokal dibuang supaya pesan tidak tampil dua kali; bila riwayat gagal dimuat,
+      // jawaban tetap ditampilkan dari salinan lokal.
+      const riwayat = await kueriRiwayat.refetch();
+      if (riwayat.data?.some((x) => x.peran === 'user' && x.isi === teks)) {
+        setPesanLokal((prev) => prev.filter((x) => x.id !== pesanPengguna.id));
+        return;
+      }
       const pesanBot: PesanObrolanBot = {
         id: `bot-${idPesanRef.current++}`,
         percakapan_bot_id: res.percakapan_id,
@@ -184,6 +195,25 @@ export function ChatbotMengambang() {
                 <p className="m-0 text-keterangan text-teks-redup">
                   Asisten Budidaya & Pengetahuan
                 </p>
+                {kueriStatus.data ? (
+                  <p
+                    className="m-0 mt-1 inline-flex items-center gap-1.5 rounded-full bg-putih px-2 text-keterangan font-medium text-teks"
+                    title={
+                      daring
+                        ? 'Terhubung ke AI'
+                        : 'AI belum terhubung; asisten memakai jawaban panduan'
+                    }
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        'h-2 w-2 flex-none rounded-full',
+                        daring ? 'bg-daun-tua' : 'bg-tomat',
+                      )}
+                    />
+                    {daring ? 'Online' : 'Offline'}
+                  </p>
+                ) : null}
               </div>
             </div>
             <button

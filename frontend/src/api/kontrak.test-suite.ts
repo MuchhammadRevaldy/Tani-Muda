@@ -1991,6 +1991,7 @@ export function ujiKontrak(nama: string, siapkan: PenyiapLingkungan): void {
         expect(balasan.jawaban).toBeDefined();
         const riwayat = await K.chatbot.riwayat();
         expect(riwayat.length).toBeGreaterThan(0);
+        expect(typeof (await K.chatbot.status()).terhubung).toBe('boolean');
       });
 
       it('cuaca desa', async () => {

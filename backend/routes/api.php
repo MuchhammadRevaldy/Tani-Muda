@@ -84,6 +84,7 @@ Route::middleware('auth:sanctum')->group(function () use ($endpointBelumTersedia
     // Chatbot Tanya Tani Muda (F-05)
     Route::post('/chatbot', [ChatbotController::class, 'tanya']);
     Route::get('/chatbot/riwayat', [ChatbotController::class, 'riwayat']);
+    Route::get('/chatbot/status', [ChatbotController::class, 'status']);
 
     // Marketplace stok siap jual + COD (F-07)
     Route::get('/stok', [StokController::class, 'daftar']);
