@@ -4,10 +4,18 @@ Tempel blok di bawah ke Antigravity, dengan repo di branch `prod` yang sudah di-
 
 ````text
 Revisi proyek Remotion `docs/video/remotion/` (video demo Tani Muda, 19 adegan, suara di
-public/suara/S01–S19.mp3). Durasi tetap mengikuti suara. Footage aplikasi dan efek kamera zoom/pan
-yang sudah ada DIPERTAHANKAN. Yang diubah: pembuka (S01–S04), label fitur di kiri bawah, adegan
-teknologi (S18), penutup (S19), dan semua adegan mendapat ilustrasi per kata.
+public/suara/S01–S19.mp3). Durasi tetap mengikuti suara.
 Jangan mengubah apa pun di frontend/, backend/, atau video/ (folder teaser Oktober, hanya dibaca).
+
+## WAJIB DIPERTAHANKAN (pemilik produk sudah suka, jangan disentuh)
+- Metode zoom-in dan kamera berjalan di adegan footage: `src/komponen/Kamera.tsx`, perhitungan
+  fokus dari jejak, skala, waktu, dan pegasnya.
+- Posisi dan ukuran HP/laptop (`BingkaiPerangkat.tsx`) di setiap adegan footage: HP tetap di tengah
+  dan tetap di-zoom besar seperti sekarang. Jangan menggeser, mengecilkan, atau membagi layar.
+- Potongan footage, playbackRate, urutan adegan, dan animasi notifikasi PWA.
+Tugas revisi ini HANYA mengganti aset yang terlihat generik dan membosankan (pembuka S01–S04,
+label fitur kiri bawah, S18, S19) dan menambah ilustrasi per kata DI RUANG KOSONG, tanpa mengubah
+cara footage ditampilkan. Bila ada keraguan, pilih perubahan yang tidak menyentuh adegan footage.
 
 ## Masalah versi sekarang (hasil review)
 1. Pembuka S01–S04 terasa kosong dan generik: layar gelap dengan cahaya samar dan logo di tengah,
@@ -51,17 +59,22 @@ pohon). Pakai "latar tenang":
   lalu laporkan.
 
 ## Langkah 2: label fitur baru (ganti KeteranganBawah)
-Hapus kotak gelap kiri bawah. Ganti dengan tata letak terbagi: perangkat (HP/laptop) di satu sisi,
-teks di sisi lain di ruang kosong latar tenang, tidak pernah menutupi footage.
+Hapus kotak gelap kiri bawah (sekarang menutupi navigasi bawah HP dan teks footage). Saat HP di
+tengah, ada kolom kosong kiri dan kanan selebar sekitar 520px. Taruh label fitur di KOLOM KIRI
+(tengah vertikal, rata kiri, margin 72px) dan ilustrasi kata kunci di KOLOM KANAN. Hitung lebar
+kolom dari posisi bingkai HP yang sudah ada per frame (bisa berubah saat kamera zoom); bila kolom
+menyempit di bawah 360px karena zoom, sembunyikan ilustrasi dengan memudar dan pertahankan label.
+Untuk adegan laptop (layar lebar), taruh label di pita atas kiri di atas latar, bukan di atas footage.
+Label dan ilustrasi TIDAK PERNAH menutupi area bingkai perangkat.
 - Baris kecil: nomor bab dan kata kunci, mis. "03 · Hitung" (24px, 600, warna limau tua #4E7A12,
   angka tabular), muncul saat adegan mulai.
 - Judul fitur 64–72px, 800, warna teks #2E3547, maksimal 5 kata, muncul per kata mengikuti ucapan
   (JudulKata). Satu kata kunci oranye #F27F3D.
 - Di bawahnya 1–3 ilustrasi kecil (120–180px) yang masing-masing muncul saat kata kuncinya diucapkan,
   dengan label 2–3 kata (28px, 600). Tidak ada kalimat panjang.
-- Subtitel narasi di tengah bawah tanpa kotak (gaya Subtitel teaser, 34px, teks gelap dengan pinggir
-  putih tipis; di adegan gelap teks putih dengan pinggir gelap), maksimal 2 baris, berganti per frasa.
-  Bisa dimatikan lewat prop `subtitel`.
+- Subtitel narasi tanpa kotak (gaya Subtitel teaser, 34px, maksimal 2 baris, berganti per frasa)
+  HANYA di adegan tanpa footage (S01–S04, S18, S19), di tengah bawah. Di adegan footage tidak ada
+  subtitel di tengah bawah karena HP menempati area itu. Bisa dimatikan lewat prop `subtitel`.
 
 ## Langkah 3: isi tiap adegan (kata kunci → ilustrasi, muncul saat kata itu diucapkan)
 Gunakan ilustrasi teaser yang sudah ada bila cocok; bila tidak ada, gambar baru dengan gaya sama
@@ -83,8 +96,8 @@ S04: tunas di tengah tumbuh bertahap; empat stasiun di lintasan melingkar menyal
     diucapkan: Belajar (buku + tombol putar), Hitung (kalkulator), Rawat (gembor menyiram),
     Jual (keranjang + koin). Lalu tagline per kata "Bertani itu bisa untung, asal direncanakan."
     tanpa tanda petik. Lencana kecil di bawah: "Sub-Tema 2 · SDG 8". Kontras ikon langkah normal.
-S05–S17 (footage): pertahankan perangkat dan kamera. Tambah label fitur baru dan ilustrasi kecil
-    sesuai kata kunci narasi:
+S05–S17 (footage): perangkat, footage, dan kamera TIDAK diubah sama sekali. Hanya ganti label
+    kiri bawah dengan label kolom kiri, dan tambah ilustrasi kecil di kolom kanan sesuai kata kunci:
     S05 "contoh perhitungan" → kertas hitung; "kalkulator" → kalkulator.
     S06 "username" → kartu identitas; "kode O-T-P"/"email" → amplop dengan kode; "lima menit" →
         jam pasir; "petani" → sosok petani.
@@ -122,7 +135,18 @@ S19 (gelap): logo dirakit, tagline per kata, baris kecil tunas tumbuh di garis b
   (amplitudo ≤ 4px), keluar memudar saat adegan berakhir. Tidak ada objek yang bergerak terus-menerus
   tanpa alasan.
 
+## Rekam ulang satu klip: deteksi (S10)
+Klip `deteksi` sekarang memakai foto masakan (sawi.webp), sehingga AI menjawab "bukan tanaman
+hidup" dan fitur terlihat gagal. Rekam ulang HANYA klip ini dengan skrip `docs/video/rekam/rekam.mjs`
+yang sama (prod, akun petani-arif), memakai foto daun tanaman hidup dari
+`docs/video/gambar/daun-uji.jpg` (disediakan pemilik produk). Bila berkas itu belum ada, berhenti di
+langkah ini dan minta berkasnya; jangan memakai foto lain dari repo. Pastikan hasil deteksi menyebut
+dugaan penyakit/gejala pada tanaman, lalu perbarui jejak `deteksi.json`. Kamera S10 tetap memakai
+cara yang sama.
+
 ## Pemeriksaan sebelum render akhir
+0. Bandingkan 3 frame adegan footage (S07, S09, S12) sebelum dan sesudah revisi: posisi, ukuran,
+   dan zoom HP harus identik. Bila berbeda, kembalikan.
 1. Buat lembar kontak: satu frame di 15%, 50%, dan 85% tiap adegan (npx remotion still), gabungkan
    jadi `out/lembar-kontak.png`. Periksa sendiri:
    - tidak ada teks atau ilustrasi yang menutupi footage atau terpotong tepi layar;
