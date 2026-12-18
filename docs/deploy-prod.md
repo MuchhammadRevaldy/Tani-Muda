@@ -71,8 +71,19 @@ Di layanan dari repo GitHub:
 | `BERITA_API_KEY` | key berita (bila dipakai) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | sama dengan `backend/.env` lokal (pengingat HP) |
 
-App Password Gmail: myaccount.google.com → Keamanan → Verifikasi 2 Langkah (aktifkan) →
-myaccount.google.com/apppasswords → buat untuk "Tani Muda".
+**Email lewat Brevo (wajib di Railway Trial/Hobby).** Railway paket Trial dan Hobby memblokir port
+SMTP, jadi Gmail SMTP tidak bisa dipakai di sana. Kirim lewat API HTTPS Brevo (gratis 300 email/hari):
+
+1. Daftar di brevo.com.
+2. Senders, Domains & Dedicated IPs → Senders → Add a sender: isi nama `Tani Muda` dan alamat email
+   pengirim (boleh Gmail), lalu klik tautan verifikasi yang dikirim ke email itu.
+3. SMTP & API → API Keys → Generate a new API key → salin.
+4. Variabel Railway: `BREVO_API_KEY` = key tadi, `MAIL_FROM_ADDRESS` = email pengirim yang sudah
+   diverifikasi, `MAIL_FROM_NAME` = `Tani Muda`. Variabel `MAIL_HOST`, `MAIL_USERNAME`,
+   `MAIL_PASSWORD` tidak dipakai bila `BREVO_API_KEY` terisi.
+
+App Password Gmail (hanya untuk SMTP di luar Railway Hobby): myaccount.google.com → Keamanan →
+Verifikasi 2 Langkah (aktifkan) → myaccount.google.com/apppasswords → buat untuk "Tani Muda".
 
 Setelah deploy pertama selesai, cek `https://tani-muda-production.up.railway.app/api/v1/kesehatan`.
 

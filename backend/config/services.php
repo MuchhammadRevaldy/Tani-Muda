@@ -20,6 +20,11 @@ return [
         'driver' => env('OTP_DRIVER', 'log'),
     ],
 
+    // Email kode OTP lewat API HTTPS Brevo (bila diisi), karena port SMTP diblokir di Railway Hobby.
+    'brevo' => [
+        'key' => env('BREVO_API_KEY', ''),
+    ],
+
     // Sandi semua akun data contoh saat seeder data contoh dijalankan (akun uji masuk tanpa OTP).
     'akun_demo' => [
         'sandi' => env('SANDI_AKUN_DEMO', 'tanimuda123'),

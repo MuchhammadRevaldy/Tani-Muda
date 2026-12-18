@@ -7,6 +7,7 @@ use App\Mail\KodeOtpMail;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DataContohSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 
 /*
@@ -220,4 +221,21 @@ it('email gagal terkirim: pendaftaran dibatalkan, data yang sama bisa dipakai la
     Mail::fake();
     $this->postJson('/api/v1/auth/daftar', $daftar)->assertOk();
     Mail::assertSent(KodeOtpMail::class, 1);
+});
+
+it('BREVO_API_KEY terisi: kode dikirim lewat API HTTPS Brevo, penolakan menjadi EMAIL_GAGAL_TERKIRIM', function () {
+    config(['services.otp.driver' => 'email', 'services.brevo.key' => 'kunci-uji', 'mail.from.address' => 'pengirim@contoh.id']);
+    Http::fake(['api.brevo.com/*' => Http::sequence()
+        ->push(['messageId' => 'x'], 201)
+        ->push(['message' => 'sender not valid'], 400)]);
+    daftarAkun('brevo.tani', '085700000014');
+    Http::assertSent(fn ($r) => $r->url() === 'https://api.brevo.com/v3/smtp/email'
+        && $r->header('api-key')[0] === 'kunci-uji'
+        && $r['to'][0]['email'] === 'brevo.tani@contoh.id'
+        && $r['sender']['email'] === 'pengirim@contoh.id'
+        && str_starts_with($r['subject'], 'Kode masuk Tani Muda: '));
+
+    $this->postJson('/api/v1/auth/daftar', ['username' => 'brevo.gagal', 'email' => 'gagal2@contoh.id', 'nomor_hp' => '085700000015', 'sandi' => 'rahasia-123', 'setuju_privasi' => true])
+        ->assertStatus(503)->assertJsonPath('galat.kode', 'EMAIL_GAGAL_TERKIRIM');
+    expect(DB::table('pengguna')->where('username', 'brevo.gagal')->exists())->toBeFalse();
 });
