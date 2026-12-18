@@ -65,16 +65,22 @@ class AuthController extends Controller
         if (Pengguna::where('nomor_hp', $nomorHp)->exists()) {
             throw new GalatApi('NOMOR_SUDAH_DIPAKAI');
         }
-        DB::transaction(fn () => Pengguna::forceCreate([
-            'username' => $username,
-            'email' => $email,
-            'sandi' => Hash::make((string) $sandi),
-            'nomor_hp' => $nomorHp,
-            'setuju_privasi_pada' => now(),
-            'versi_privasi' => self::versiPrivasi(),
-        ]));
+        // Akun hanya tersimpan bila kode ke email benar-benar terkirim; gagal kirim membatalkan
+        // pendaftaran, sehingga username, email, dan nomor yang sama bisa dipakai lagi.
+        $tantangan = DB::transaction(function () use ($request, $username, $email, $sandi, $nomorHp) {
+            Pengguna::forceCreate([
+                'username' => $username,
+                'email' => $email,
+                'sandi' => Hash::make((string) $sandi),
+                'nomor_hp' => $nomorHp,
+                'setuju_privasi_pada' => now(),
+                'versi_privasi' => self::versiPrivasi(),
+            ]);
 
-        return Respons::data($this->tantangan($request, (string) $email));
+            return $this->tantangan($request, (string) $email);
+        });
+
+        return Respons::data($tantangan);
     }
 
     /** POST /auth/masuk */

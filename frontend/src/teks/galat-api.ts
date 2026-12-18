@@ -26,6 +26,7 @@ export const teksGalatKhususApi: Record<KodeGalatKhususApi, string> = {
   SANDI_SALAH: 'Username, email, atau sandi salah',
   USERNAME_DIPAKAI: 'Username ini sudah dipakai. Coba yang lain',
   EMAIL_DIPAKAI: 'Email ini sudah terdaftar. Masuk atau pakai Lupa sandi',
+  EMAIL_GAGAL_TERKIRIM: 'Kode belum bisa dikirim ke email. Coba lagi sebentar lagi',
   NOMOR_SUDAH_DIPAKAI: 'Nomor ini sudah dipakai akun lain',
   NOMOR_SAMA: 'Ini nomormu sekarang. Isi nomor yang baru',
   FOTO_WAJIB: 'Ambil foto hasil panen dulu',

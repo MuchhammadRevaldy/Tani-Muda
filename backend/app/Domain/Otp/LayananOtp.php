@@ -67,7 +67,9 @@ final class LayananOtp
         }
 
         $kode = str_pad((string) random_int(0, 10 ** self::PANJANG - 1), self::PANJANG, '0', STR_PAD_LEFT);
-        DB::transaction(function () use ($tujuan, $kode, $sekarang) {
+        // Kode baru hanya tersimpan bila benar-benar terkirim: gagal kirim membatalkan semuanya,
+        // termasuk transaksi pemanggil (mis. akun yang baru didaftarkan).
+        DB::transaction(function () use ($tujuan, $kode, $sekarang, $emailPenerima) {
             // Kode lama untuk tujuan yang sama dibatalkan.
             DB::table('kode_otp')->where('nomor_hp', $tujuan)->whereNull('dipakai_pada')->whereNull('dibatalkan_pada')
                 ->update(['dibatalkan_pada' => $sekarang]);
@@ -77,8 +79,8 @@ final class LayananOtp
                 'kedaluwarsa_pada' => $sekarang->copy()->addSeconds(self::KEDALUWARSA_DETIK),
                 'dibuat_pada' => $sekarang,
             ]);
+            $this->pengirim->kirim($tujuan, $kode, $emailPenerima);
         });
-        $this->pengirim->kirim($tujuan, $kode, $emailPenerima);
 
         return [
             'kirim_ulang_dalam_detik' => self::JEDA_KIRIM_ULANG_DETIK,

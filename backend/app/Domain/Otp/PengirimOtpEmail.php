@@ -2,9 +2,11 @@
 
 namespace App\Domain\Otp;
 
+use App\Http\Galat\GalatApi;
 use App\Mail\KodeOtpMail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * OTP_DRIVER=email: kode dikirim ke email lewat mailer Laravel (mis. SMTP Gmail dengan App
@@ -27,6 +29,12 @@ final class PengirimOtpEmail implements PengirimOtp
             'nomor' => ['Kode ganti nomor HP Tani Muda', 'mengganti nomor HP akunmu'],
             default => ['Kode masuk Tani Muda', 'masuk ke Tani Muda'],
         };
-        Mail::to($penerima)->send(new KodeOtpMail($kode, $judul, $untuk, intdiv(LayananOtp::KEDALUWARSA_DETIK, 60)));
+        try {
+            Mail::to($penerima)->send(new KodeOtpMail($kode, $judul, $untuk, intdiv(LayananOtp::KEDALUWARSA_DETIK, 60)));
+        } catch (Throwable $e) {
+            // Alasan teknis (mis. login SMTP ditolak) hanya ke log; kode OTP tidak ikut ditulis.
+            Log::error('Email kode OTP gagal dikirim: '.$e->getMessage());
+            throw new GalatApi('EMAIL_GAGAL_TERKIRIM');
+        }
     }
 }

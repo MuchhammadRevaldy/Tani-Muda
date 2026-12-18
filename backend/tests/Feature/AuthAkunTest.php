@@ -206,3 +206,18 @@ it('endpoint demo lokal: daftar pengguna uji, masuk sebagai, kode OTP terakhir, 
     $this->postJson('/api/v1/demo/atur-ulang')->assertNoContent();
     expect(DB::table('pengguna')->where('id', 'petani-arif')->value('nama'))->toBe('Arif Setiawan');
 });
+
+it('email gagal terkirim: pendaftaran dibatalkan, data yang sama bisa dipakai lagi', function () {
+    config(['services.otp.driver' => 'email']);
+    // SMTP yang tidak bisa dihubungi (port 1 di mesin sendiri): pengiriman pasti gagal.
+    config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1, 'mail.mailers.smtp.timeout' => 2]);
+    $daftar = ['username' => 'gagal.kirim', 'email' => 'gagal@contoh.id', 'nomor_hp' => '085700000013', 'sandi' => 'rahasia-123', 'setuju_privasi' => true];
+    $this->postJson('/api/v1/auth/daftar', $daftar)
+        ->assertStatus(503)->assertJsonPath('galat.kode', 'EMAIL_GAGAL_TERKIRIM');
+    expect(DB::table('pengguna')->where('username', 'gagal.kirim')->exists())->toBeFalse()
+        ->and(DB::table('kode_otp')->where('nomor_hp', 'masuk:gagal@contoh.id')->exists())->toBeFalse();
+
+    Mail::fake();
+    $this->postJson('/api/v1/auth/daftar', $daftar)->assertOk();
+    Mail::assertSent(KodeOtpMail::class, 1);
+});
