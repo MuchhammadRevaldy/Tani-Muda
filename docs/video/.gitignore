@@ -1,6 +1,7 @@
 # Hasil kerja lokal video: jangan di-commit (besar dan bisa berisi rahasia)
 footage/
 suara/*.mp3
+suara/*.wav
 remotion/node_modules/
 remotion/out/
 rekam/node_modules/

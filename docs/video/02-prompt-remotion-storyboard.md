@@ -3,7 +3,7 @@
 **Bahan sebelum menempel prompt:**
 - Footage dari Prompt 1 sudah ada di `docs/video/footage/`.
 - Tiga gambar ada di `docs/video/gambar/`.
-- Suara ElevenLabs dari `03-naskah-elevenlabs.md` (dibuat lewat `04-prompt-antigravity-suara.md`) disimpan sebagai `docs/video/suara/S01.mp3` … `S19.mp3`.
+- Suara narasi dari `03-naskah-elevenlabs.md` (ElevenLabs, VoiceStudio, atau TTS lain) disimpan sebagai `docs/video/suara/S01` … `S19` berformat `.mp3` atau `.wav`.
 
 Prompt ini bisa ditempel ke Antigravity juga, atau ke AI agent lain.
 
@@ -14,7 +14,7 @@ SDG 8). Juri menilai video: jelas, runtut, informatif, konsep mudah dipahami. Ta
 
 ## Aset
 - Salin ke `public/`: `docs/video/footage/*` → `public/footage/`, `docs/video/gambar/*` →
-  `public/gambar/`, `docs/video/suara/*.mp3` → `public/suara/`, logo `frontend/public/logo/`
+  `public/gambar/`, `docs/video/suara/*` (.mp3/.wav) → `public/suara/`, logo `frontend/public/logo/`
   (pakai berkas SVG/PNG logo Tani Muda yang ada; jangan menggambar ulang) → `public/logo/`.
 - Musik latar opsional `public/musik.mp3` (bila tidak ada, lewati).
 - Huruf Outfit lewat `@remotion/google-fonts/Outfit`.
@@ -26,11 +26,11 @@ SDG 8). Juri menilai video: jelas, runtut, informatif, konsep mudah dipahami. Ta
 ## Komposisi
 - "DemoTaniMuda" 1920x1080, 30 fps.
 - Durasi tiap adegan dihitung di `calculateMetadata`: max(durasiMinimal adegan, durasi suara
-  `public/suara/<id>.mp3` + 0,8 dtk). Bila berkas suara tidak ada, pakai durasiMinimal. Ukur durasi
+  `public/suara/<id>.mp3` atau `<id>.wav` (pakai yang ada) + 0,8 dtk). Bila berkas suara tidak ada, pakai durasiMinimal. Ukur durasi
   audio dengan `@remotion/media-utils` (getAudioDurationInSeconds) atau `@remotion/media-parser`.
 - Semua adegan di SATU berkas `src/storyboard.ts` (id, judul, keterangan bawah, durasiMinimal,
   tata letak, aset, efek kamera). Rangkai dengan `<TransitionSeries>` (fade/slide 12 frame).
-- Suara: `<Audio src={staticFile('suara/<id>.mp3')} />` di awal tiap adegan (mulai frame 6).
+- Suara: `<Audio src={staticFile('suara/<id>.<ekstensi yang ada>')} />` di awal tiap adegan (mulai frame 6).
   Musik volume 0.12, turun ke 0.05 selama ada suara, fade in 1 dtk dan fade out 2 dtk.
 
 ## Kamera (paling penting)
