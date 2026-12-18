@@ -1,0 +1,2705 @@
+{
+ "S01": [
+  {
+   "teks": "Ini",
+   "mulai": 0.09,
+   "selesai": 0.38
+  },
+  {
+   "teks": "Tani",
+   "mulai": 0.39,
+   "selesai": 0.91
+  },
+  {
+   "teks": "Muda.",
+   "mulai": 0.91,
+   "selesai": 1.56
+  },
+  {
+   "teks": "Aplikasi",
+   "mulai": 1.58,
+   "selesai": 2.06
+  },
+  {
+   "teks": "web",
+   "mulai": 2.06,
+   "selesai": 2.25
+  },
+  {
+   "teks": "yang",
+   "mulai": 2.25,
+   "selesai": 2.5
+  },
+  {
+   "teks": "menemani",
+   "mulai": 2.5,
+   "selesai": 3
+  },
+  {
+   "teks": "anak",
+   "mulai": 3,
+   "selesai": 3.19
+  },
+  {
+   "teks": "muda",
+   "mulai": 3.26,
+   "selesai": 3.5
+  },
+  {
+   "teks": "bertani,",
+   "mulai": 3.5,
+   "selesai": 3.99
+  },
+  {
+   "teks": "dari",
+   "mulai": 4.01,
+   "selesai": 4.01
+  },
+  {
+   "teks": "belajar",
+   "mulai": 4.38,
+   "selesai": 4.84
+  },
+  {
+   "teks": "sampai",
+   "mulai": 4.84,
+   "selesai": 5.31
+  },
+  {
+   "teks": "menjual",
+   "mulai": 5.31,
+   "selesai": 5.84
+  },
+  {
+   "teks": "hasil",
+   "mulai": 5.84,
+   "selesai": 6.21
+  },
+  {
+   "teks": "panen.",
+   "mulai": 6.21,
+   "selesai": 6.72
+  }
+ ],
+ "S02": [
+  {
+   "teks": "Menurut",
+   "mulai": 0.16,
+   "selesai": 0.49
+  },
+  {
+   "teks": "Sensus",
+   "mulai": 0.49,
+   "selesai": 0.91
+  },
+  {
+   "teks": "Pertanian",
+   "mulai": 0.97,
+   "selesai": 1.58
+  },
+  {
+   "teks": "dua",
+   "mulai": 1.58,
+   "selesai": 1.88
+  },
+  {
+   "teks": "ribu",
+   "mulai": 1.88,
+   "selesai": 2.18
+  },
+  {
+   "teks": "dua",
+   "mulai": 2.18,
+   "selesai": 2.48
+  },
+  {
+   "teks": "puluh",
+   "mulai": 2.48,
+   "selesai": 2.78
+  },
+  {
+   "teks": "tiga,",
+   "mulai": 1.59,
+   "selesai": 2.69
+  },
+  {
+   "teks": "hanya",
+   "mulai": 2.82,
+   "selesai": 3.21
+  },
+  {
+   "teks": "dua",
+   "mulai": 3.21,
+   "selesai": 3.51
+  },
+  {
+   "teks": "puluh",
+   "mulai": 3.51,
+   "selesai": 3.81
+  },
+  {
+   "teks": "satu",
+   "mulai": 3.81,
+   "selesai": 4.11
+  },
+  {
+   "teks": "koma",
+   "mulai": 4.11,
+   "selesai": 4.41
+  },
+  {
+   "teks": "sembilan",
+   "mulai": 4.41,
+   "selesai": 4.71
+  },
+  {
+   "teks": "puluh",
+   "mulai": 4.71,
+   "selesai": 5.01
+  },
+  {
+   "teks": "tiga",
+   "mulai": 5.01,
+   "selesai": 5.31
+  },
+  {
+   "teks": "persen",
+   "mulai": 3.21,
+   "selesai": 4.73
+  },
+  {
+   "teks": "petani",
+   "mulai": 4.73,
+   "selesai": 5.31
+  },
+  {
+   "teks": "di",
+   "mulai": 5.34,
+   "selesai": 5.53
+  },
+  {
+   "teks": "Indonesia",
+   "mulai": 5.53,
+   "selesai": 6.4
+  },
+  {
+   "teks": "yang",
+   "mulai": 6.73,
+   "selesai": 6.86
+  },
+  {
+   "teks": "berusia",
+   "mulai": 6.86,
+   "selesai": 7.49
+  },
+  {
+   "teks": "sembilan",
+   "mulai": 7.49,
+   "selesai": 7.79
+  },
+  {
+   "teks": "belas",
+   "mulai": 7.49,
+   "selesai": 8.03
+  },
+  {
+   "teks": "sampai",
+   "mulai": 8.03,
+   "selesai": 8.57
+  },
+  {
+   "teks": "tiga",
+   "mulai": 8.57,
+   "selesai": 8.87
+  },
+  {
+   "teks": "puluh",
+   "mulai": 8.87,
+   "selesai": 9.17
+  },
+  {
+   "teks": "sembilan",
+   "mulai": 8.57,
+   "selesai": 9.11
+  },
+  {
+   "teks": "tahun.",
+   "mulai": 9.11,
+   "selesai": 9.72
+  },
+  {
+   "teks": "Petani",
+   "mulai": 9.72,
+   "selesai": 10.34
+  },
+  {
+   "teks": "muda",
+   "mulai": 10.34,
+   "selesai": 10.75
+  },
+  {
+   "teks": "semakin",
+   "mulai": 10.75,
+   "selesai": 11.47
+  },
+  {
+   "teks": "sedikit.",
+   "mulai": 11.47,
+   "selesai": 12.22
+  }
+ ],
+ "S03": [
+  {
+   "teks": "Kenapa?",
+   "mulai": 0.19,
+   "selesai": 1
+  },
+  {
+   "teks": "Karena",
+   "mulai": 1.16,
+   "selesai": 1.42
+  },
+  {
+   "teks": "empat",
+   "mulai": 1.42,
+   "selesai": 1.69
+  },
+  {
+   "teks": "ketidakpastian",
+   "mulai": 1.79,
+   "selesai": 2.75
+  },
+  {
+   "teks": "sekaligus.",
+   "mulai": 2.75,
+   "selesai": 3.47
+  },
+  {
+   "teks": "Pengetahuan",
+   "mulai": 3.68,
+   "selesai": 4.36
+  },
+  {
+   "teks": "yang",
+   "mulai": 4.36,
+   "selesai": 4.68
+  },
+  {
+   "teks": "terbatas.",
+   "mulai": 4.68,
+   "selesai": 5.51
+  },
+  {
+   "teks": "Modal",
+   "mulai": 5.57,
+   "selesai": 5.88
+  },
+  {
+   "teks": "yang",
+   "mulai": 5.88,
+   "selesai": 6.1
+  },
+  {
+   "teks": "tidak",
+   "mulai": 6.18,
+   "selesai": 6.55
+  },
+  {
+   "teks": "terukur.",
+   "mulai": 6.55,
+   "selesai": 7.1
+  },
+  {
+   "teks": "Jadwal",
+   "mulai": 7.1,
+   "selesai": 7.52
+  },
+  {
+   "teks": "perawatan",
+   "mulai": 7.52,
+   "selesai": 8.15
+  },
+  {
+   "teks": "yang",
+   "mulai": 8.15,
+   "selesai": 8.42
+  },
+  {
+   "teks": "sering",
+   "mulai": 8.44,
+   "selesai": 8.85
+  },
+  {
+   "teks": "terlupa.",
+   "mulai": 8.85,
+   "selesai": 9.54
+  },
+  {
+   "teks": "Dan",
+   "mulai": 9.62,
+   "selesai": 9.78
+  },
+  {
+   "teks": "pasar",
+   "mulai": 9.78,
+   "selesai": 10.18
+  },
+  {
+   "teks": "yang",
+   "mulai": 10.18,
+   "selesai": 10.42
+  },
+  {
+   "teks": "tidak",
+   "mulai": 10.53,
+   "selesai": 10.9
+  },
+  {
+   "teks": "pasti,",
+   "mulai": 10.9,
+   "selesai": 11.42
+  },
+  {
+   "teks": "karena",
+   "mulai": 11.61,
+   "selesai": 11.8
+  },
+  {
+   "teks": "hasil",
+   "mulai": 11.8,
+   "selesai": 12.11
+  },
+  {
+   "teks": "panen",
+   "mulai": 12.11,
+   "selesai": 12.42
+  },
+  {
+   "teks": "bergantung",
+   "mulai": 12.42,
+   "selesai": 13.05
+  },
+  {
+   "teks": "pada",
+   "mulai": 13.05,
+   "selesai": 13.29
+  },
+  {
+   "teks": "tengkulak.",
+   "mulai": 13.29,
+   "selesai": 13.88
+  }
+ ],
+ "S04": [
+  {
+   "teks": "Tani",
+   "mulai": 0.07,
+   "selesai": 0.29
+  },
+  {
+   "teks": "Muda",
+   "mulai": 0.29,
+   "selesai": 0.58
+  },
+  {
+   "teks": "menjawab",
+   "mulai": 0.58,
+   "selesai": 1.14
+  },
+  {
+   "teks": "keempatnya",
+   "mulai": 1.24,
+   "selesai": 1.89
+  },
+  {
+   "teks": "dalam",
+   "mulai": 1.89,
+   "selesai": 2.26
+  },
+  {
+   "teks": "satu",
+   "mulai": 2.26,
+   "selesai": 2.55
+  },
+  {
+   "teks": "siklus:",
+   "mulai": 2.57,
+   "selesai": 3.23
+  },
+  {
+   "teks": "belajar,",
+   "mulai": 3.34,
+   "selesai": 3.91
+  },
+  {
+   "teks": "hitung,",
+   "mulai": 4.27,
+   "selesai": 4.68
+  },
+  {
+   "teks": "rawat,",
+   "mulai": 4.68,
+   "selesai": 5.25
+  },
+  {
+   "teks": "dan",
+   "mulai": 5.25,
+   "selesai": 5.41
+  },
+  {
+   "teks": "jual.",
+   "mulai": 5.66,
+   "selesai": 6.25
+  },
+  {
+   "teks": "Sesuai",
+   "mulai": 6.42,
+   "selesai": 6.87
+  },
+  {
+   "teks": "tema",
+   "mulai": 6.91,
+   "selesai": 7.18
+  },
+  {
+   "teks": "pemberdayaan",
+   "mulai": 7.18,
+   "selesai": 8.11
+  },
+  {
+   "teks": "ekonomi",
+   "mulai": 8.11,
+   "selesai": 8.64
+  },
+  {
+   "teks": "digital,",
+   "mulai": 8.64,
+   "selesai": 9.43
+  },
+  {
+   "teks": "tujuan",
+   "mulai": 9.43,
+   "selesai": 9.87
+  },
+  {
+   "teks": "kami",
+   "mulai": 9.87,
+   "selesai": 10.17
+  },
+  {
+   "teks": "sederhana:",
+   "mulai": 10.17,
+   "selesai": 11.04
+  },
+  {
+   "teks": "bertani",
+   "mulai": 11.11,
+   "selesai": 11.6
+  },
+  {
+   "teks": "itu",
+   "mulai": 11.6,
+   "selesai": 11.84
+  },
+  {
+   "teks": "bisa",
+   "mulai": 11.86,
+   "selesai": 12.32
+  },
+  {
+   "teks": "untung,",
+   "mulai": 12.32,
+   "selesai": 12.79
+  },
+  {
+   "teks": "asal",
+   "mulai": 13.1,
+   "selesai": 13.26
+  },
+  {
+   "teks": "direncanakan.",
+   "mulai": 13.26,
+   "selesai": 14.27
+  }
+ ],
+ "S05": [
+  {
+   "teks": "Di",
+   "mulai": 0.13,
+   "selesai": 0.13
+  },
+  {
+   "teks": "halaman",
+   "mulai": 0.2,
+   "selesai": 0.58
+  },
+  {
+   "teks": "depan,",
+   "mulai": 0.58,
+   "selesai": 0.98
+  },
+  {
+   "teks": "calon",
+   "mulai": 1.25,
+   "selesai": 1.37
+  },
+  {
+   "teks": "petani",
+   "mulai": 1.37,
+   "selesai": 1.74
+  },
+  {
+   "teks": "langsung",
+   "mulai": 1.74,
+   "selesai": 2.23
+  },
+  {
+   "teks": "melihat",
+   "mulai": 2.23,
+   "selesai": 2.65
+  },
+  {
+   "teks": "contoh",
+   "mulai": 2.75,
+   "selesai": 3.05
+  },
+  {
+   "teks": "perhitungan.",
+   "mulai": 3.05,
+   "selesai": 3.8
+  },
+  {
+   "teks": "Semua",
+   "mulai": 3.88,
+   "selesai": 4.16
+  },
+  {
+   "teks": "angkanya",
+   "mulai": 4.16,
+   "selesai": 4.74
+  },
+  {
+   "teks": "dihitung",
+   "mulai": 4.74,
+   "selesai": 5.31
+  },
+  {
+   "teks": "dari",
+   "mulai": 5.32,
+   "selesai": 5.61
+  },
+  {
+   "teks": "resep",
+   "mulai": 5.61,
+   "selesai": 5.97
+  },
+  {
+   "teks": "tanam",
+   "mulai": 5.97,
+   "selesai": 6.33
+  },
+  {
+   "teks": "yang",
+   "mulai": 6.33,
+   "selesai": 6.62
+  },
+  {
+   "teks": "sama",
+   "mulai": 6.62,
+   "selesai": 6.87
+  },
+  {
+   "teks": "dengan",
+   "mulai": 7.16,
+   "selesai": 7.37
+  },
+  {
+   "teks": "kalkulator",
+   "mulai": 7.37,
+   "selesai": 8
+  },
+  {
+   "teks": "di",
+   "mulai": 8,
+   "selesai": 8.14
+  },
+  {
+   "teks": "dalam",
+   "mulai": 8.14,
+   "selesai": 8.48
+  },
+  {
+   "teks": "aplikasi,",
+   "mulai": 8.54,
+   "selesai": 9.29
+  },
+  {
+   "teks": "bukan",
+   "mulai": 9.34,
+   "selesai": 9.62
+  },
+  {
+   "teks": "angka",
+   "mulai": 9.62,
+   "selesai": 9.95
+  },
+  {
+   "teks": "tempelan.",
+   "mulai": 9.95,
+   "selesai": 10.7
+  }
+ ],
+ "S06": [
+  {
+   "teks": "Mendaftar",
+   "mulai": 0.07,
+   "selesai": 0.67
+  },
+  {
+   "teks": "cukup",
+   "mulai": 0.67,
+   "selesai": 1.04
+  },
+  {
+   "teks": "dengan",
+   "mulai": 1.04,
+   "selesai": 1.48
+  },
+  {
+   "teks": "username,",
+   "mulai": 1.49,
+   "selesai": 2.25
+  },
+  {
+   "teks": "email,",
+   "mulai": 2.25,
+   "selesai": 2.78
+  },
+  {
+   "teks": "dan",
+   "mulai": 2.78,
+   "selesai": 3
+  },
+  {
+   "teks": "sandi.",
+   "mulai": 3,
+   "selesai": 3.44
+  },
+  {
+   "teks": "Untuk",
+   "mulai": 3.69,
+   "selesai": 3.86
+  },
+  {
+   "teks": "keamanan,",
+   "mulai": 3.9,
+   "selesai": 4.74
+  },
+  {
+   "teks": "Tani",
+   "mulai": 4.81,
+   "selesai": 5.06
+  },
+  {
+   "teks": "Muda",
+   "mulai": 5.06,
+   "selesai": 5.38
+  },
+  {
+   "teks": "mengirim",
+   "mulai": 5.38,
+   "selesai": 5.93
+  },
+  {
+   "teks": "kode",
+   "mulai": 6.05,
+   "selesai": 6.34
+  },
+  {
+   "teks": "O-T-P",
+   "mulai": 6.43,
+   "selesai": 6.59
+  },
+  {
+   "teks": "enam",
+   "mulai": 6.59,
+   "selesai": 6.83
+  },
+  {
+   "teks": "angka",
+   "mulai": 6.83,
+   "selesai": 7.23
+  },
+  {
+   "teks": "ke",
+   "mulai": 7.23,
+   "selesai": 7.39
+  },
+  {
+   "teks": "email",
+   "mulai": 7.39,
+   "selesai": 7.8
+  },
+  {
+   "teks": "pengguna.",
+   "mulai": 7.8,
+   "selesai": 8.54
+  },
+  {
+   "teks": "Kode",
+   "mulai": 8.54,
+   "selesai": 8.87
+  },
+  {
+   "teks": "ini",
+   "mulai": 8.87,
+   "selesai": 9.13
+  },
+  {
+   "teks": "hanya",
+   "mulai": 9.13,
+   "selesai": 9.56
+  },
+  {
+   "teks": "berlaku",
+   "mulai": 9.56,
+   "selesai": 10.15
+  },
+  {
+   "teks": "lima",
+   "mulai": 10.15,
+   "selesai": 10.41
+  },
+  {
+   "teks": "menit.",
+   "mulai": 10.41,
+   "selesai": 10.88
+  },
+  {
+   "teks": "Setelah",
+   "mulai": 11.08,
+   "selesai": 11.34
+  },
+  {
+   "teks": "kode",
+   "mulai": 11.34,
+   "selesai": 11.6
+  },
+  {
+   "teks": "dimasukkan,",
+   "mulai": 11.6,
+   "selesai": 12.29
+  },
+  {
+   "teks": "pengguna",
+   "mulai": 12.58,
+   "selesai": 12.9
+  },
+  {
+   "teks": "memilih",
+   "mulai": 12.9,
+   "selesai": 13.37
+  },
+  {
+   "teks": "perannya.",
+   "mulai": 13.37,
+   "selesai": 14.04
+  },
+  {
+   "teks": "Di",
+   "mulai": 14.34,
+   "selesai": 14.34
+  },
+  {
+   "teks": "sini",
+   "mulai": 14.38,
+   "selesai": 14.7
+  },
+  {
+   "teks": "kita",
+   "mulai": 14.7,
+   "selesai": 15.05
+  },
+  {
+   "teks": "memilih",
+   "mulai": 15.13,
+   "selesai": 15.69
+  },
+  {
+   "teks": "petani,",
+   "mulai": 15.69,
+   "selesai": 16.39
+  },
+  {
+   "teks": "mengisi",
+   "mulai": 16.43,
+   "selesai": 16.91
+  },
+  {
+   "teks": "nama",
+   "mulai": 16.91,
+   "selesai": 17.2
+  },
+  {
+   "teks": "dan",
+   "mulai": 17.2,
+   "selesai": 17.41
+  },
+  {
+   "teks": "desa",
+   "mulai": 17.42,
+   "selesai": 17.71
+  },
+  {
+   "teks": "lokasi",
+   "mulai": 17.71,
+   "selesai": 18.15
+  },
+  {
+   "teks": "lahan,",
+   "mulai": 18.15,
+   "selesai": 18.69
+  },
+  {
+   "teks": "lalu",
+   "mulai": 18.74,
+   "selesai": 18.91
+  },
+  {
+   "teks": "langsung",
+   "mulai": 18.91,
+   "selesai": 19.37
+  },
+  {
+   "teks": "masuk",
+   "mulai": 19.37,
+   "selesai": 19.62
+  },
+  {
+   "teks": "ke",
+   "mulai": 19.7,
+   "selesai": 19.77
+  },
+  {
+   "teks": "beranda.",
+   "mulai": 19.77,
+   "selesai": 20.18
+  }
+ ],
+ "S07": [
+  {
+   "teks": "Sebelum",
+   "mulai": 0.14,
+   "selesai": 0.49
+  },
+  {
+   "teks": "menanam,",
+   "mulai": 0.49,
+   "selesai": 0.99
+  },
+  {
+   "teks": "petani",
+   "mulai": 1.27,
+   "selesai": 1.54
+  },
+  {
+   "teks": "memilih",
+   "mulai": 1.54,
+   "selesai": 2.03
+  },
+  {
+   "teks": "tanaman,",
+   "mulai": 2.03,
+   "selesai": 2.57
+  },
+  {
+   "teks": "cara",
+   "mulai": 2.86,
+   "selesai": 3.05
+  },
+  {
+   "teks": "tanam,",
+   "mulai": 3.05,
+   "selesai": 3.58
+  },
+  {
+   "teks": "dan",
+   "mulai": 3.74,
+   "selesai": 3.94
+  },
+  {
+   "teks": "luas",
+   "mulai": 3.94,
+   "selesai": 4.28
+  },
+  {
+   "teks": "lahannya.",
+   "mulai": 4.28,
+   "selesai": 5
+  },
+  {
+   "teks": "Tani",
+   "mulai": 5,
+   "selesai": 5.24
+  },
+  {
+   "teks": "Muda",
+   "mulai": 5.25,
+   "selesai": 5.48
+  },
+  {
+   "teks": "langsung",
+   "mulai": 5.48,
+   "selesai": 5.97
+  },
+  {
+   "teks": "menghitung",
+   "mulai": 5.97,
+   "selesai": 6.59
+  },
+  {
+   "teks": "kebutuhan",
+   "mulai": 6.59,
+   "selesai": 7.13
+  },
+  {
+   "teks": "benih",
+   "mulai": 7.13,
+   "selesai": 7.43
+  },
+  {
+   "teks": "dan",
+   "mulai": 7.43,
+   "selesai": 7.61
+  },
+  {
+   "teks": "pupuk,",
+   "mulai": 7.61,
+   "selesai": 8.16
+  },
+  {
+   "teks": "total",
+   "mulai": 8.33,
+   "selesai": 8.57
+  },
+  {
+   "teks": "modal,",
+   "mulai": 8.57,
+   "selesai": 9.07
+  },
+  {
+   "teks": "dan",
+   "mulai": 9.25,
+   "selesai": 9.43
+  },
+  {
+   "teks": "titik",
+   "mulai": 9.43,
+   "selesai": 9.88
+  },
+  {
+   "teks": "impas,",
+   "mulai": 9.88,
+   "selesai": 10.44
+  },
+  {
+   "teks": "yaitu",
+   "mulai": 10.51,
+   "selesai": 10.73
+  },
+  {
+   "teks": "panen",
+   "mulai": 10.84,
+   "selesai": 11.17
+  },
+  {
+   "teks": "minimal",
+   "mulai": 11.17,
+   "selesai": 11.7
+  },
+  {
+   "teks": "yang",
+   "mulai": 11.7,
+   "selesai": 11.96
+  },
+  {
+   "teks": "harus",
+   "mulai": 11.99,
+   "selesai": 12.38
+  },
+  {
+   "teks": "terjual",
+   "mulai": 12.38,
+   "selesai": 12.82
+  },
+  {
+   "teks": "supaya",
+   "mulai": 13.04,
+   "selesai": 13.33
+  },
+  {
+   "teks": "tidak",
+   "mulai": 13.33,
+   "selesai": 13.71
+  },
+  {
+   "teks": "rugi.",
+   "mulai": 13.71,
+   "selesai": 14.06
+  },
+  {
+   "teks": "Ada",
+   "mulai": 14.54,
+   "selesai": 14.55
+  },
+  {
+   "teks": "juga",
+   "mulai": 14.55,
+   "selesai": 14.83
+  },
+  {
+   "teks": "skenario",
+   "mulai": 14.83,
+   "selesai": 15.38
+  },
+  {
+   "teks": "kalau",
+   "mulai": 15.38,
+   "selesai": 15.73
+  },
+  {
+   "teks": "panen",
+   "mulai": 15.73,
+   "selesai": 16.07
+  },
+  {
+   "teks": "kurang",
+   "mulai": 16.07,
+   "selesai": 16.48
+  },
+  {
+   "teks": "baik.",
+   "mulai": 16.48,
+   "selesai": 17
+  },
+  {
+   "teks": "Setelah",
+   "mulai": 17.19,
+   "selesai": 17.5
+  },
+  {
+   "teks": "rencana",
+   "mulai": 17.5,
+   "selesai": 18.01
+  },
+  {
+   "teks": "disimpan,",
+   "mulai": 18.01,
+   "selesai": 18.73
+  },
+  {
+   "teks": "jadwal",
+   "mulai": 18.76,
+   "selesai": 19.16
+  },
+  {
+   "teks": "tugas",
+   "mulai": 19.16,
+   "selesai": 19.45
+  },
+  {
+   "teks": "dibuat",
+   "mulai": 19.56,
+   "selesai": 19.94
+  },
+  {
+   "teks": "otomatis.",
+   "mulai": 20.01,
+   "selesai": 20.66
+  }
+ ],
+ "S08": [
+  {
+   "teks": "Setiap",
+   "mulai": 0.16,
+   "selesai": 0.43
+  },
+  {
+   "teks": "hari,",
+   "mulai": 0.43,
+   "selesai": 0.86
+  },
+  {
+   "teks": "beranda",
+   "mulai": 0.86,
+   "selesai": 1.37
+  },
+  {
+   "teks": "menunjukkan",
+   "mulai": 1.37,
+   "selesai": 2.17
+  },
+  {
+   "teks": "umur",
+   "mulai": 2.17,
+   "selesai": 2.45
+  },
+  {
+   "teks": "tanaman,",
+   "mulai": 2.45,
+   "selesai": 3.2
+  },
+  {
+   "teks": "tugas",
+   "mulai": 3.25,
+   "selesai": 3.6
+  },
+  {
+   "teks": "hari",
+   "mulai": 3.6,
+   "selesai": 3.93
+  },
+  {
+   "teks": "ini,",
+   "mulai": 3.93,
+   "selesai": 4.32
+  },
+  {
+   "teks": "perkiraan",
+   "mulai": 4.39,
+   "selesai": 4.98
+  },
+  {
+   "teks": "cuaca",
+   "mulai": 4.98,
+   "selesai": 5.35
+  },
+  {
+   "teks": "di",
+   "mulai": 5.35,
+   "selesai": 5.5
+  },
+  {
+   "teks": "desanya,",
+   "mulai": 5.5,
+   "selesai": 6.21
+  },
+  {
+   "teks": "dan",
+   "mulai": 6.23,
+   "selesai": 6.41
+  },
+  {
+   "teks": "harga",
+   "mulai": 6.41,
+   "selesai": 6.74
+  },
+  {
+   "teks": "pasar",
+   "mulai": 6.74,
+   "selesai": 7.03
+  },
+  {
+   "teks": "terbaru",
+   "mulai": 7.08,
+   "selesai": 7.53
+  },
+  {
+   "teks": "dari",
+   "mulai": 7.56,
+   "selesai": 7.8
+  },
+  {
+   "teks": "berita.",
+   "mulai": 7.8,
+   "selesai": 8.24
+  },
+  {
+   "teks": "Petani",
+   "mulai": 8.71,
+   "selesai": 8.9
+  },
+  {
+   "teks": "tidak",
+   "mulai": 8.9,
+   "selesai": 9.22
+  },
+  {
+   "teks": "perlu",
+   "mulai": 9.22,
+   "selesai": 9.54
+  },
+  {
+   "teks": "menebak",
+   "mulai": 9.54,
+   "selesai": 9.98
+  },
+  {
+   "teks": "apa",
+   "mulai": 9.98,
+   "selesai": 10.1
+  },
+  {
+   "teks": "yang",
+   "mulai": 10.26,
+   "selesai": 10.38
+  },
+  {
+   "teks": "harus",
+   "mulai": 10.51,
+   "selesai": 10.75
+  },
+  {
+   "teks": "dikerjakan.",
+   "mulai": 10.75,
+   "selesai": 11.51
+  }
+ ],
+ "S09": [
+  {
+   "teks": "Saat",
+   "mulai": 0.13,
+   "selesai": 0.26
+  },
+  {
+   "teks": "petani",
+   "mulai": 0.26,
+   "selesai": 0.66
+  },
+  {
+   "teks": "memasukkan",
+   "mulai": 0.66,
+   "selesai": 1.32
+  },
+  {
+   "teks": "hasil",
+   "mulai": 1.32,
+   "selesai": 1.6
+  },
+  {
+   "teks": "ukur,",
+   "mulai": 1.72,
+   "selesai": 2.16
+  },
+  {
+   "teks": "misalnya",
+   "mulai": 2.21,
+   "selesai": 2.73
+  },
+  {
+   "teks": "pH",
+   "mulai": 2.85,
+   "selesai": 3
+  },
+  {
+   "teks": "dan",
+   "mulai": 3.03,
+   "selesai": 3.23
+  },
+  {
+   "teks": "kepekatan",
+   "mulai": 3.23,
+   "selesai": 3.92
+  },
+  {
+   "teks": "nutrisi,",
+   "mulai": 3.92,
+   "selesai": 4.5
+  },
+  {
+   "teks": "Tani",
+   "mulai": 4.56,
+   "selesai": 4.76
+  },
+  {
+   "teks": "Muda",
+   "mulai": 4.9,
+   "selesai": 5.02
+  },
+  {
+   "teks": "langsung",
+   "mulai": 5.02,
+   "selesai": 5.56
+  },
+  {
+   "teks": "menerjemahkannya",
+   "mulai": 5.56,
+   "selesai": 6.62
+  },
+  {
+   "teks": "menjadi",
+   "mulai": 6.62,
+   "selesai": 7.09
+  },
+  {
+   "teks": "saran",
+   "mulai": 7.09,
+   "selesai": 7.42
+  },
+  {
+   "teks": "yang",
+   "mulai": 7.42,
+   "selesai": 7.69
+  },
+  {
+   "teks": "bisa",
+   "mulai": 7.69,
+   "selesai": 7.96
+  },
+  {
+   "teks": "dikerjakan.",
+   "mulai": 7.96,
+   "selesai": 8.74
+  }
+ ],
+ "S10": [
+  {
+   "teks": "Kalau",
+   "mulai": 0.19,
+   "selesai": 0.31
+  },
+  {
+   "teks": "daun",
+   "mulai": 0.31,
+   "selesai": 0.55
+  },
+  {
+   "teks": "terlihat",
+   "mulai": 0.55,
+   "selesai": 1
+  },
+  {
+   "teks": "tidak",
+   "mulai": 1.06,
+   "selesai": 1.34
+  },
+  {
+   "teks": "sehat,",
+   "mulai": 1.34,
+   "selesai": 1.84
+  },
+  {
+   "teks": "petani",
+   "mulai": 1.96,
+   "selesai": 2.26
+  },
+  {
+   "teks": "cukup",
+   "mulai": 2.26,
+   "selesai": 2.6
+  },
+  {
+   "teks": "memotretnya.",
+   "mulai": 2.66,
+   "selesai": 3.52
+  },
+  {
+   "teks": "Kecerdasan",
+   "mulai": 3.52,
+   "selesai": 4.16
+  },
+  {
+   "teks": "buatan",
+   "mulai": 4.16,
+   "selesai": 4.47
+  },
+  {
+   "teks": "menganalisis",
+   "mulai": 4.57,
+   "selesai": 5.26
+  },
+  {
+   "teks": "dugaan",
+   "mulai": 5.26,
+   "selesai": 5.78
+  },
+  {
+   "teks": "penyakitnya",
+   "mulai": 5.78,
+   "selesai": 6.45
+  },
+  {
+   "teks": "dan",
+   "mulai": 6.77,
+   "selesai": 6.88
+  },
+  {
+   "teks": "memberi",
+   "mulai": 6.88,
+   "selesai": 7.32
+  },
+  {
+   "teks": "langkah",
+   "mulai": 7.32,
+   "selesai": 7.76
+  },
+  {
+   "teks": "penanganan",
+   "mulai": 7.76,
+   "selesai": 8.39
+  },
+  {
+   "teks": "yang",
+   "mulai": 8.39,
+   "selesai": 8.63
+  },
+  {
+   "teks": "aman.",
+   "mulai": 8.63,
+   "selesai": 8.94
+  }
+ ],
+ "S11": [
+  {
+   "teks": "Ada",
+   "mulai": 0.25,
+   "selesai": 0.25
+  },
+  {
+   "teks": "juga",
+   "mulai": 0.26,
+   "selesai": 0.59
+  },
+  {
+   "teks": "asisten",
+   "mulai": 0.59,
+   "selesai": 1.18
+  },
+  {
+   "teks": "Tanya",
+   "mulai": 1.18,
+   "selesai": 1.6
+  },
+  {
+   "teks": "Tani",
+   "mulai": 1.6,
+   "selesai": 1.93
+  },
+  {
+   "teks": "Muda.",
+   "mulai": 1.93,
+   "selesai": 2.49
+  },
+  {
+   "teks": "Statusnya",
+   "mulai": 2.58,
+   "selesai": 3.16
+  },
+  {
+   "teks": "terlihat",
+   "mulai": 3.16,
+   "selesai": 3.74
+  },
+  {
+   "teks": "online,",
+   "mulai": 3.74,
+   "selesai": 4.32
+  },
+  {
+   "teks": "dan",
+   "mulai": 4.36,
+   "selesai": 4.5
+  },
+  {
+   "teks": "jawabannya",
+   "mulai": 4.5,
+   "selesai": 5.11
+  },
+  {
+   "teks": "berpegang",
+   "mulai": 5.11,
+   "selesai": 5.69
+  },
+  {
+   "teks": "pada",
+   "mulai": 5.7,
+   "selesai": 5.89
+  },
+  {
+   "teks": "panduan",
+   "mulai": 5.95,
+   "selesai": 6.37
+  },
+  {
+   "teks": "budidaya,",
+   "mulai": 6.39,
+   "selesai": 6.85
+  },
+  {
+   "teks": "tanpa",
+   "mulai": 7.21,
+   "selesai": 7.37
+  },
+  {
+   "teks": "menyebut",
+   "mulai": 7.37,
+   "selesai": 7.84
+  },
+  {
+   "teks": "dosis",
+   "mulai": 7.97,
+   "selesai": 8.22
+  },
+  {
+   "teks": "pestisida",
+   "mulai": 8.3,
+   "selesai": 8.9
+  },
+  {
+   "teks": "atau",
+   "mulai": 8.92,
+   "selesai": 9.15
+  },
+  {
+   "teks": "merek",
+   "mulai": 9.28,
+   "selesai": 9.54
+  },
+  {
+   "teks": "dagang.",
+   "mulai": 9.54,
+   "selesai": 10.02
+  }
+ ],
+ "S12": [
+  {
+   "teks": "Inilah",
+   "mulai": 0.17,
+   "selesai": 0.57
+  },
+  {
+   "teks": "inti",
+   "mulai": 0.73,
+   "selesai": 1.09
+  },
+  {
+   "teks": "Tani",
+   "mulai": 1.14,
+   "selesai": 1.54
+  },
+  {
+   "teks": "Muda:",
+   "mulai": 1.54,
+   "selesai": 2.15
+  },
+  {
+   "teks": "pesan",
+   "mulai": 2.15,
+   "selesai": 2.53
+  },
+  {
+   "teks": "sebelum",
+   "mulai": 2.53,
+   "selesai": 3.07
+  },
+  {
+   "teks": "tanam.",
+   "mulai": 3.07,
+   "selesai": 3.5
+  },
+  {
+   "teks": "Pembeli",
+   "mulai": 3.72,
+   "selesai": 4.21
+  },
+  {
+   "teks": "seperti",
+   "mulai": 4.21,
+   "selesai": 4.7
+  },
+  {
+   "teks": "katering",
+   "mulai": 4.7,
+   "selesai": 5.2
+  },
+  {
+   "teks": "atau",
+   "mulai": 5.28,
+   "selesai": 5.52
+  },
+  {
+   "teks": "warung",
+   "mulai": 5.54,
+   "selesai": 6.09
+  },
+  {
+   "teks": "memesan",
+   "mulai": 6.09,
+   "selesai": 6.4
+  },
+  {
+   "teks": "lebih",
+   "mulai": 6.4,
+   "selesai": 6.62
+  },
+  {
+   "teks": "dulu,",
+   "mulai": 6.62,
+   "selesai": 6.83
+  },
+  {
+   "teks": "lalu",
+   "mulai": 6.96,
+   "selesai": 7.3
+  },
+  {
+   "teks": "membayar",
+   "mulai": 7.3,
+   "selesai": 7.99
+  },
+  {
+   "teks": "uang",
+   "mulai": 7.99,
+   "selesai": 8.33
+  },
+  {
+   "teks": "muka",
+   "mulai": 8.33,
+   "selesai": 8.61
+  },
+  {
+   "teks": "dua",
+   "mulai": 8.61,
+   "selesai": 8.91
+  },
+  {
+   "teks": "puluh",
+   "mulai": 8.91,
+   "selesai": 9.21
+  },
+  {
+   "teks": "persen",
+   "mulai": 8.69,
+   "selesai": 9.22
+  },
+  {
+   "teks": "yang",
+   "mulai": 9.48,
+   "selesai": 9.65
+  },
+  {
+   "teks": "ditahan",
+   "mulai": 9.65,
+   "selesai": 10.15
+  },
+  {
+   "teks": "oleh",
+   "mulai": 10.15,
+   "selesai": 10.44
+  },
+  {
+   "teks": "Tani",
+   "mulai": 10.44,
+   "selesai": 10.72
+  },
+  {
+   "teks": "Muda.",
+   "mulai": 10.72,
+   "selesai": 11.04
+  },
+  {
+   "teks": "Petani",
+   "mulai": 11.04,
+   "selesai": 11.45
+  },
+  {
+   "teks": "mengambil",
+   "mulai": 11.51,
+   "selesai": 12.09
+  },
+  {
+   "teks": "pesanan",
+   "mulai": 12.09,
+   "selesai": 12.58
+  },
+  {
+   "teks": "sesuai",
+   "mulai": 12.58,
+   "selesai": 13
+  },
+  {
+   "teks": "kemampuan",
+   "mulai": 13,
+   "selesai": 13.63
+  },
+  {
+   "teks": "lahannya,",
+   "mulai": 13.63,
+   "selesai": 14.24
+  },
+  {
+   "teks": "lalu",
+   "mulai": 14.24,
+   "selesai": 14.49
+  },
+  {
+   "teks": "merawat",
+   "mulai": 14.49,
+   "selesai": 14.95
+  },
+  {
+   "teks": "tanaman",
+   "mulai": 14.95,
+   "selesai": 15.41
+  },
+  {
+   "teks": "dengan",
+   "mulai": 15.41,
+   "selesai": 15.81
+  },
+  {
+   "teks": "pengingat.",
+   "mulai": 15.81,
+   "selesai": 16.63
+  },
+  {
+   "teks": "Saat",
+   "mulai": 16.64,
+   "selesai": 16.96
+  },
+  {
+   "teks": "panen,",
+   "mulai": 16.96,
+   "selesai": 17.52
+  },
+  {
+   "teks": "petani",
+   "mulai": 17.52,
+   "selesai": 18
+  },
+  {
+   "teks": "mengirim",
+   "mulai": 18,
+   "selesai": 18.64
+  },
+  {
+   "teks": "foto",
+   "mulai": 18.64,
+   "selesai": 18.92
+  },
+  {
+   "teks": "kualitas.",
+   "mulai": 19.01,
+   "selesai": 19.68
+  },
+  {
+   "teks": "Pembeli",
+   "mulai": 19.74,
+   "selesai": 20.12
+  },
+  {
+   "teks": "memeriksa",
+   "mulai": 20.12,
+   "selesai": 20.64
+  },
+  {
+   "teks": "kirimannya,",
+   "mulai": 20.71,
+   "selesai": 21.49
+  },
+  {
+   "teks": "memberi",
+   "mulai": 21.7,
+   "selesai": 22.17
+  },
+  {
+   "teks": "nilai,",
+   "mulai": 22.17,
+   "selesai": 22.48
+  },
+  {
+   "teks": "dan",
+   "mulai": 22.83,
+   "selesai": 22.91
+  },
+  {
+   "teks": "dana",
+   "mulai": 22.91,
+   "selesai": 23.27
+  },
+  {
+   "teks": "pun",
+   "mulai": 23.27,
+   "selesai": 23.5
+  },
+  {
+   "teks": "cair",
+   "mulai": 23.59,
+   "selesai": 23.9
+  },
+  {
+   "teks": "ke",
+   "mulai": 23.9,
+   "selesai": 24.06
+  },
+  {
+   "teks": "petani.",
+   "mulai": 24.14,
+   "selesai": 24.68
+  },
+  {
+   "teks": "Pembeli",
+   "mulai": 24.68,
+   "selesai": 25.27
+  },
+  {
+   "teks": "pasti",
+   "mulai": 25.27,
+   "selesai": 25.71
+  },
+  {
+   "teks": "dulu,",
+   "mulai": 25.71,
+   "selesai": 26.17
+  },
+  {
+   "teks": "baru",
+   "mulai": 26.52,
+   "selesai": 26.58
+  },
+  {
+   "teks": "menanam.",
+   "mulai": 26.58,
+   "selesai": 27.3
+  }
+ ],
+ "S13": [
+  {
+   "teks": "Pembeli",
+   "mulai": 0.06,
+   "selesai": 0.42
+  },
+  {
+   "teks": "juga",
+   "mulai": 0.42,
+   "selesai": 0.66
+  },
+  {
+   "teks": "bisa",
+   "mulai": 0.66,
+   "selesai": 0.9
+  },
+  {
+   "teks": "melihat",
+   "mulai": 0.9,
+   "selesai": 1.24
+  },
+  {
+   "teks": "peta",
+   "mulai": 1.24,
+   "selesai": 1.54
+  },
+  {
+   "teks": "petani",
+   "mulai": 1.36,
+   "selesai": 1.98
+  },
+  {
+   "teks": "di",
+   "mulai": 1.98,
+   "selesai": 2.07
+  },
+  {
+   "teks": "sekitarnya,",
+   "mulai": 2.15,
+   "selesai": 2.97
+  },
+  {
+   "teks": "membeli",
+   "mulai": 3.09,
+   "selesai": 3.4
+  },
+  {
+   "teks": "stok",
+   "mulai": 3.4,
+   "selesai": 3.7
+  },
+  {
+   "teks": "panen",
+   "mulai": 3.7,
+   "selesai": 3.99
+  },
+  {
+   "teks": "yang",
+   "mulai": 3.99,
+   "selesai": 4.23
+  },
+  {
+   "teks": "siap",
+   "mulai": 4.23,
+   "selesai": 4.5
+  },
+  {
+   "teks": "jual,",
+   "mulai": 4.5,
+   "selesai": 5.11
+  },
+  {
+   "teks": "dan",
+   "mulai": 5.17,
+   "selesai": 5.28
+  },
+  {
+   "teks": "mengobrol",
+   "mulai": 5.28,
+   "selesai": 5.78
+  },
+  {
+   "teks": "langsung",
+   "mulai": 5.78,
+   "selesai": 6.22
+  },
+  {
+   "teks": "dengan",
+   "mulai": 6.22,
+   "selesai": 6.56
+  },
+  {
+   "teks": "petani",
+   "mulai": 6.56,
+   "selesai": 6.89
+  },
+  {
+   "teks": "lewat",
+   "mulai": 6.9,
+   "selesai": 7.1
+  },
+  {
+   "teks": "fitur",
+   "mulai": 7.26,
+   "selesai": 7.46
+  },
+  {
+   "teks": "chat.",
+   "mulai": 7.46,
+   "selesai": 7.73
+  }
+ ],
+ "S14": [
+  {
+   "teks": "Untuk",
+   "mulai": 0.17,
+   "selesai": 0.45
+  },
+  {
+   "teks": "pemula,",
+   "mulai": 0.45,
+   "selesai": 1.13
+  },
+  {
+   "teks": "tersedia",
+   "mulai": 1.2,
+   "selesai": 1.67
+  },
+  {
+   "teks": "modul",
+   "mulai": 1.67,
+   "selesai": 1.95
+  },
+  {
+   "teks": "video",
+   "mulai": 2.03,
+   "selesai": 2.33
+  },
+  {
+   "teks": "singkat",
+   "mulai": 2.35,
+   "selesai": 2.81
+  },
+  {
+   "teks": "per",
+   "mulai": 2.81,
+   "selesai": 3.01
+  },
+  {
+   "teks": "tahap",
+   "mulai": 3.01,
+   "selesai": 3.34
+  },
+  {
+   "teks": "tanam,",
+   "mulai": 3.34,
+   "selesai": 3.78
+  },
+  {
+   "teks": "yang",
+   "mulai": 3.98,
+   "selesai": 4.1
+  },
+  {
+   "teks": "bisa",
+   "mulai": 4.1,
+   "selesai": 4.42
+  },
+  {
+   "teks": "disimpan",
+   "mulai": 4.42,
+   "selesai": 4.95
+  },
+  {
+   "teks": "dan",
+   "mulai": 5.09,
+   "selesai": 5.28
+  },
+  {
+   "teks": "ditonton",
+   "mulai": 5.28,
+   "selesai": 5.91
+  },
+  {
+   "teks": "tanpa",
+   "mulai": 5.91,
+   "selesai": 6.3
+  },
+  {
+   "teks": "sinyal.",
+   "mulai": 6.3,
+   "selesai": 6.86
+  }
+ ],
+ "S15": [
+  {
+   "teks": "Tani",
+   "mulai": 0.07,
+   "selesai": 0.27
+  },
+  {
+   "teks": "Muda",
+   "mulai": 0.27,
+   "selesai": 0.51
+  },
+  {
+   "teks": "adalah",
+   "mulai": 0.54,
+   "selesai": 0.95
+  },
+  {
+   "teks": "Progressive",
+   "mulai": 0.95,
+   "selesai": 1.61
+  },
+  {
+   "teks": "Web",
+   "mulai": 1.7,
+   "selesai": 1.84
+  },
+  {
+   "teks": "App.",
+   "mulai": 1.9,
+   "selesai": 2.27
+  },
+  {
+   "teks": "Tanpa",
+   "mulai": 2.28,
+   "selesai": 2.63
+  },
+  {
+   "teks": "mengunduh",
+   "mulai": 2.63,
+   "selesai": 3.26
+  },
+  {
+   "teks": "dari",
+   "mulai": 3.26,
+   "selesai": 3.49
+  },
+  {
+   "teks": "Play",
+   "mulai": 3.57,
+   "selesai": 3.74
+  },
+  {
+   "teks": "Store,",
+   "mulai": 3.83,
+   "selesai": 4.26
+  },
+  {
+   "teks": "aplikasi",
+   "mulai": 4.39,
+   "selesai": 4.75
+  },
+  {
+   "teks": "ini",
+   "mulai": 4.77,
+   "selesai": 4.95
+  },
+  {
+   "teks": "bisa",
+   "mulai": 4.95,
+   "selesai": 5.2
+  },
+  {
+   "teks": "dipasang",
+   "mulai": 5.2,
+   "selesai": 5.74
+  },
+  {
+   "teks": "di",
+   "mulai": 5.74,
+   "selesai": 5.89
+  },
+  {
+   "teks": "layar",
+   "mulai": 5.89,
+   "selesai": 6.25
+  },
+  {
+   "teks": "utama,",
+   "mulai": 6.25,
+   "selesai": 6.64
+  },
+  {
+   "teks": "lengkap",
+   "mulai": 6.9,
+   "selesai": 7.11
+  },
+  {
+   "teks": "dengan",
+   "mulai": 7.17,
+   "selesai": 7.57
+  },
+  {
+   "teks": "pintasan",
+   "mulai": 7.57,
+   "selesai": 8.14
+  },
+  {
+   "teks": "ke",
+   "mulai": 8.14,
+   "selesai": 8.44
+  },
+  {
+   "teks": "tugas",
+   "mulai": 8.14,
+   "selesai": 8.63
+  },
+  {
+   "teks": "hari",
+   "mulai": 8.63,
+   "selesai": 8.92
+  },
+  {
+   "teks": "ini",
+   "mulai": 8.92,
+   "selesai": 8.98
+  },
+  {
+   "teks": "dan",
+   "mulai": 9.19,
+   "selesai": 9.34
+  },
+  {
+   "teks": "kebun.",
+   "mulai": 9.34,
+   "selesai": 9.74
+  },
+  {
+   "teks": "Petani",
+   "mulai": 10,
+   "selesai": 10.47
+  },
+  {
+   "teks": "mengatur",
+   "mulai": 10.51,
+   "selesai": 11.17
+  },
+  {
+   "teks": "pengingat",
+   "mulai": 11.17,
+   "selesai": 11.92
+  },
+  {
+   "teks": "pagi,",
+   "mulai": 11.92,
+   "selesai": 12.41
+  },
+  {
+   "teks": "sore,",
+   "mulai": 12.41,
+   "selesai": 12.74
+  },
+  {
+   "teks": "atau",
+   "mulai": 12.74,
+   "selesai": 13
+  },
+  {
+   "teks": "jam",
+   "mulai": 13.11,
+   "selesai": 13.34
+  },
+  {
+   "teks": "sendiri,",
+   "mulai": 13.34,
+   "selesai": 14
+  },
+  {
+   "teks": "dan",
+   "mulai": 14.21,
+   "selesai": 14.21
+  },
+  {
+   "teks": "notifikasinya",
+   "mulai": 14.28,
+   "selesai": 15.12
+  },
+  {
+   "teks": "tetap",
+   "mulai": 15.12,
+   "selesai": 15.44
+  },
+  {
+   "teks": "muncul",
+   "mulai": 15.59,
+   "selesai": 15.89
+  },
+  {
+   "teks": "walaupun",
+   "mulai": 15.89,
+   "selesai": 16.45
+  },
+  {
+   "teks": "HP",
+   "mulai": 16.45,
+   "selesai": 16.73
+  },
+  {
+   "teks": "sedang",
+   "mulai": 16.73,
+   "selesai": 17.15
+  },
+  {
+   "teks": "terkunci.",
+   "mulai": 17.15,
+   "selesai": 17.84
+  }
+ ],
+ "S16": [
+  {
+   "teks": "Tampilannya",
+   "mulai": 0.02,
+   "selesai": 0.71
+  },
+  {
+   "teks": "nyaman",
+   "mulai": 0.71,
+   "selesai": 1.1
+  },
+  {
+   "teks": "di",
+   "mulai": 1.1,
+   "selesai": 1.23
+  },
+  {
+   "teks": "HP",
+   "mulai": 1.23,
+   "selesai": 1.49
+  },
+  {
+   "teks": "maupun",
+   "mulai": 1.49,
+   "selesai": 1.87
+  },
+  {
+   "teks": "laptop,",
+   "mulai": 1.87,
+   "selesai": 2.4
+  },
+  {
+   "teks": "dengan",
+   "mulai": 2.68,
+   "selesai": 2.82
+  },
+  {
+   "teks": "mode",
+   "mulai": 2.82,
+   "selesai": 3.1
+  },
+  {
+   "teks": "terang",
+   "mulai": 3.1,
+   "selesai": 3.52
+  },
+  {
+   "teks": "dan",
+   "mulai": 3.52,
+   "selesai": 3.73
+  },
+  {
+   "teks": "gelap,",
+   "mulai": 3.73,
+   "selesai": 3.98
+  },
+  {
+   "teks": "serta",
+   "mulai": 4.3,
+   "selesai": 4.47
+  },
+  {
+   "teks": "navigasi",
+   "mulai": 4.52,
+   "selesai": 5.04
+  },
+  {
+   "teks": "bawah",
+   "mulai": 5.04,
+   "selesai": 5.43
+  },
+  {
+   "teks": "yang",
+   "mulai": 5.43,
+   "selesai": 5.7
+  },
+  {
+   "teks": "bisa",
+   "mulai": 5.71,
+   "selesai": 5.97
+  },
+  {
+   "teks": "digeser.",
+   "mulai": 5.99,
+   "selesai": 6.53
+  }
+ ],
+ "S17": [
+  {
+   "teks": "Di",
+   "mulai": 0.1,
+   "selesai": 0.4
+  },
+  {
+   "teks": "sisi",
+   "mulai": 0.18,
+   "selesai": 0.44
+  },
+  {
+   "teks": "pengelola,",
+   "mulai": 0.44,
+   "selesai": 1.28
+  },
+  {
+   "teks": "admin",
+   "mulai": 1.42,
+   "selesai": 1.64
+  },
+  {
+   "teks": "memverifikasi",
+   "mulai": 1.64,
+   "selesai": 2.59
+  },
+  {
+   "teks": "pembeli,",
+   "mulai": 2.59,
+   "selesai": 3.16
+  },
+  {
+   "teks": "menyelesaikan",
+   "mulai": 3.35,
+   "selesai": 4.06
+  },
+  {
+   "teks": "sengketa,",
+   "mulai": 4.07,
+   "selesai": 4.68
+  },
+  {
+   "teks": "dan",
+   "mulai": 4.83,
+   "selesai": 4.9
+  },
+  {
+   "teks": "bisa",
+   "mulai": 4.9,
+   "selesai": 5.19
+  },
+  {
+   "teks": "menonaktifkan",
+   "mulai": 5.19,
+   "selesai": 6.11
+  },
+  {
+   "teks": "akun",
+   "mulai": 6.11,
+   "selesai": 6.44
+  },
+  {
+   "teks": "dengan",
+   "mulai": 6.44,
+   "selesai": 6.88
+  },
+  {
+   "teks": "alasan",
+   "mulai": 6.88,
+   "selesai": 7.31
+  },
+  {
+   "teks": "yang",
+   "mulai": 7.31,
+   "selesai": 7.57
+  },
+  {
+   "teks": "jelas.",
+   "mulai": 7.6,
+   "selesai": 8
+  },
+  {
+   "teks": "Pemilik",
+   "mulai": 8,
+   "selesai": 8.47
+  },
+  {
+   "teks": "akun",
+   "mulai": 8.47,
+   "selesai": 8.71
+  },
+  {
+   "teks": "dapat",
+   "mulai": 8.81,
+   "selesai": 9.05
+  },
+  {
+   "teks": "mengajukan",
+   "mulai": 9.08,
+   "selesai": 9.74
+  },
+  {
+   "teks": "pemulihan,",
+   "mulai": 9.74,
+   "selesai": 10.24
+  },
+  {
+   "teks": "dan",
+   "mulai": 10.54,
+   "selesai": 10.54
+  },
+  {
+   "teks": "permintaan",
+   "mulai": 10.61,
+   "selesai": 11.15
+  },
+  {
+   "teks": "resep",
+   "mulai": 11.16,
+   "selesai": 11.47
+  },
+  {
+   "teks": "dari",
+   "mulai": 11.55,
+   "selesai": 11.78
+  },
+  {
+   "teks": "petani",
+   "mulai": 11.86,
+   "selesai": 12.21
+  },
+  {
+   "teks": "diteruskan",
+   "mulai": 12.4,
+   "selesai": 13.05
+  },
+  {
+   "teks": "ke",
+   "mulai": 13.07,
+   "selesai": 13.2
+  },
+  {
+   "teks": "penyuluh.",
+   "mulai": 13.2,
+   "selesai": 13.84
+  }
+ ],
+ "S18": [
+  {
+   "teks": "Tani",
+   "mulai": 0.07,
+   "selesai": 0.28
+  },
+  {
+   "teks": "Muda",
+   "mulai": 0.28,
+   "selesai": 0.56
+  },
+  {
+   "teks": "dibangun",
+   "mulai": 0.56,
+   "selesai": 1.12
+  },
+  {
+   "teks": "dengan",
+   "mulai": 1.12,
+   "selesai": 1.54
+  },
+  {
+   "teks": "React",
+   "mulai": 1.54,
+   "selesai": 1.89
+  },
+  {
+   "teks": "dan",
+   "mulai": 1.89,
+   "selesai": 2.1
+  },
+  {
+   "teks": "Laravel,",
+   "mulai": 2.1,
+   "selesai": 2.75
+  },
+  {
+   "teks": "memakai",
+   "mulai": 2.84,
+   "selesai": 3.18
+  },
+  {
+   "teks": "service",
+   "mulai": 3.18,
+   "selesai": 3.61
+  },
+  {
+   "teks": "worker",
+   "mulai": 3.61,
+   "selesai": 4
+  },
+  {
+   "teks": "dan",
+   "mulai": 4,
+   "selesai": 4.26
+  },
+  {
+   "teks": "web",
+   "mulai": 4.26,
+   "selesai": 4.52
+  },
+  {
+   "teks": "push,",
+   "mulai": 4.52,
+   "selesai": 4.66
+  },
+  {
+   "teks": "berjalan",
+   "mulai": 5.04,
+   "selesai": 5.42
+  },
+  {
+   "teks": "di",
+   "mulai": 5.42,
+   "selesai": 5.56
+  },
+  {
+   "teks": "Vercel",
+   "mulai": 5.58,
+   "selesai": 6.07
+  },
+  {
+   "teks": "dan",
+   "mulai": 6.08,
+   "selesai": 6.26
+  },
+  {
+   "teks": "server",
+   "mulai": 6.26,
+   "selesai": 6.59
+  },
+  {
+   "teks": "pribadi,",
+   "mulai": 6.65,
+   "selesai": 7.2
+  },
+  {
+   "teks": "dengan",
+   "mulai": 7.61,
+   "selesai": 7.73
+  },
+  {
+   "teks": "keamanan",
+   "mulai": 7.73,
+   "selesai": 8.34
+  },
+  {
+   "teks": "berlapis.",
+   "mulai": 8.34,
+   "selesai": 9.08
+  }
+ ],
+ "S19": [
+  {
+   "teks": "Tani",
+   "mulai": 0.12,
+   "selesai": 0.49
+  },
+  {
+   "teks": "Muda.",
+   "mulai": 0.49,
+   "selesai": 1.16
+  },
+  {
+   "teks": "Bertani",
+   "mulai": 1.26,
+   "selesai": 1.74
+  },
+  {
+   "teks": "itu",
+   "mulai": 1.84,
+   "selesai": 2.01
+  },
+  {
+   "teks": "bisa",
+   "mulai": 2.01,
+   "selesai": 2.35
+  },
+  {
+   "teks": "untung,",
+   "mulai": 2.35,
+   "selesai": 3
+  },
+  {
+   "teks": "asal",
+   "mulai": 3.04,
+   "selesai": 3.36
+  },
+  {
+   "teks": "direncanakan.",
+   "mulai": 3.36,
+   "selesai": 4.54
+  },
+  {
+   "teks": "Coba",
+   "mulai": 4.54,
+   "selesai": 4.86
+  },
+  {
+   "teks": "sekarang",
+   "mulai": 4.86,
+   "selesai": 5.35
+  },
+  {
+   "teks": "di",
+   "mulai": 5.58,
+   "selesai": 5.66
+  },
+  {
+   "teks": "tani-muda",
+   "mulai": 6.38,
+   "selesai": 7
+  },
+  {
+   "teks": "titik",
+   "mulai": 7,
+   "selesai": 7.41
+  },
+  {
+   "teks": "my",
+   "mulai": 7.41,
+   "selesai": 7.79
+  },
+  {
+   "teks": "titik",
+   "mulai": 7.94,
+   "selesai": 8.15
+  },
+  {
+   "teks": "i-d.",
+   "mulai": 9.03,
+   "selesai": 9.03
+  }
+ ]
+}

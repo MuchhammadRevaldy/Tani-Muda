@@ -4,6 +4,7 @@ import { AnimasiNotifikasiPwa } from './komponen/AnimasiNotifikasiPwa';
 import { KotakPengganti, Langkah, Sorotan } from './komponen/Antarmuka';
 import { LabelKolom } from './komponen/LabelKolom';
 import { BingkaiHp, BingkaiLaptop, hitungPlaybackRate, PutarFootage } from './komponen/BingkaiPerangkat';
+import { AngkaBergambar, MasalahBergambar, PembukaBergambar, PenutupBergambar, SolusiBergambar } from './adegan/IntroOutro';
 import { DiagramArsitektur } from './komponen/DiagramArsitektur';
 import { IkonGaris } from './komponen/IkonGaris';
 import { jejakKeTitikFokus, Kamera } from './komponen/Kamera';
@@ -27,13 +28,13 @@ function formatAngkaIndonesia(nilai: number, desimal = 2): string {
 export const AdeganView: React.FC<AdeganProps> = ({ adegan, asetTersedia }) => {
   switch (adegan.tataLetak) {
     case 'pembuka':
-      return <AdeganPembuka />;
+      return <PembukaBergambar />;
     case 'angka':
-      return <AdeganAngka />;
+      return <AngkaBergambar />;
     case 'masalah':
-      return <AdeganMasalah adegan={adegan} />;
+      return <MasalahBergambar />;
     case 'solusi':
-      return <AdeganSolusi adegan={adegan} />;
+      return <SolusiBergambar />;
     case 'laptop-tunggal':
       return <AdeganLaptopTunggal adegan={adegan} asetTersedia={asetTersedia} />;
     case 'hp-tunggal':
@@ -51,7 +52,7 @@ export const AdeganView: React.FC<AdeganProps> = ({ adegan, asetTersedia }) => {
     case 'teknologi':
       return <AdeganTeknologi adegan={adegan} />;
     case 'penutup':
-      return <AdeganPenutup />;
+      return <PenutupBergambar />;
   }
 };
 
