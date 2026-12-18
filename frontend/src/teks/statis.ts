@@ -39,8 +39,8 @@ export const teksStatis = {
       {
         judul: 'Akun',
         butir: [
-          'Satu nomor HP untuk satu akun. Masuk memakai kode SMS, tanpa kata sandi.',
-          'Jaga kode SMS-mu. Tim Tani Muda tidak pernah meminta kode itu.',
+          'Satu nomor HP dan satu email untuk satu akun. Masuk memakai username atau email dan sandi.',
+          'Jaga sandi dan kode verifikasi dari email. Tim Tani Muda tidak pernah memintanya.',
           'Data diri dan desa harus benar, karena dipakai untuk mencarikan pembeli di sekitarmu.',
         ],
       },
@@ -119,7 +119,7 @@ export const teksStatis = {
     bukaWhatsapp: 'Kirim pesan WhatsApp',
     pesanAwal: 'Halo tim Tani Muda, saya ingin bertanya tentang',
     catatan:
-      'Jangan kirim kode SMS atau data pembayaranmu lewat WhatsApp. Tim Tani Muda tidak pernah memintanya.',
+      'Jangan kirim sandi, kode verifikasi, atau data pembayaranmu lewat WhatsApp. Tim Tani Muda tidak pernah memintanya.',
   },
 
   bantuan: {

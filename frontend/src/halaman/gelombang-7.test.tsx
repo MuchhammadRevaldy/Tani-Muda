@@ -308,7 +308,7 @@ describe('ubah profil (T4.36)', () => {
     await userEvent.clear(kolom);
     await userEvent.type(kolom, '0857 1111 2222');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Kirim kode' }));
-    expect(await within(dialog).findByText('Kode dikirim ke 0857••••2222.')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Kode untuk nomor 0857••••2222 dikirim ke email akunmu.')).toBeInTheDocument();
     await userEvent.click(within(dialog).getByLabelText('Angka ke-1'));
     await userEvent.paste(t.kontrol.kodeUji('+6285711112222') as string);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Simpan nomor baru' }));

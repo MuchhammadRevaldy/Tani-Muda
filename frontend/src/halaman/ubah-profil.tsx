@@ -1,7 +1,7 @@
 /**
  * Ubah profil (papan 35, T4.36, PRD P0-01): foto profil yang dikecilkan otomatis, nama, desa, isian
  * "Saya terdaftar di kelompok tani" (bawaan pilihan subsidi di kalkulator, D-38), dan ganti nomor
- * HP dengan kode SMS ke nomor baru. Tanpa kata sandi dan nama pengguna (D-04).
+ * HP dengan kode verifikasi ke email akun. Tanpa kata sandi dan nama pengguna (D-04).
  * Mengganti desa memperbarui jarak pesanan di sekitar (cache pesanan dan referensi dibatalkan).
  * Desktop: formulir di kiri, pratinjau untuk pembeli serta Simpan dan Batal di kanan.
  */

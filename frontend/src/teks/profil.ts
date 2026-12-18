@@ -105,7 +105,7 @@ export const teksUbahProfil = {
 
   nomorHp: 'Nomor HP',
   gantiNomor: 'Ganti nomor',
-  nomorKet: 'Kode SMS dikirim ke nomor baru untuk memastikan nomornya milikmu.',
+  nomorKet: 'Kode verifikasi dikirim ke email akunmu sebelum nomor diganti.',
 
   pratinjau: 'Pratinjau untuk pembeli',
   pratinjauKet: 'Nomor HP tidak pernah ditampilkan ke pembeli.',
@@ -118,12 +118,12 @@ export const teksUbahProfil = {
 
   // ---- ganti nomor
   dialogJudul: 'Ganti nomor HP',
-  dialogKet: 'Masukkan nomor baru. Kode SMS dikirim ke nomor itu.',
+  dialogKet: 'Masukkan nomor baru. Kode verifikasi dikirim ke email akunmu.',
   nomorBaru: 'Nomor HP baru',
   contohNomor: '0812 3456 7890',
   kirimKode: 'Kirim kode',
   mengirim: 'Mengirim…',
-  kodeTerkirim: (nomor: string) => `Kode dikirim ke ${nomor}.`,
+  kodeTerkirim: (nomor: string) => `Kode untuk nomor ${nomor} dikirim ke email akunmu.`,
   simpanNomor: 'Simpan nomor baru',
   memeriksa: 'Memeriksa…',
   ubahNomorBaru: 'Ubah nomor baru',
@@ -157,5 +157,5 @@ export const teksUbahProfilPembeli = {
   ...teksUbahProfil,
   sub: 'Nama dan foto tampil untuk petani yang memenuhi pesanan Anda. Desa usaha diatur di Data usaha.',
   isiNama: 'Isi nama lengkap Anda',
-  nomorKet: 'Kode SMS dikirim ke nomor baru untuk memastikan nomornya milik Anda.',
+  nomorKet: 'Kode verifikasi dikirim ke email akun Anda sebelum nomor diganti.',
 } as const;

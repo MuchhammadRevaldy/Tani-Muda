@@ -1,5 +1,5 @@
 /**
- * Ganti nomor HP (T4.36, D-04): nomor baru → kode SMS ke nomor baru → cocokkan → nomor diganti.
+ * Ganti nomor HP (T4.36, D-04): nomor baru → kode verifikasi ke email akun → cocokkan → nomor diganti.
  * Lewat POST /akun/nomor-hp/otp dan PUT /akun/nomor-hp. Nomor yang sudah dipakai akun lain ditolak.
  */
 import { lazy, Suspense, useState, type FormEvent } from 'react';

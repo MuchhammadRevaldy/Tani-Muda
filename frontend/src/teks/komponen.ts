@@ -37,7 +37,7 @@ export const teksKomponen = {
       `Umur tanam hari ke-${hariIni} dari ${hariPanen}.${daftar ? ' ' + daftar + '.' : ''}`,
   },
   otp: {
-    label: 'Kode SMS',
+    label: 'Kode verifikasi',
     digit: (i: number) => `Angka ke-${i}`,
     kirimUlangDalam: (sisa: string) => `Kirim ulang kode dalam ${sisa}`,
     kirimUlang: 'Kirim ulang kode',
