@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { PenyediaKlienApi } from './api/penyedia-klien';
+import { SinkronLanggananPush } from './api/status-pengingat';
 import { siapkanKlien } from './api/sumber';
 import { tutupLayarMemuat } from './lib/layar-memuat';
 import { daftarkanServiceWorker } from './api/pwa';
@@ -33,6 +34,7 @@ void siapkanKlien(import.meta.env).then(({ klien, sumber, kontrol }) => {
     <StrictMode>
       <PenyediaKlienApi klien={klien} sumber={sumber} kontrol={kontrol}>
         <RouterProvider router={router} />
+        <SinkronLanggananPush />
         {LabelModeDemo ? (
           <Suspense fallback={null}>
             <LabelModeDemo />

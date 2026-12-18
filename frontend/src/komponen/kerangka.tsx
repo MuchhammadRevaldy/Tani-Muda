@@ -61,7 +61,7 @@ export function KerangkaPetani({
         {tanpaNav ? null : (
           <div
             data-nav-bawah
-            className="sticky bottom-0 z-10 px-3 pb-[calc(theme(spacing.4)+env(safe-area-inset-bottom,0px))] lg:hidden"
+            className="sticky bottom-0 z-10 px-2 pb-[calc(theme(spacing.4)+env(safe-area-inset-bottom,0px))] lg:hidden"
           >
             <NavigasiBawah lencana={lencana} lencanaChat={lencanaChat} />
           </div>
@@ -105,7 +105,7 @@ export function KerangkaPembeli({
       <div
         data-nav-bawah
         data-nav-bawah-pembeli
-        className="sticky bottom-0 z-10 px-3 pb-[calc(theme(spacing.4)+env(safe-area-inset-bottom,0px))] lg:hidden"
+        className="sticky bottom-0 z-10 px-2 pb-[calc(theme(spacing.4)+env(safe-area-inset-bottom,0px))] lg:hidden"
       >
         <NavigasiBawahPembeli lencanaChat={lencanaChat} />
       </div>

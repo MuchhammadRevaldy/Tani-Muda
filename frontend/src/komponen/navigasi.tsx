@@ -37,14 +37,14 @@ const teksLencana = (n: number) => (n > 99 ? '99+' : String(n));
 
 /** Kaca navigasi bawah: latar tembus pandang berblur di atas isi halaman. */
 const KELAS_NAV_KACA =
-  'relative grid touch-pan-y select-none gap-1 rounded-nav border border-putih/60 bg-putih/75 p-2 shadow-kartu backdrop-blur-xl';
+  'relative grid touch-pan-y select-none gap-0.5 rounded-nav border border-putih/60 bg-putih/75 p-1.5 shadow-kartu backdrop-blur-xl';
 
 /** Kolom grid navigasi kaca sesuai jumlah menu. */
 const kolomNav = (jumlah: number) => ({ gridTemplateColumns: `repeat(${jumlah}, minmax(0, 1fr))` });
 
-/** Bantalan (p-2) dan jarak antarmenu (gap-1) navigasi kaca, dalam piksel. */
-const BANTALAN_NAV = 8;
-const JARAK_NAV = 4;
+/** Bantalan (p-1.5) dan jarak antarmenu (gap-0.5) navigasi kaca, dalam piksel. */
+const BANTALAN_NAV = 6;
+const JARAK_NAV = 2;
 /** Geseran jari minimal sebelum dianggap menyeret, supaya ketukan biasa tetap klik. */
 const AMBANG_SERET = 8;
 
@@ -164,7 +164,7 @@ function PenandaKaca({
 
 const kelasItemNav = (aktif: boolean) =>
   cx(
-    'fokus-cincin group relative z-10 flex min-h-nav-item flex-col items-center justify-center gap-0.5 rounded-sheet py-1 text-nav no-underline',
+    'fokus-cincin group relative z-10 flex min-h-nav-item flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-sheet px-0.5 py-1 text-nav tracking-rapat no-underline',
     aktif
       ? 'font-semibold text-daun-tua hover:text-daun-tua'
       : 'font-medium text-teks-pendukung hover:text-teks',
