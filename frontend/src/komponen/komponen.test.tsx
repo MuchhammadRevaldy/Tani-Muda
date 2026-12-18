@@ -285,6 +285,22 @@ describe('Navigasi', () => {
     );
     expect(screen.getByRole('link', { name: 'Pesanan, 3 baru' })).toBeInTheDocument();
   });
+  it('tombol akun sidebar memakai foto profil bila ada', () => {
+    const { container } = render(
+      denganRouter(
+        <Sidebar
+          akun={{
+            nama: 'Dewi Lestari',
+            keterangan: 'Petani · Gatak',
+            foto: '/api/v1/berkas/foto-1',
+          }}
+        />,
+      ),
+    );
+    const tombol = screen.getByRole('button', { name: 'Buka menu akun' });
+    expect(tombol.querySelector('img')?.getAttribute('src')).toBe('/api/v1/berkas/foto-1');
+    expect(container).toBeTruthy();
+  });
   it('menu akun sidebar', async () => {
     render(
       denganRouter(<Sidebar akun={{ nama: 'Arif Setiawan', keterangan: 'Petani · Delanggu' }} />),

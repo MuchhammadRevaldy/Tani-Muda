@@ -76,8 +76,10 @@ function Kepala({
   desa,
   lencanaChat = 0,
   tombolBaru = true,
+  foto = null,
 }: {
   nama: string;
+  foto?: string | null;
   waktu: WaktuSalam;
   tanggal: string;
   desa: string | null;
@@ -113,7 +115,12 @@ function Kepala({
           aria-label={t.bukaProfil}
           className="fokus-cincin grid h-sentuh w-sentuh flex-none place-items-center rounded-full"
         >
-          <Avatar nama={nama} ukuran={44} className="border-2 border-putih shadow-garis" />
+          <Avatar
+            nama={nama}
+            foto={foto}
+            ukuran={44}
+            className="border-2 border-putih shadow-garis"
+          />
         </Link>
       </div>
       {tombolBaru ? (
@@ -257,7 +264,14 @@ export function HalamanBeranda() {
   const chatQ = useLencanaChat({ refetchInterval: 60_000 });
   const nChat = chatQ.data?.belum_dibaca ?? 0;
   const kepala = (
-    <Kepala nama={nama} waktu={waktu} tanggal={hariIni} desa={desa} lencanaChat={nChat} />
+    <Kepala
+      nama={nama}
+      foto={akun?.pengguna.foto_profil ?? null}
+      waktu={waktu}
+      tanggal={hariIni}
+      desa={desa}
+      lencanaChat={nChat}
+    />
   );
   const bannerOffline = daring ? null : <Banner jenis="offline">{t.offlineIsi}</Banner>;
 
@@ -295,7 +309,14 @@ export function HalamanBeranda() {
     return (
       <>
         {bannerOffline}
-        <Kepala nama={nama} waktu={waktu} tanggal={hariIni} desa={desa} tombolBaru={false} />
+        <Kepala
+          nama={nama}
+          foto={akun?.pengguna.foto_profil ?? null}
+          waktu={waktu}
+          tanggal={hariIni}
+          desa={desa}
+          tombolBaru={false}
+        />
         {penandaRencana}
         <BerandaKosong />
       </>

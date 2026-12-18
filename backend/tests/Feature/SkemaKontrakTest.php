@@ -159,10 +159,10 @@ it('setiap kolom kontrak yang berpilihan tetap punya enum PHP', function () {
     expect($tanpaEnum)->toBe([]);
 });
 
-it('tidak ada kata sandi, nama pengguna, atau kolom status terlambat', function () {
+it('tabel users bawaan tidak dipakai; sandi hanya kolom hash `sandi`; tanpa kolom status terlambat', function () {
     expect(Schema::hasTable('users'))->toBeFalse()
         ->and(Schema::hasColumns('pengguna', ['password']))->toBeFalse()
-        ->and(Schema::hasColumns('pengguna', ['username']))->toBeFalse()
+        ->and(Schema::hasColumns('pengguna', ['username', 'email', 'sandi', 'akun_uji']))->toBeTrue()
         ->and(Schema::hasColumn('tugas', 'terlambat'))->toBeFalse()
         ->and(DB::selectOne("SELECT COLUMN_TYPE AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tugas' AND COLUMN_NAME = 'status'")->t)
         ->not->toContain('terlambat');

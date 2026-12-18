@@ -17,10 +17,16 @@ use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * Tabel `pengguna` (kontrak-api.md 2.1). Masuk dengan nomor HP dan OTP; tanpa kata sandi dan nama
- * pengguna (D-04). Sesi cookie Sanctum untuk web, token untuk aplikasi React Native kelak (D-21).
+ * Tabel `pengguna` (kontrak-api.md 2.1). Masuk dengan username atau email dan sandi, lalu kode OTP
+ * lewat email; akun uji data contoh tanpa OTP. Sesi cookie Sanctum untuk web, token untuk aplikasi
+ * React Native kelak (D-21).
  *
  * @property string $id
+ * @property string|null $username
+ * @property string|null $email
+ * @property Carbon|null $email_terverifikasi_pada
+ * @property string|null $sandi hash bcrypt, tidak pernah ikut respons
+ * @property bool $akun_uji
  * @property string $nomor_hp
  * @property string|null $nama
  * @property Peran|null $peran
@@ -50,9 +56,10 @@ class Pengguna extends Authenticatable
 
     protected $guarded = ['id', 'dibuat_pada', 'diperbarui_pada'];
 
-    protected $hidden = ['diperbarui_pada'];
+    /** Hash sandi dan penanda akun uji tidak pernah ikut respons. */
+    protected $hidden = ['diperbarui_pada', 'sandi', 'akun_uji'];
 
-    /** Tanpa kata sandi (D-04): sesi "ingat saya" tidak dipakai. */
+    /** Sesi "ingat saya" tidak dipakai. */
     protected $rememberTokenName = '';
 
     protected function casts(): array
@@ -62,6 +69,8 @@ class Pengguna extends Authenticatable
             'peran' => Peran::class,
             'status_akun' => StatusAkun::class,
             'terdaftar_kelompok_tani' => 'boolean',
+            'email_terverifikasi_pada' => 'datetime',
+            'akun_uji' => 'boolean',
             'setuju_privasi_pada' => 'datetime',
             'setuju_ai_pada' => 'datetime',
             'tampil_di_peta' => 'boolean',

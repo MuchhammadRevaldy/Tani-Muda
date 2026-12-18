@@ -1,4 +1,14 @@
 {
   "functions": { "api/*.ts": { "maxDuration": 60 } },
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/api/v1/:jalur*",
+      "destination": "https://tani-muda-production.up.railway.app/api/v1/:jalur*"
+    },
+    {
+      "source": "/sanctum/:jalur*",
+      "destination": "https://tani-muda-production.up.railway.app/sanctum/:jalur*"
+    },
+    { "source": "/((?!api/|sanctum/).*)", "destination": "/index.html" }
+  ]
 }
