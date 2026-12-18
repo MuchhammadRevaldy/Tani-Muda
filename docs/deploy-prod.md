@@ -23,7 +23,7 @@ Di layanan dari repo GitHub:
 
 - **Settings → Source**: Root Directory **dikosongkan** (akar repo), Branch `prod`.
 - **Settings → Networking → Generate Domain**, lalu ubah namanya menjadi **`tani-muda-api`**, sehingga
-  alamatnya `https://tani-muda-api.up.railway.app`. Alamat ini sudah tertulis di
+  alamatnya `https://tani-muda-production.up.railway.app`. Alamat ini sudah tertulis di
   `frontend/vercel.json`; bila nama itu tidak tersedia, kabari supaya alamat di `vercel.json` diganti.
 - **Volumes → New Volume**, mount path `/app/backend/storage/app` (foto unggahan tidak hilang saat
   deploy ulang).
@@ -74,7 +74,7 @@ Di layanan dari repo GitHub:
 App Password Gmail: myaccount.google.com → Keamanan → Verifikasi 2 Langkah (aktifkan) →
 myaccount.google.com/apppasswords → buat untuk "Tani Muda".
 
-Setelah deploy pertama selesai, cek `https://tani-muda-api.up.railway.app/api/v1/kesehatan`.
+Setelah deploy pertama selesai, cek `https://tani-muda-production.up.railway.app/api/v1/kesehatan`.
 
 ## 3. Vercel: proyek prod
 
