@@ -940,6 +940,16 @@ const DAFTAR_KLIP = [
         jumlahSebelum,
         { timeout: 60000 },
       );
+      // Gelembung "Sedang mencari…" ikut terhitung; tunggu sampai berganti jawaban asli.
+      await page.waitForFunction(
+        () => {
+          const g = document.querySelectorAll('#panel-chatbot div.items-start > div.bg-embun-pagi');
+          const akhir = g[g.length - 1];
+          return akhir && !/Sedang mencari/i.test(akhir.textContent ?? '');
+        },
+        null,
+        { timeout: 60000 },
+      );
       await page.waitForTimeout(600);
       const jawabanBaru = gelembungAsisten.last();
       await sesi.tampil(jawabanBaru, 'Jawaban asisten budidaya', { tahan: 3200 });

@@ -285,7 +285,7 @@ export const STORYBOARD: DefinisiAdegan[] = [
     transisiBerikutnya: 'fade',
     tataLetak: 'hp-tunggal',
     aset: {
-      potongan: [{ idFootage: 'deteksi', mulaiDariDetik: 2.3, playbackRate: 1.4 }],
+      potongan: [{ idFootage: 'deteksi', mulaiDariDetik: 0.4, playbackRate: 1.0 }],
     },
     efekKamera: {
       ikutiJejak: true,
@@ -307,7 +307,7 @@ export const STORYBOARD: DefinisiAdegan[] = [
     aset: {
       potongan: [
         { idFootage: 'asisten', mulaiDariDetik: 0.4, playbackRate: 1.1, tMulaiAdegan: 0, tAkhirAdegan: 3.3 },
-        { idFootage: 'asisten', mulaiDariDetik: 8.3, playbackRate: 1.4, tMulaiAdegan: 3.3 },
+        { idFootage: 'asisten', mulaiDariDetik: 7.9, playbackRate: 1.15, tMulaiAdegan: 3.3 },
       ],
     },
     efekKamera: {
