@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Domain\Pengingat\LayananPengingat;
 use Illuminate\Console\Command;
 
-/** Pengingat pagi dan sore lewat web push; dijadwalkan setiap 15 menit di routes/console.php. */
+/** Pengingat pagi dan sore lewat web push; dijadwalkan setiap menit di routes/console.php. */
 class KirimPengingat extends Command
 {
     protected $signature = 'pengingat:kirim';

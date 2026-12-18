@@ -20,7 +20,7 @@ php artisan storage:link >/dev/null 2>&1 || true
 php artisan config:cache
 php artisan route:cache
 
-# Pengingat tiap 15 menit (routes/console.php) berjalan di proses yang sama.
+# Pengingat tiap menit (routes/console.php) berjalan di proses yang sama.
 php artisan schedule:work >/dev/null 2>&1 &
 
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-8080}"

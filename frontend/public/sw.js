@@ -81,7 +81,7 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(judul, {
       body: data.isi || 'Ada tugas kebun hari ini.',
       icon: '/ikon/ikon-192.png',
-      badge: '/ikon/ikon-192.png',
+      badge: '/ikon/lencana-notifikasi.png',
       tag: data.tag || 'pengingat',
       renotify: true,
       lang: 'id',
