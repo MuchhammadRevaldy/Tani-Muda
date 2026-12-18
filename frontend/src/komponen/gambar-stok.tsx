@@ -67,14 +67,18 @@ export function GambarStok({
     <div
       style={wadahStyle}
       className={cx(
-        'relative flex items-center justify-center overflow-hidden border border-garis/50 bg-embun-pagi/60',
-        wadahClassName ?? 'mb-3 h-36 w-full rounded-2xl',
+        'relative overflow-hidden border border-garis/50 bg-embun-pagi/60',
+        wadahClassName ?? 'mb-3 aspect-foto w-full rounded-2xl',
       )}
     >
       <img
         src={src}
         alt={teksAlt}
-        className={cx('h-full w-full object-contain p-2 transition-transform duration-200', className)}
+        className={cx(
+          'absolute inset-0 h-full w-full transition-transform duration-200',
+          tahap === 'ilustrasi' ? 'object-contain p-2' : 'object-cover',
+          className,
+        )}
         onError={handleGalat}
       />
       {tahap === 'bawaan' && labelPenafianTampil() ? (

@@ -1,0 +1,25 @@
+{
+  "name": "demo-tani-muda-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render DemoTaniMuda out/demo-tani-muda.mp4 --codec h264 --crf 20",
+    "typecheck": "tsc --noEmit",
+    "salin-aset": "node scripts/salin-aset.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/media-utils": "4.0.550",
+    "@remotion/transitions": "4.0.550",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

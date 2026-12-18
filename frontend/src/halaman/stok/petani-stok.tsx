@@ -390,7 +390,7 @@ export function HalamanStokPetani() {
                         foto={s.foto}
                         komoditasId={s.komoditas_id}
                         namaKomoditas={s.komoditas?.nama}
-                        wadahClassName="mb-3 h-32 w-full rounded-lg"
+                        wadahClassName="mb-3 aspect-foto w-full rounded-lg"
                       />
                       <div className="flex items-start justify-between gap-2">
                         <div>
