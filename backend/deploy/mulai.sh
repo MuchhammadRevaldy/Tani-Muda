@@ -13,6 +13,9 @@ if [ "${SEED_DATA_CONTOH:-0}" = "1" ]; then
   fi
 fi
 
+# Sandi akun data contoh mengikuti SANDI_AKUN_DEMO terbaru (ganti variabel lalu deploy ulang).
+php artisan demo:sandi || true
+
 php artisan storage:link >/dev/null 2>&1 || true
 php artisan config:cache
 php artisan route:cache

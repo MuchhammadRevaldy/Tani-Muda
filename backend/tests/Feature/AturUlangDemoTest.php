@@ -57,3 +57,15 @@ it('akun data contoh memakai sandi demo; hanya pengguna uji yang bertanda akun u
     expect(DB::table('pengguna')->where('akun_uji', true)->pluck('id')->sort()->values()->all())->toBe(collect($uji)->sort()->values()->all())
         ->and(Hash::check('sandi-lomba-2026', (string) DB::table('pengguna')->where('id', 'pembeli-kafe')->value('sandi')))->toBeTrue();
 });
+
+it('demo:sandi menyamakan sandi akun data contoh dengan SANDI_AKUN_DEMO tanpa menyentuh akun lain', function () {
+    DataContohSeeder::isi(CarbonImmutable::now());
+    DB::table('pengguna')->insert(['id' => 'pengguna-sendiri', 'username' => 'sendiri', 'email' => 'sendiri@contoh.id', 'nomor_hp' => '+6285700000099', 'sandi' => Hash::make('sandi-sendiri-1')]);
+    config(['services.akun_demo.sandi' => 'sandi-baru-juri']);
+    $this->artisan('demo:sandi')->assertSuccessful();
+    expect(Hash::check('sandi-baru-juri', (string) DB::table('pengguna')->where('id', 'petani-arif')->value('sandi')))->toBeTrue()
+        ->and(Hash::check('sandi-sendiri-1', (string) DB::table('pengguna')->where('id', 'pengguna-sendiri')->value('sandi')))->toBeTrue();
+    config(['services.akun_demo.sandi' => 'pendek']);
+    $this->artisan('demo:sandi')->assertSuccessful();
+    expect(Hash::check('sandi-baru-juri', (string) DB::table('pengguna')->where('id', 'petani-arif')->value('sandi')))->toBeTrue();
+});
