@@ -174,14 +174,15 @@ function Formulir({
     <div className="flex flex-col items-center gap-3 lg:w-40 lg:flex-none">
       <Avatar nama={nama} foto={fotoTampil} ukuran={96} />
       <AmbilFoto
-        label={t.gantiFoto}
+        label={t.ambilFoto}
+        labelGaleri={t.pilihGaleri}
         labelMemuat={t.mengunggah}
         onFoto={(f) => {
           setFoto({ jenis: 'baru', foto: f });
           setGalat((g) => ({ ...g, foto: undefined }));
         }}
         onGagal={() => setGalat((g) => ({ ...g, foto: t.gagalFoto }))}
-        className="w-full"
+        className="w-full lg:grid-cols-1"
       />
       {fotoTampil ? (
         <button
