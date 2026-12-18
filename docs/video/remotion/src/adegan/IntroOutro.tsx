@@ -4,9 +4,10 @@ import { frameKata } from '../data/kata';
 import { NAMA_TIM } from '../storyboard';
 import { HURUF_OUTFIT } from '../tema';
 import { BukuTunas, Gembor, Kalkulator } from '../teaser/ilustrasi/Benda3';
-import { TandaTanya, TanamanTumbuh, TumpukKoin } from '../teaser/ilustrasi/Benda';
+import { TandaTanya, TanamanTumbuh } from '../teaser/ilustrasi/Benda';
 import { Truk } from '../teaser/ilustrasi/Benda2';
-import { BukuTanya, Kalender, KalkulatorTanya, KeranjangSayur, Timbangan, TombolPutar } from '../teaser/ilustrasi/Benda4';
+import { BukuTanya, Kalender, KalkulatorTanya, KeranjangSayur, Timbangan } from '../teaser/ilustrasi/Benda4';
+import { IkonTani } from '../teaser/IkonTani';
 import { Sosok } from '../teaser/ilustrasi/Sosok';
 import { LogoAsli, type BagianLogo } from '../teaser/LogoAsli';
 import { JudulKata, LabelIlustrasi, LatarTenang, Muncul, SubtitelNarasi, TENANG, kataJudul } from '../teaser/Panggung';
@@ -206,78 +207,127 @@ export const MasalahBergambar: React.FC = () => {
 
 // ---------------------------------------------------------------- S04
 
+/**
+ * Siklus gaya teaser (video/src/v2/shot/A04.tsx): jalur tanah berbentuk putaran tergambar,
+ * ilustrasi lepas tanpa kotak di empat titik, label besar menjadi oranye saat diucapkan,
+ * lalu benih dari panen jatuh kembali ke awal jalur.
+ */
 export const SolusiBergambar: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const fMenjawab = frameKata('S04', 'menjawab');
   const fJual = frameKata('S04', 'jual');
   const fTagline = frameKata('S04', 'bertani');
-  const tumbuh = interpolate(frame, [fMenjawab, fJual + 20], [0.1, 1], klem);
-  const cx = 960;
-  const cy = 470;
-  const r = 290;
-  const stasiun = [
-    { kata: 'belajar', label: 'Belajar', sudut: 180, isi: (t: number) => <BukuTunas lebar={170} tumbuh={t} />, tambahan: <TombolPutar ukuran={64} /> },
-    { kata: 'hitung', label: 'Hitung', sudut: 270, isi: () => <Kalkulator lebar={110} /> },
-    { kata: 'rawat', label: 'Rawat', sudut: 0, isi: () => <Gembor lebar={170} siram={1} frame={frame} /> },
-    { kata: 'jual', label: 'Jual', sudut: 90, isi: () => <KeranjangSayur ukuran={150} />, tambahan: <TumpukKoin n={3} lebar={60} /> },
+  const fKata = ['belajar', 'hitung', 'rawat', 'jual'].map((k) => frameKata('S04', k));
+  const aktif = fKata.reduce((a, f, i) => (frame >= f ? i : a), -1);
+  const jalur = interpolate(frame, [fMenjawab, fKata[0]], [0, 1], klem);
+  const benihJatuh = interpolate(frame, [fJual + 24, fJual + 50], [0, 1], klem);
+  const POS = [
+    { nama: 'Belajar', x: 520, y: 430 },
+    { nama: 'Hitung', x: 1400, y: 430 },
+    { nama: 'Rawat', x: 1400, y: 760 },
+    { nama: 'Jual', x: 520, y: 760 },
   ];
-  const pLingkar = interpolate(frame, [fMenjawab, frameKata('S04', 'belajar')], [0, 1], klem);
-  const keliling = 2 * Math.PI * r;
+  const loop = 'M520 470 C 820 300, 1100 300, 1400 470 C 1640 600, 1640 700, 1400 800 C 1100 930, 820 930, 520 800 C 280 700, 280 600, 520 470 Z';
+  const s = (i: number) => (frame < fKata[i] ? 0 : spring({ frame: frame - fKata[i], fps, config: { damping: 12, mass: 0.7 } }));
+
   return (
     <div style={{ width: 1920, height: 1080, position: 'relative', overflow: 'hidden', fontFamily: HURUF_OUTFIT }}>
       <LatarTenang ikon={['tetes']} />
-      <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
-        <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.85} fill="none" stroke="#CFE6A6" strokeWidth={10} strokeDasharray={`${keliling * 0.82}`} strokeDashoffset={keliling * 0.82 * (1 - pLingkar)} strokeLinecap="round" />
+      <svg viewBox="0 0 1920 1080" width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+        <defs>
+          <clipPath id="klip-jalur-s04">
+            <rect x="0" y="0" width={240 + jalur * 1500} height="1080" />
+          </clipPath>
+        </defs>
+        <path d={loop} fill="none" stroke="#C98E62" strokeWidth="70" strokeLinejoin="round" clipPath="url(#klip-jalur-s04)" />
+        <path d={loop} fill="none" stroke="#FFF5E0" strokeWidth="7" strokeDasharray="24 28" clipPath="url(#klip-jalur-s04)" />
       </svg>
-      <div style={{ position: 'absolute', left: cx - 90, top: cy - 150 }}>
-        <TanamanTumbuh tahap={tumbuh} lebar={180} />
+      <div style={{ position: 'absolute', left: 960 - 80, top: 430 }}>
+        <TanamanTumbuh tahap={interpolate(frame, [fMenjawab, fJual + 20], [0.05, 1], klem)} lebar={160} />
       </div>
-      {stasiun.map((s) => {
-        const f = frameKata('S04', s.kata);
-        const nyala = frame >= f;
-        const t = frame < f ? 0 : spring({ frame: frame - f, fps, config: { damping: 14 } });
-        const rad = (s.sudut * Math.PI) / 180;
-        const x = cx + Math.cos(rad) * r;
-        const y = cy + Math.sin(rad) * r * 0.85;
+      {POS.map((p, i) => {
+        const nyala = aktif === i ? 1 : aktif > i ? 0.55 : 0.25;
+        const t = s(i);
         return (
           <div
-            key={s.kata}
+            key={p.nama}
             style={{
               position: 'absolute',
-              left: x - 110,
-              top: y - 110,
-              width: 220,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              opacity: 0.6 + 0.4 * t,
-              transform: `scale(${0.85 + 0.15 * t})`,
+              left: p.x - 150,
+              top: p.y - 300,
+              width: 300,
+              height: 300,
+              opacity: 0.35 + nyala * 0.65,
+              transform: `scale(${0.85 + (aktif === i ? 0.15 : 0) * t})`,
             }}
           >
+            {i === 0 && (
+              <div style={{ position: 'absolute', left: 10, top: 80 }}>
+                <BukuTunas lebar={280} tumbuh={Math.min(1, t)} />
+              </div>
+            )}
+            {i === 1 && (
+              <>
+                <div style={{ position: 'absolute', left: 80, top: 40 }}>
+                  <Kalkulator lebar={150} />
+                </div>
+                {[0, 1, 2].map((k) => (
+                  <div key={k} style={{ position: 'absolute', left: 110 + (k - 1) * 80 * t, top: 50 - t * (70 + k * 18), transform: `scale(${t})` }}>
+                    <IkonTani nama="koin" ukuran={70} />
+                  </div>
+                ))}
+              </>
+            )}
+            {i === 2 && (
+              <div style={{ position: 'absolute', left: 20, top: 90, transform: `rotate(${aktif === 2 ? 14 : 0}deg)` }}>
+                <Gembor lebar={260} siram={aktif === 2 ? 1 : 0} frame={frame} />
+              </div>
+            )}
+            {i === 3 && (
+              <>
+                <div style={{ position: 'absolute', left: 20 + t * 40, top: 120 }}>
+                  <IkonTani nama="keranjang" ukuran={130} />
+                </div>
+                <div style={{ position: 'absolute', left: 180, top: 50 }}>
+                  <Sosok gaya="pembeli" baju="#F27F3D" tinggi={210} lambai={aktif === 3 ? Math.sin(frame / 3) * 10 : 0} />
+                </div>
+              </>
+            )}
             <div
               style={{
-                width: 200,
-                height: 170,
-                borderRadius: 32,
-                background: '#FFFFFF',
-                border: `4px solid ${nyala ? '#86C232' : '#DDE3D2'}`,
-                boxShadow: nyala ? '0 16px 34px rgba(78,122,18,0.22)' : 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative',
+                position: 'absolute',
+                left: -60,
+                top: 260,
+                width: 420,
+                textAlign: 'center',
+                fontWeight: 800,
+                fontSize: 60,
+                color: aktif === i ? TENANG.oranye : TENANG.teks,
+                textShadow: '0 0 10px #F4F7EF, 0 0 18px #F4F7EF, 0 0 4px #F4F7EF',
               }}
             >
-              {s.isi(t)}
-              {s.tambahan ? <div style={{ position: 'absolute', right: -14, bottom: -14, opacity: t }}>{s.tambahan}</div> : null}
+              {p.nama}
             </div>
-            <div style={{ fontSize: 34, fontWeight: 800, color: TENANG.teks, marginTop: 10 }}>{s.label}</div>
           </div>
         );
       })}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 870, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-        <JudulKata kata={kataJudul('S04', 'Bertani itu bisa untung, asal direncanakan.', ['untung'], fTagline)} ukuran={62} rata="center" />
+      {benihJatuh > 0 && benihJatuh < 1 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 440 + (400 - 440) * benihJatuh,
+            top: 700 + (380 - 700) * benihJatuh - Math.sin(benihJatuh * Math.PI) * 140,
+            transform: `rotate(${benihJatuh * 360}deg)`,
+          }}
+        >
+          <IkonTani nama="benih" ukuran={80} />
+        </div>
+      )}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 36, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+        <JudulKata kata={kataJudul('S04', 'Bertani itu bisa untung, asal direncanakan.', ['untung'], fTagline)} ukuran={60} rata="center" />
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 44, display: 'flex', justifyContent: 'center' }}>
         <Muncul frame={frameKata('S04', 'tema')} ayun={false}>
           <div style={{ padding: '8px 22px', borderRadius: 999, background: '#EEF8DF', color: TENANG.limauTua, fontSize: 24, fontWeight: 700 }}>
             Sub-Tema 2 · SDG 8
@@ -287,6 +337,7 @@ export const SolusiBergambar: React.FC = () => {
     </div>
   );
 };
+
 
 // ---------------------------------------------------------------- S19
 
