@@ -3,7 +3,7 @@
 **Bahan sebelum menempel prompt:**
 - Footage dari Prompt 1 sudah ada di `docs/video/footage/`.
 - Tiga gambar ada di `docs/video/gambar/`.
-- Suara ElevenLabs dari `03-naskah-elevenlabs.md` disimpan sebagai `docs/video/suara/S01.mp3` … `S19.mp3`.
+- Suara ElevenLabs dari `03-naskah-elevenlabs.md` (dibuat lewat `04-prompt-antigravity-suara.md`) disimpan sebagai `docs/video/suara/S01.mp3` … `S19.mp3`.
 
 Prompt ini bisa ditempel ke Antigravity juga, atau ke AI agent lain.
 
@@ -108,17 +108,32 @@ S13 `pasar` 14 — BingkaiLaptop footage `stok-peta-chat`; zoom ke titik peta, k
     Keterangan: "Stok, peta, dan chat" | "Pembeli menemukan petani terdekat dan menghubunginya langsung."
 S14 `belajar` 10 — footage `belajar`.
     Keterangan: "Belajar per tahap" | "Modul video singkat, bisa disimpan untuk ditonton tanpa sinyal."
-S15 `pwa` 26 — tiga babak dalam BingkaiHp, dengan tiga poin teks di kiri yang menyala sesuai babak:
+S15 `pwa` 28 — tiga babak dalam BingkaiHp, dengan tiga poin teks di kiri yang menyala sesuai babak:
     a) gambar `gambar/pintasan-pwa.png`: zoom in ke ikon Tani Muda (x 40–55%, y 39–47%), lalu pan
        turun ke menu pintasan (Tugas hari ini, Kebun saya, Pesanan di sekitar, Belajar; y 49–68%).
        JANGAN tampilkan bagian "Uninstall" dan "More features" (potong/clamp di y < 72%).
        Poin: "Terpasang di layar utama seperti aplikasi, dengan pintasan langsung".
     b) footage `pengingat`: kamera mengikuti pengaturan jam.
        Poin: "Atur pengingat pagi, sore, atau jam sendiri".
-    c) gambar `gambar/notifikasi-layar-kunci.png`: tampilkan HANYA jam (y 5–13%) dan notifikasi
-       Tani Muda (y 33–40%). Bagian lain gambar (notifikasi WhatsApp, Telegram, launcher) WAJIB
-       diburamkan kuat (blur 24px + gelap 60%) karena berisi data pribadi. Kamera mulai dari jam,
-       lalu zoom 1.8 ke notifikasi "Masih ada tugas kebun… Siangi rumput, Panen, dan 6 lainnya".
+    c) ANIMASI notifikasi (dibuat dengan komponen React, bukan rekaman), sekitar 8 dtk, di dalam
+       BingkaiHp, tema gelap, meniru Android:
+       1. Layar utama: wallpaper gradasi gelap (#111720 → #1A2230) dengan pola daun SVG samar,
+          bilah status (jam 17.58, sinyal, wifi, baterai), tanggal "Jum, 18 Des" dan jam besar
+          "17.58" (Outfit 600), dan beberapa ikon aplikasi kosong berbentuk kotak bulat abu-abu
+          (tanpa logo merek lain). Ikon Tani Muda (logo-ikon.svg di kotak limau) ada di baris ikon.
+       2. Notifikasi heads-up turun dari atas: kartu #2A303B sudut 28px, ikon Tani Muda kiri,
+          judul "Masih ada tugas kebun hari ini", sumber "· www.tani-muda.my.id", isi
+          "Siangi rumput, Panen, dan 6 lainnya.", waktu "sekarang". Masuk dengan spring
+          translateY(-120% → 0) + sedikit overshoot, tahan 1,2 dtk.
+       3. Panel notifikasi ditarik ke bawah, seperti video referensi: lapisan gelap tembus pandang
+          dengan blur latar (backdrop) bergerak dari atas ke bawah mengikuti spring (0 → 100% tinggi
+          layar dalam 0,6 dtk). Kartu heads-up ikut menempel ke posisinya di dalam panel. Di atas
+          panel: jam "17.58" besar dan tanggal. Di bawahnya, kartu Tani Muda, lalu satu kartu
+          netral samar (tanpa teks bermakna) supaya tampak seperti daftar.
+       4. Kamera zoom 1.8 ke kartu Tani Muda dan sorotan berdenyut sekali.
+       Bila ada `gambar/notifikasi-layar-kunci.png`, boleh dipakai sebagai frame penutup 1 dtk
+       (sudah diburamkan bagian pribadinya), tetapi tampilkan hanya area jam dan notifikasi
+       Tani Muda (y 5–13% dan 33–40%).
        Poin: "Notifikasi muncul walau HP terkunci".
     Keterangan: "Progressive Web App" | "Satu kode untuk HP dan laptop, tanpa unduh dari Play Store."
 S16 `tampilan` 10 — footage `tema-navbar`; kamera mengikuti penanda navigasi yang diseret.
@@ -137,6 +152,7 @@ S19 `penutup` 10 — latar gelap, logo, tagline, lalu "www.tani-muda.my.id" dan
 - `npx remotion render DemoTaniMuda out/demo-tani-muda.mp4 --codec h264 --crf 20` berhasil;
   durasi 4:45–5:30.
 - Zoom tidak pernah memperlihatkan tepi hitam di luar konten; teks keterangan tidak tertutup.
-- Bagian pribadi di gambar notifikasi selalu buram di setiap frame.
+- Bagian pribadi di gambar notifikasi selalu buram di setiap frame; animasi notifikasi S15 tidak
+  memuat nama aplikasi atau orang lain.
 - README singkat: cara mengganti footage/suara, mengubah durasi, dan merender.
 ````
