@@ -295,6 +295,8 @@ export interface Akun {
   nama: string;
   /** Peran dan desa, mis. "Petani · Delanggu". */
   keterangan: string;
+  /** Foto profil (URL berkas); kosong = avatar ilustrasi. */
+  foto?: string | null;
 }
 
 /** Benar bila salah satu elemen teks terpotong elipsis (lebar isi melebihi lebar kotak). */
@@ -553,7 +555,7 @@ export function Sidebar({
           onClick={() => setTerbuka((x) => !x)}
           className="fokus-cincin flex min-h-nav-item w-full cursor-pointer items-center gap-3 rounded-lg border border-garis bg-putih px-3 py-2 text-left text-isi text-teks"
         >
-          <Avatar nama={akun.nama} ukuran={40} />
+          <Avatar nama={akun.nama} foto={akun.foto ?? null} ukuran={40} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span ref={refNama} className="truncate font-semibold">
               {akun.nama}

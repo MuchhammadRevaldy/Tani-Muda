@@ -63,7 +63,9 @@ export function TataMasuk({
           <p className="m-0 hidden text-keterangan text-teks-pendukung lg:block">{kaki}</p>
         ) : null}
       </div>
-      <div className="relative hidden min-w-0 flex-1 overflow-hidden bg-daun-lembut lg:block">
+      {/* Desktop: ilustrasi tetap setinggi layar dan tidak ikut bergulir; hanya kolom formulir
+          (mis. Daftar yang panjang) yang bergulir. */}
+      <div className="relative hidden min-w-0 flex-1 overflow-hidden bg-daun-lembut lg:sticky lg:top-0 lg:block lg:h-screen lg:self-start">
         <IlustrasiSawahPagi label={t.altIlustrasi} className="absolute inset-0" />
       </div>
     </div>
