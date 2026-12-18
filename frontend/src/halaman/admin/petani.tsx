@@ -1,18 +1,23 @@
 /**
  * Petani di panel admin (turunan, T4.29, D-03, D-13): daftar petani dengan status akun dan jumlah
  * catatan, lalu halaman satu petani untuk membaca dan menulis catatan serta menonaktifkan sementara
- * atau mengaktifkan kembali. Tanpa nomor HP dan titik lahan di daftar (D-06).
+ * (wajib dengan alasan yang dibaca petani) atau mengaktifkan kembali. Permintaan pemulihan akun dari
+ * petani yang dinonaktifkan tampil di atas daftar dan diputuskan di halaman petaninya. Tanpa nomor
+ * HP dan titik lahan di daftar (D-06).
  */
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { adalahGalatApi } from '../../api/galat';
 import {
   useDaftarPetaniAdmin,
+  usePemulihanMenunggu,
   usePetaniAdmin,
+  usePutuskanPemulihan,
   useTulisCatatan,
   useUbahStatusPetani,
 } from '../../api/kueri';
-import type { JenisCatatanPetani, StatusAkun } from '../../api/tipe';
+import type { JenisCatatanPetani, PermintaanPemulihan, StatusAkun } from '../../api/tipe';
+import { Dialog } from '../../komponen/dialog';
 import { Ikon } from '../../komponen/ikon';
 import { Kartu } from '../../komponen/kartu';
 import { KolomIsian, KolomTeks } from '../../komponen/kolom-isian';
@@ -44,6 +49,168 @@ function ChipStatusAkun({ status }: { status: StatusAkun }) {
 
 const PER_HALAMAN = 20;
 
+/** Permintaan pemulihan yang menunggu, di atas daftar petani; tidak tampil bila kosong. */
+function DaftarPemulihanMenunggu() {
+  const q = usePemulihanMenunggu();
+  const daftar = q.data ?? [];
+  if (!daftar.length) return null;
+  return (
+    <Kartu judul={t.pemulihanJudul} keterangan={t.pemulihanKet} tingkatJudul={2}>
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {daftar.map((x) => (
+          <li
+            key={x.id}
+            className="flex flex-col gap-2 rounded-md bg-embun-pagi p-3 md:flex-row md:items-center md:justify-between"
+          >
+            <div className="min-w-0">
+              <p className="m-0 font-semibold">{x.nama ?? x.username}</p>
+              <p className="m-0 text-teks-pendukung">{x.pesan}</p>
+              <p className="m-0 text-keterangan text-teks-pendukung">
+                {t.pemulihanDiajukan(formatTanggal(x.dibuat_pada.slice(0, 10)))}
+              </p>
+            </div>
+            <Link
+              to={`/admin/petani/${encodeURIComponent(x.pengguna_id)}`}
+              aria-label={t.bukaPetani(x.nama ?? x.username)}
+              className="fokus-cincin inline-flex min-h-sentuh flex-none items-center gap-1 rounded-sm font-semibold text-daun-tua"
+            >
+              {t.pemulihanProses}
+              <Ikon nama="panah-kanan" ukuran={18} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Kartu>
+  );
+}
+
+/** Dialog teks wajib (alasan menonaktifkan atau catatan menolak pemulihan). */
+function DialogAlasan({
+  terbuka,
+  judul,
+  keterangan,
+  label,
+  pesanKosong,
+  tombol,
+  sedang,
+  onTutup,
+  onKirim,
+}: {
+  terbuka: boolean;
+  judul: string;
+  keterangan: string;
+  label: string;
+  pesanKosong: string;
+  tombol: string;
+  sedang: boolean;
+  onTutup: () => void;
+  onKirim: (isi: string) => Promise<void>;
+}) {
+  const [isi, setIsi] = useState('');
+  const [galat, setGalat] = useState<string | null>(null);
+  function tutup() {
+    setIsi('');
+    setGalat(null);
+    onTutup();
+  }
+  async function kirim() {
+    if (!isi.trim()) return setGalat(pesanKosong);
+    try {
+      await onKirim(isi.trim());
+      tutup();
+    } catch (e) {
+      setGalat(adalahGalatApi(e) ? e.message : teksUmum.galatIsi);
+    }
+  }
+  return (
+    <Dialog terbuka={terbuka} onTutup={tutup} judul={judul} keterangan={keterangan}>
+      <div className="flex flex-col gap-4">
+        <KolomTeks
+          label={label}
+          value={isi}
+          maxLength={300}
+          onChange={(e) => {
+            setIsi(e.target.value);
+            setGalat(null);
+          }}
+          galat={galat ?? undefined}
+        />
+        <Tombol penuh disabled={sedang} onClick={() => void kirim()}>
+          {sedang ? teksPanel.menyimpan : tombol}
+        </Tombol>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Permintaan pemulihan terakhir petani ini; tombol keputusan bila masih menunggu. */
+function KartuPemulihan({
+  pemulihan,
+  nama,
+  onInfo,
+}: {
+  pemulihan: PermintaanPemulihan;
+  nama: string;
+  onInfo: (pesan: string) => void;
+}) {
+  const putuskan = usePutuskanPemulihan();
+  const [tolak, setTolak] = useState(false);
+  const menunggu = pemulihan.status === 'menunggu';
+  async function setujui() {
+    await putuskan.mutateAsync({ id: pemulihan.id, keputusan: 'disetujui' });
+    onInfo(t.pemulihanDisetujui(nama));
+  }
+  return (
+    <Kartu judul={t.pemulihanJudul} tingkatJudul={2}>
+      <div className="flex flex-col gap-3">
+        {menunggu ? (
+          <LabelKecil nada="segera" ikon="jam">
+            {t.pemulihanStatus.menunggu}
+          </LabelKecil>
+        ) : (
+          <p className="m-0 font-medium">{t.pemulihanStatus[pemulihan.status]}</p>
+        )}
+        <div>
+          <p className="m-0 font-medium">{t.pemulihanPesan}</p>
+          <p className="m-0">{pemulihan.pesan}</p>
+          <p className="m-0 text-keterangan text-teks-pendukung">
+            {t.pemulihanDiajukan(formatTanggal(pemulihan.dibuat_pada.slice(0, 10)))}
+          </p>
+        </div>
+        {pemulihan.catatan_admin ? (
+          <p className="m-0 text-teks-pendukung">
+            {t.pemulihanCatatanAdmin(pemulihan.catatan_admin)}
+          </p>
+        ) : null}
+        {menunggu ? (
+          <div className="flex flex-wrap gap-2">
+            <Tombol disabled={putuskan.isPending} onClick={() => void setujui()}>
+              {t.pemulihanSetujui}
+            </Tombol>
+            <Tombol varian="sekunder" onClick={() => setTolak(true)}>
+              {t.pemulihanTolak}
+            </Tombol>
+          </div>
+        ) : null}
+      </div>
+      <DialogAlasan
+        terbuka={tolak}
+        judul={t.pemulihanTolakJudul(nama)}
+        keterangan={t.pemulihanTolakKet}
+        label={t.pemulihanCatatan}
+        pesanKosong={t.isiCatatanPemulihan}
+        tombol={t.pemulihanTolakKirim}
+        sedang={putuskan.isPending}
+        onTutup={() => setTolak(false)}
+        onKirim={async (catatan) => {
+          await putuskan.mutateAsync({ id: pemulihan.id, keputusan: 'ditolak', catatan });
+          onInfo(t.pemulihanDitolak(nama));
+        }}
+      />
+    </Kartu>
+  );
+}
+
 export function HalamanDaftarPetaniAdmin() {
   const [cari, setCari] = useState('');
   const [halaman, setHalaman] = useState(1);
@@ -56,6 +223,7 @@ export function HalamanDaftarPetaniAdmin() {
   const meta = daftarQ.data?.meta;
   return (
     <KerangkaPanelSesi judul={t.petaniJudul} keterangan={t.petaniKet}>
+      <DaftarPemulihanMenunggu />
       <KolomIsian
         label={t.cariPetani}
         type="search"
@@ -142,6 +310,7 @@ export function HalamanPetaniAdmin() {
   const [isi, setIsi] = useState('');
   const [galat, setGalat] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [nonaktifkan, setNonaktifkan] = useState(false);
 
   const p = petaniQ.data;
   const kembali = (
@@ -179,13 +348,18 @@ export function HalamanPetaniAdmin() {
     }
   }
 
-  async function gantiStatus(status: StatusAkun) {
+  async function gantiStatus(status: StatusAkun, alasan?: string) {
     setInfo(null);
-    await ubahStatus.mutateAsync({ petaniId: id, status_akun: status });
+    await ubahStatus.mutateAsync({
+      petaniId: id,
+      status_akun: status,
+      ...(alasan ? { alasan } : {}),
+    });
     setInfo(t.statusTersimpan(labelStatus(status)));
   }
 
   const status = p.pengguna.status_akun;
+  const nama = p.pengguna.nama ?? t.petaniJudul;
   return (
     <KerangkaPanelSesi judul={p.pengguna.nama ?? t.petaniJudul}>
       {kembali}
@@ -249,22 +423,46 @@ export function HalamanPetaniAdmin() {
             </div>
           </Kartu>
         </div>
-        <Kartu judul={t.statusJudul} tingkatJudul={2}>
-          <div className="flex flex-col gap-3">
-            <ChipStatusAkun status={status} />
-            <p className="m-0 text-teks-pendukung">{t.statusKet[status]}</p>
-            <Tombol
-              varian="sekunder"
-              disabled={ubahStatus.isPending}
-              onClick={() =>
-                void gantiStatus(status === 'aktif' ? 'dinonaktifkan_sementara' : 'aktif')
-              }
-            >
-              {status === 'aktif' ? t.nonaktifkan : t.aktifkan}
-            </Tombol>
-          </div>
-        </Kartu>
+        <div className="flex flex-col gap-6">
+          <Kartu judul={t.statusJudul} tingkatJudul={2}>
+            <div className="flex flex-col gap-3">
+              <ChipStatusAkun status={status} />
+              <p className="m-0 text-teks-pendukung">{t.statusKet[status]}</p>
+              {status !== 'aktif' && p.pengguna.alasan_nonaktif ? (
+                <div className="rounded-md bg-embun-pagi p-3">
+                  <p className="m-0 font-medium">{t.alasanNonaktifJudul}</p>
+                  <p className="m-0">{p.pengguna.alasan_nonaktif}</p>
+                </div>
+              ) : null}
+              <Tombol
+                varian="sekunder"
+                disabled={ubahStatus.isPending}
+                onClick={() => {
+                  setInfo(null);
+                  if (status === 'aktif') setNonaktifkan(true);
+                  else void gantiStatus('aktif');
+                }}
+              >
+                {status === 'aktif' ? t.nonaktifkan : t.aktifkan}
+              </Tombol>
+            </div>
+          </Kartu>
+          {p.pemulihan ? (
+            <KartuPemulihan pemulihan={p.pemulihan} nama={nama} onInfo={setInfo} />
+          ) : null}
+        </div>
       </div>
+      <DialogAlasan
+        terbuka={nonaktifkan}
+        judul={t.nonaktifkanJudul(nama)}
+        keterangan={t.nonaktifkanKet}
+        label={t.alasanNonaktif}
+        pesanKosong={t.isiAlasanNonaktif}
+        tombol={t.nonaktifkanKirim}
+        sedang={ubahStatus.isPending}
+        onTutup={() => setNonaktifkan(false)}
+        onKirim={(alasan) => gantiStatus('dinonaktifkan_sementara', alasan)}
+      />
     </KerangkaPanelSesi>
   );
 }

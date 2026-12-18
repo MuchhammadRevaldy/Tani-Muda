@@ -16,7 +16,7 @@ import { Avatar } from './avatar';
 import { cx } from './gabung-kelas';
 import { Ikon, type NamaIkon } from './ikon';
 
-export type MenuPetani = 'beranda' | 'kebun' | 'pesanan' | 'belajar';
+export type MenuPetani = 'beranda' | 'kebun' | 'pesanan' | 'belajar' | 'chat';
 
 export const MENU_PETANI: { id: MenuPetani; label: string; ikon: NamaIkon; ke: string }[] = [
   { id: 'beranda', label: teksNavigasi.beranda, ikon: 'beranda', ke: '/beranda' },
@@ -25,17 +25,26 @@ export const MENU_PETANI: { id: MenuPetani; label: string; ikon: NamaIkon; ke: s
   { id: 'belajar', label: teksNavigasi.belajar, ikon: 'belajar', ke: '/belajar' },
 ];
 
+/** Navigasi bawah HP petani: menu sidebar ditambah Chat (di desktop Chat ada di bawah sidebar). */
+const MENU_PETANI_HP: typeof MENU_PETANI = [
+  ...MENU_PETANI,
+  { id: 'chat', label: teksNavigasi.chat, ikon: 'chat', ke: '/chat' },
+];
+
 export type Lencana = Partial<Record<MenuPetani, number>>;
 
 const teksLencana = (n: number) => (n > 99 ? '99+' : String(n));
 
 /** Kaca navigasi bawah: latar tembus pandang berblur di atas isi halaman. */
 const KELAS_NAV_KACA =
-  'relative grid touch-pan-y select-none grid-cols-4 gap-1 rounded-nav border border-putih/60 bg-putih/75 p-2 shadow-kartu backdrop-blur-xl';
+  'relative grid touch-pan-y select-none gap-0.5 rounded-nav border border-putih/60 bg-putih/75 p-1.5 shadow-kartu backdrop-blur-xl';
 
-/** Bantalan (p-2) dan jarak antarmenu (gap-1) navigasi kaca, dalam piksel. */
-const BANTALAN_NAV = 8;
-const JARAK_NAV = 4;
+/** Kolom grid navigasi kaca sesuai jumlah menu. */
+const kolomNav = (jumlah: number) => ({ gridTemplateColumns: `repeat(${jumlah}, minmax(0, 1fr))` });
+
+/** Bantalan (p-1.5) dan jarak antarmenu (gap-0.5) navigasi kaca, dalam piksel. */
+const BANTALAN_NAV = 6;
+const JARAK_NAV = 2;
 /** Geseran jari minimal sebelum dianggap menyeret, supaya ketukan biasa tetap klik. */
 const AMBANG_SERET = 8;
 
@@ -113,21 +122,37 @@ function useSeretNav(
  * Lebarnya satu kolom grid (p-2 dan gap-1 di navigasi), jadi geseran = indeks × (lebar + gap).
  * Selama diseret (`geser` dalam px) penanda mengikuti jari tanpa transisi dan sedikit membesar.
  */
-function PenandaKaca({ indeks, geser = null }: { indeks: number; geser?: number | null }) {
+function PenandaKaca({
+  indeks,
+  jumlah,
+  geser = null,
+}: {
+  indeks: number;
+  jumlah: number;
+  geser?: number | null;
+}) {
   const diseret = geser !== null;
+  // Lebar satu kolom: lebar navigasi dikurangi bantalan kiri-kanan dan celah antarmenu.
+  const lebar = `calc((100% - ${2 * BANTALAN_NAV + (jumlah - 1) * JARAK_NAV}px) / ${jumlah})`;
   return (
     <span
       aria-hidden="true"
       className={cx(
-        'pointer-events-none absolute bottom-2 left-2 top-2 w-[calc((100%-28px)/4)]',
+        'pointer-events-none absolute',
         !diseret &&
           'transition-[transform,opacity] duration-sedang ease-keluar motion-reduce:transition-none',
         indeks < 0 && !diseret && 'opacity-0',
       )}
       style={{
+        // Posisi diturunkan dari konstanta yang sama dengan KELAS_NAV_KACA supaya penanda selalu
+        // tepat di bawah menu, berapa pun bantalan dan jaraknya.
+        top: BANTALAN_NAV,
+        bottom: BANTALAN_NAV,
+        left: BANTALAN_NAV,
+        width: lebar,
         transform: diseret
           ? `translateX(${geser}px)`
-          : `translateX(calc(${Math.max(indeks, 0)} * (100% + 4px)))`,
+          : `translateX(calc(${Math.max(indeks, 0)} * (100% + ${JARAK_NAV}px)))`,
       }}
     >
       {/* Kunci per menu: zoom diputar ulang setiap kali berpindah. */}
@@ -144,7 +169,7 @@ function PenandaKaca({ indeks, geser = null }: { indeks: number; geser?: number 
 
 const kelasItemNav = (aktif: boolean) =>
   cx(
-    'fokus-cincin group relative z-10 flex min-h-nav-item flex-col items-center justify-center gap-0.5 rounded-sheet py-1 text-nav no-underline',
+    'fokus-cincin group relative z-10 flex min-h-nav-item flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-sheet px-0.5 py-1 text-nav-hp no-underline',
     aktif
       ? 'font-semibold text-daun-tua hover:text-daun-tua'
       : 'font-medium text-teks-pendukung hover:text-teks',
@@ -156,20 +181,27 @@ const kelasIkonNav = (aktif: boolean) =>
     aktif && 'scale-110',
   );
 
-/** Navigasi bawah HP mengambang (D-59): 4 menu, label selalu tampil, lencana oranye tua (bukan merah). */
+/**
+ * Navigasi bawah HP mengambang (D-59): 5 menu (Beranda, Kebun, Pesanan, Belajar, Chat), label
+ * selalu tampil, lencana oranye tua (bukan merah).
+ */
 export function NavigasiBawah({
   lencana = {},
+  lencanaChat = 0,
   className,
 }: {
   lencana?: Lencana;
+  /** Pesan chat belum dibaca, untuk lencana menu Chat. */
+  lencanaChat?: number;
   className?: string;
 }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const indeks = MENU_PETANI.findIndex((m) => pathname === m.ke || pathname.startsWith(`${m.ke}/`));
+  const menu = MENU_PETANI_HP;
+  const indeks = menu.findIndex((m) => pathname === m.ke || pathname.startsWith(`${m.ke}/`));
   const navRef = useRef<HTMLElement>(null);
-  const seret = useSeretNav(navRef, MENU_PETANI.length, (i) => {
-    const m = MENU_PETANI[i];
+  const seret = useSeretNav(navRef, menu.length, (i) => {
+    const m = menu[i];
     if (m && i !== indeks) navigate(m.ke);
   });
   return (
@@ -177,11 +209,12 @@ export function NavigasiBawah({
       ref={navRef}
       aria-label={teksKomponen.nav.label}
       className={cx(KELAS_NAV_KACA, className)}
+      style={kolomNav(menu.length)}
       {...seret.penangan}
     >
-      <PenandaKaca indeks={indeks} geser={seret.geser} />
-      {MENU_PETANI.map((m, i) => {
-        const n = lencana[m.id];
+      <PenandaKaca indeks={indeks} jumlah={menu.length} geser={seret.geser} />
+      {menu.map((m, i) => {
+        const n = m.id === 'chat' ? lencanaChat || undefined : lencana[m.id];
         return (
           <NavLink
             key={m.id}
@@ -701,9 +734,10 @@ export function NavigasiBawahPembeli({
       id="navigasi-bawah-pembeli"
       aria-label="Navigasi bawah pembeli"
       className={cx(KELAS_NAV_KACA, className)}
+      style={kolomNav(MENU_PEMBELI_NAV.length)}
       {...seret.penangan}
     >
-      <PenandaKaca indeks={indeks} geser={seret.geser} />
+      <PenandaKaca indeks={indeks} jumlah={MENU_PEMBELI_NAV.length} geser={seret.geser} />
       {MENU_PEMBELI_NAV.map((m, i) => {
         const aktifRute = aktifMenu(m.ke);
         const aktif = seret.indeksSeret === null ? aktifRute : seret.indeksSeret === i;

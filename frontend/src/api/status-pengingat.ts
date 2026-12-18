@@ -2,9 +2,11 @@
  * Keadaan pengingat di perangkat ini ([AG-59]): gabungan izin notifikasi peramban, dukungan push,
  * dan langganan push perangkat. Dipakai baris "Notifikasi di HP ini" di Profil dan ajakan di Beranda.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSimpanLangganan } from './kueri';
 import { useSumberData } from './penyedia-klien';
-import { dukunganPush, langgananSaatIni } from './pwa';
+import { dukunganPush, keLanggananPush, langgananSaatIni } from './pwa';
+import { useSesi } from './sesi';
 import type { SumberData } from './klien';
 
 export type StatusPengingatHp =
@@ -51,4 +53,49 @@ export function useStatusPengingatHp(): { status: StatusPengingatHp | null; serv
   else if (!server) status = 'diizinkan';
   else status = terlanggan === null ? null : terlanggan ? 'nyala' : 'mati';
   return { status, server };
+}
+
+/**
+ * Langganan push ikut akun yang sedang masuk. Satu HP bisa dipakai bergantian (mis. akun demo):
+ * langganan peramban tetap ada setelah keluar, jadi tanpa ini pengingat terus terkirim ke akun
+ * sebelumnya dan akun baru tidak pernah tercatat di server. Setiap kali akun berganti, langganan
+ * yang sudah ada dikirim ulang; server memindahkannya berdasarkan endpoint.
+ */
+export function useSinkronLanggananPush(): void {
+  const sumber = useSumberData();
+  const { akun } = useSesi();
+  const simpan = useSimpanLangganan();
+  const idAkun = akun?.pengguna.id ?? null;
+  const server = pushServerTersedia(sumber);
+  const terakhir = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!server || idAkun === null) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    let batal = false;
+    void langgananSaatIni()
+      .then((s) => {
+        if (batal || !s) return;
+        const kunci = `${idAkun}|${s.endpoint}`;
+        if (terakhir.current === kunci) return;
+        terakhir.current = kunci;
+        simpan.mutate(keLanggananPush(s), {
+          onError: () => {
+            terakhir.current = null;
+          },
+        });
+      })
+      .catch(() => {});
+    return () => {
+      batal = true;
+    };
+    // `simpan` berganti tiap render; cukup jalan saat akun atau ketersediaan server berubah.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [server, idAkun]);
+}
+
+/** Komponen tanpa tampilan untuk dipasang sekali di akar aplikasi. */
+export function SinkronLanggananPush(): null {
+  useSinkronLanggananPush();
+  return null;
 }

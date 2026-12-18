@@ -8,7 +8,14 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { adalahGalatApi } from '../api/galat';
-import { useAkun, useKonfigurasi, useRiwayatChatbot, useSetujuAi, useTanyaChatbot } from '../api/kueri';
+import {
+  useAkun,
+  useKonfigurasi,
+  useRiwayatChatbot,
+  useStatusChatbot,
+  useSetujuAi,
+  useTanyaChatbot,
+} from '../api/kueri';
 import type { PesanObrolanBot } from '../api/tipe';
 import { fiturAktif } from '../lib/fitur';
 import { Banner } from './banner';
@@ -34,6 +41,8 @@ export function ChatbotMengambang() {
   const kueriRiwayat = useRiwayatChatbot(undefined, Boolean(akun?.pengguna.id));
 
   const [terbuka, setTerbuka] = useState(false);
+  const kueriStatus = useStatusChatbot(terbuka && Boolean(akun?.pengguna.id));
+  const daring = kueriStatus.data?.terhubung === true;
   const [sedangTutup, setSedangTutup] = useState(false);
   const [pesan, setPesan] = useState('');
   const [pesanLokal, setPesanLokal] = useState<PesanObrolanBot[]>([]);
@@ -110,6 +119,14 @@ export function ChatbotMengambang() {
 
     try {
       const res = await mutasiTanya.mutateAsync({ pesan: teks });
+      // Server sudah menyimpan pertanyaan dan jawabannya, dan riwayat dimuat ulang setelah kirim.
+      // Salinan lokal dibuang supaya pesan tidak tampil dua kali; bila riwayat gagal dimuat,
+      // jawaban tetap ditampilkan dari salinan lokal.
+      const riwayat = await kueriRiwayat.refetch();
+      if (riwayat.data?.some((x) => x.peran === 'user' && x.isi === teks)) {
+        setPesanLokal((prev) => prev.filter((x) => x.id !== pesanPengguna.id));
+        return;
+      }
       const pesanBot: PesanObrolanBot = {
         id: `bot-${idPesanRef.current++}`,
         percakapan_bot_id: res.percakapan_id,
@@ -149,18 +166,7 @@ export function ChatbotMengambang() {
           {terbuka && !sedangTutup ? (
             <Ikon nama="silang" ukuran={24} />
           ) : (
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
+            <Ikon nama="asisten" ukuran={26} />
           )}
         </button>
       </div>
@@ -177,16 +183,37 @@ export function ChatbotMengambang() {
           )}
         >
           {/* Header */}
-          <div
-            className="flex min-h-14 items-center justify-between border-b border-garis bg-daun-tua px-4 py-3 text-putih md:rounded-t-3xl"
-          >
+          <div className="flex min-h-14 items-center justify-between border-b border-garis bg-daun-tua px-4 py-3 text-putih md:rounded-t-3xl">
             <div className="flex items-center gap-2.5">
-               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-daun-lembut text-daun-tua">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-daun-lembut text-daun-tua">
                 <Ikon nama="kebun" ukuran={20} />
               </div>
               <div>
-                <h2 className="m-0 text-isi font-semibold leading-tight text-putih">Tanya Tani Muda</h2>
-                <p className="m-0 text-keterangan text-teks-redup">Asisten Budidaya & Pengetahuan</p>
+                <h2 className="m-0 text-isi font-semibold leading-tight text-putih">
+                  Tanya Tani Muda
+                </h2>
+                <p className="m-0 text-keterangan text-teks-redup">
+                  Asisten Budidaya & Pengetahuan
+                </p>
+                {kueriStatus.data ? (
+                  <p
+                    className="m-0 mt-1 inline-flex items-center gap-1.5 rounded-full bg-putih px-2 text-keterangan font-medium text-teks"
+                    title={
+                      daring
+                        ? 'Terhubung ke AI'
+                        : 'AI belum terhubung; asisten memakai jawaban panduan'
+                    }
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        'h-2 w-2 flex-none rounded-full',
+                        daring ? 'bg-daun-tua' : 'bg-tomat',
+                      )}
+                    />
+                    {daring ? 'Online' : 'Offline'}
+                  </p>
+                ) : null}
               </div>
             </div>
             <button
@@ -317,9 +344,8 @@ export function ChatbotMengambang() {
                             <a
                               href={`https://wa.me/${noWa}?text=${encodeURIComponent(
                                 `Halo Penyuluh Tani Muda, saya ingin berkonsultasi seputar pertanian: "${
-                                  daftarPesan
-                                    .slice(0, idx)
-                                    .findLast((x) => x.peran === 'user')?.isi ?? 'panduan budidaya'
+                                  daftarPesan.slice(0, idx).findLast((x) => x.peran === 'user')
+                                    ?.isi ?? 'panduan budidaya'
                                 }"`,
                               )}`}
                               target="_blank"

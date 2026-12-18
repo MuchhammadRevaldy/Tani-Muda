@@ -133,6 +133,10 @@ export interface KlienAkun {
   gantiNomorHp(m: GantiNomorHpMasukan): Promise<Akun>;
   /** GET /akun/catatan — catatan petani untuk dirinya (D-03). */
   catatanSaya(): Promise<CatatanPetani[]>;
+  /** GET /akun/pemulihan — permintaan pemulihan terakhir akun ini, atau null. */
+  pemulihanSaya(): Promise<import('./tipe').PermintaanPemulihan | null>;
+  /** POST /akun/pemulihan — akun nonaktif meminta admin mengaktifkannya lagi (pesan 10–500 karakter). */
+  ajukanPemulihan(m: { pesan: string }): Promise<import('./tipe').PermintaanPemulihan>;
   /** PUT /akun/profil-pembeli */
   simpanProfilPembeli(m: ProfilPembeliMasukan): Promise<ProfilPembeli>;
   /** GET /akun/level (PRD Tambahan F-03, D-64). */
@@ -327,6 +331,13 @@ export interface KlienAdmin {
   tulisCatatan(petaniId: string, m: TulisCatatanMasukan): Promise<CatatanPetani>;
   /** POST /admin/petani/{id}/status */
   ubahStatusPetani(petaniId: string, m: UbahStatusPetaniMasukan): Promise<PetaniUntukAdmin>;
+  /** GET /admin/pemulihan — permintaan pemulihan akun yang menunggu. */
+  pemulihanMenunggu(): Promise<import('./tipe').PemulihanUntukAdmin[]>;
+  /** POST /admin/pemulihan/{id}/putuskan */
+  putuskanPemulihan(
+    id: string,
+    m: import('./tipe').PutuskanPemulihanMasukan,
+  ): Promise<import('./tipe').PemulihanUntukAdmin>;
 }
 
 export interface KlienMentor {
@@ -369,6 +380,8 @@ export interface KlienChatbot {
   tanya(pesan: string, percakapanId?: string): Promise<import('./tipe').JawabanChatbot>;
   /** GET /chatbot/riwayat */
   riwayat(percakapanId?: string): Promise<import('./tipe').PesanObrolanBot[]>;
+  /** GET /chatbot/status: penyedia AI tersambung (Online) atau asisten memakai jawaban cadangan. */
+  status(): Promise<{ terhubung: boolean }>;
 }
 
 export interface KlienCuaca {

@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/api/v1/:jalur*",
-      "destination": "https://tani-muda-production.up.railway.app/api/v1/:jalur*"
+      "destination": "https://api.tani-muda.my.id/api/v1/:jalur*"
     },
     {
       "source": "/sanctum/:jalur*",
-      "destination": "https://tani-muda-production.up.railway.app/sanctum/:jalur*"
+      "destination": "https://api.tani-muda.my.id/sanctum/:jalur*"
     },
     { "source": "/((?!api/|sanctum/).*)", "destination": "/index.html" }
   ]

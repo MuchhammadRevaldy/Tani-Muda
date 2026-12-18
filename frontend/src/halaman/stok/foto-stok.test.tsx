@@ -65,6 +65,17 @@ describe('AG-38: Urutan gambar di kartu dan detail stok', () => {
     // Pada ilustrasi, label foto contoh tidak lagi ditampilkan karena sudah berupa ilustrasi grafis
     expect(screen.queryByTestId('label-foto-contoh')).not.toBeInTheDocument();
   });
+  it('memakai wadah aspect-foto seragam dan object-cover untuk foto, object-contain untuk ilustrasi', () => {
+    render(<GambarStok foto={null} komoditasId="bayam" namaKomoditas="Bayam" />);
+
+    const img = screen.getByRole('img');
+    expect(img.parentElement).toHaveClass('aspect-foto', 'w-full', 'overflow-hidden');
+    expect(img).toHaveClass('absolute', 'inset-0', 'h-full', 'w-full', 'object-cover');
+
+    fireEvent.error(img);
+    expect(img).toHaveClass('object-contain');
+    expect(img).not.toHaveClass('object-cover');
+  });
 });
 
 describe('AG-38: Validasi unggah foto stok (jenis dan ukuran salah ditolak)', () => {

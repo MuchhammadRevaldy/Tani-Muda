@@ -22,6 +22,7 @@ import { teksUmum } from '../../teks/umum';
 import { kelasWadah } from '../statis/kerangka-publik';
 import type { DataLanding } from './data-landing';
 import { geraknyaDikurangi } from './gulir';
+import { TombolPasangAplikasi } from '../../komponen/tombol-pasang-aplikasi';
 
 export type GerakIkon = 'koin' | 'kalender' | 'impas' | 'keranjang';
 
@@ -287,6 +288,7 @@ export function Hero({ d }: { d: DataLanding }) {
           <Link to="/masuk?peran=pembeli" className={kelasTombol('sekunder', true) + ' lg:w-auto'}>
             {t.sayaPembeli}
           </Link>
+          <TombolPasangAplikasi className="lg:hidden" />
         </div>
       </div>
       {d.petani ? <Contoh d={d.petani} /> : null}

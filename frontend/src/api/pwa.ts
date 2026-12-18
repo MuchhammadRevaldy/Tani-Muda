@@ -102,7 +102,7 @@ export async function tampilkanNotifikasiLokal(
   await reg.showNotification(judul, {
     body: isi,
     icon: '/ikon/ikon-192.png',
-    badge: '/ikon/ikon-192.png',
+    badge: '/ikon/lencana-notifikasi.png',
     tag: 'pengingat-contoh',
     data: { url },
   });

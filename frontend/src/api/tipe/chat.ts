@@ -98,4 +98,3 @@ export interface HasilKirimPermintaanKontak {
   target?: LawanBicara;
   dibuat_pada?: string;
 }
-

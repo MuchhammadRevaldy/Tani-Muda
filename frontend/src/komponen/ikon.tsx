@@ -20,8 +20,7 @@ const IKON = {
     '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><path d="M12 14.4v2.4"/>',
   'jam-pasir':
     '<path d="M6.5 3.5h11"/><path d="M6.5 20.5h11"/><path d="M8 3.5v2.2c0 2.3 4 4 4 6.3s-4 4-4 6.3v2.2"/><path d="M16 3.5v2.2c0 2.3-4 4-4 6.3s4 4 4 6.3v2.2"/>',
-  uang:
-    '<ellipse cx="9" cy="6.5" rx="6" ry="2.5"/><path d="M3 6.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4"/><path d="M3 10.5v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="15" cy="14.5" rx="6" ry="2.5"/><path d="M9 14.5v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-3"/>',
+  uang: '<ellipse cx="9" cy="6.5" rx="6" ry="2.5"/><path d="M3 6.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4"/><path d="M3 10.5v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="15" cy="14.5" rx="6" ry="2.5"/><path d="M9 14.5v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-3"/>',
   offline:
     '<path d="M3.5 3.5l17 17"/><path d="M9.4 6.4a5.6 5.6 0 0 1 8 3.6 4.1 4.1 0 0 1 2.5 6.6"/><path d="M16.6 18.3H7.2a4.3 4.3 0 0 1-.9-8.5"/>',
   panen:
@@ -66,6 +65,9 @@ const IKON = {
   hapus:
     '<path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.9 12.2c.1.7.6 1.3 1.3 1.3h6.6c.7 0 1.2-.6 1.3-1.3L17.5 7"/>',
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  /** Asisten pintar (chatbot Tanya Tani Muda): kepala robot, beda dari chat antarpengguna. */
+  asisten:
+    '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/><path d="M2 13v3M22 13v3"/>',
   peta: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
   pin: '<path d="M12 21s-6.5-5.4-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21Z"/><path d="M12 13.4v-2.6"/><path d="M12 11c0-1.5-1-2.5-2.6-2.5 0 1.5 1 2.5 2.6 2.5Z"/><path d="M12 11c0-1.5 1-2.5 2.6-2.5 0 1.5-1 2.5-2.6 2.5Z"/>',
 } as const;

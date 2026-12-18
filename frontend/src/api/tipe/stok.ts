@@ -1,6 +1,7 @@
 export type StatusStok = 'tersedia' | 'habis' | 'ditarik';
 
-export type StatusPesananStok = 'menunggu' | 'diterima' | 'dikirim' | 'selesai' | 'dibatalkan' | 'ditolak';
+export type StatusPesananStok =
+  'menunggu' | 'diterima' | 'dikirim' | 'selesai' | 'dibatalkan' | 'ditolak';
 
 export type MetodeBayarStok = 'cod' | 'bayar_di_aplikasi';
 

@@ -15,7 +15,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 
 /**
- * Pengingat harian lewat web push (P0-13, P1-05, P2-02). Dijalankan scheduler setiap 15 menit
+ * Pengingat harian lewat web push (P0-13, P1-05, P2-02). Dijalankan scheduler setiap menit
  * (`pengingat:kirim`, routes/console.php). Waktu dihitung menurut zona waktu tiap pengguna:
  *
  * - pagi: sejak jam pagi siklus paling awal (diatur petani, 04.00–11.00) selama 3 jam;

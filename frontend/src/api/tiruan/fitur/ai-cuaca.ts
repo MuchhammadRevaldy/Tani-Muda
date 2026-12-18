@@ -15,7 +15,7 @@ import type {
 } from '../../tipe';
 import { kecocokanSuhu } from '../../../lib/suhu';
 import type { Konteks } from '../konteks';
-import { deteksiLewatJembatan, tanyaLewatJembatan } from '../jembatan-ai';
+import { deteksiLewatJembatan, statusJembatanChat, tanyaLewatJembatan } from '../jembatan-ai';
 
 export function buatKlienDeteksi(k: Konteks): KlienDeteksi {
   const riwayat: DeteksiTanaman[] = [];
@@ -132,6 +132,11 @@ export function buatKlienChatbot(k: Konteks): KlienChatbot {
         return k.salin(semua);
       }
       return k.salin(sesiObrolan[percakapanId] ?? []);
+    },
+
+    async status() {
+      k.penggunaMasuk();
+      return { terhubung: await statusJembatanChat() };
     },
   };
 }

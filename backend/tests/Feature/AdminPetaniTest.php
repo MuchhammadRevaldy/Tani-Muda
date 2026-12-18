@@ -78,12 +78,16 @@ it('ubah status: hanya petani, nilai valid, idempoten; petani nonaktif ditolak m
     masukSebagaiAdminPetani('admin-tani');
     $this->postJson('/api/v1/admin/petani/petani-arif/status', ['status_akun' => 'diblokir'])
         ->assertStatus(422)->assertJsonStructure(['galat' => ['rincian' => ['status_akun']]]);
-    $this->postJson('/api/v1/admin/petani/pembeli-ratna/status', ['status_akun' => 'dinonaktifkan_sementara'])->assertStatus(404);
+    $this->postJson('/api/v1/admin/petani/pembeli-ratna/status', ['status_akun' => 'dinonaktifkan_sementara', 'alasan' => 'Uji'])->assertStatus(404);
     expect(DB::table('pengguna')->where('id', 'pembeli-ratna')->value('status_akun'))->toBe('aktif');
 
+    // Menonaktifkan wajib disertai alasan.
+    $this->postJson('/api/v1/admin/petani/petani-arif/status', ['status_akun' => 'dinonaktifkan_sementara'])
+        ->assertStatus(422)->assertJsonStructure(['galat' => ['rincian' => ['alasan']]]);
     foreach ([1, 2] as $_) {
-        $this->postJson('/api/v1/admin/petani/petani-arif/status', ['status_akun' => 'dinonaktifkan_sementara'])
-            ->assertOk()->assertJsonPath('data.pengguna.status_akun', 'dinonaktifkan_sementara');
+        $this->postJson('/api/v1/admin/petani/petani-arif/status', ['status_akun' => 'dinonaktifkan_sementara', 'alasan' => 'Tidak memberi kabar gagal panen.'])
+            ->assertOk()->assertJsonPath('data.pengguna.status_akun', 'dinonaktifkan_sementara')
+            ->assertJsonPath('data.pengguna.alasan_nonaktif', 'Tidak memberi kabar gagal panen.');
     }
     expect(DB::table('pengguna')->where('id', 'petani-arif')->value('status_akun'))->toBe('dinonaktifkan_sementara');
 
@@ -93,7 +97,8 @@ it('ubah status: hanya petani, nilai valid, idempoten; petani nonaktif ditolak m
     expect(DB::table('alokasi_pesanan')->where('pesanan_id', 'pesanan-kafe-bayam')->where('petani_id', 'petani-arif')->count())->toBe(0);
 
     masukSebagaiAdminPetani('admin-tani');
-    $this->postJson('/api/v1/admin/petani/petani-arif/status', ['status_akun' => 'aktif'])->assertOk()->assertJsonPath('data.pengguna.status_akun', 'aktif');
+    $this->postJson('/api/v1/admin/petani/petani-arif/status', ['status_akun' => 'aktif'])->assertOk()->assertJsonPath('data.pengguna.status_akun', 'aktif')
+        ->assertJsonPath('data.pengguna.alasan_nonaktif', null);
     masukSebagaiAdminPetani('petani-arif');
     $this->postJson('/api/v1/pesanan/pesanan-kafe-bayam/ambil', ['kunci_idempoten' => 'aktif-1', 'jumlah_kg' => 4, 'lahan_id' => 'lahan-arif-kebun'])->assertOk();
 });

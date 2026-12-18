@@ -85,6 +85,8 @@ export const teksUbahProfil = {
   fotoProfil: 'Foto profil',
   fotoDanData: 'Foto dan data diri',
   gantiFoto: 'Ganti foto',
+  ambilFoto: 'Ambil foto',
+  pilihGaleri: 'Pilih dari galeri',
   hapusFoto: 'Hapus foto',
   fotoKet: 'Foto dikecilkan otomatis supaya hemat kuota.',
   mengunggah: 'Mengunggah foto…',

@@ -20,7 +20,7 @@ function buka() {
 }
 
 describe('navigasi bawah HP: penanda kaca bisa diseret', () => {
-  it('menyeret ke ujung kanan membuka Belajar; klik susulan tidak membuka Beranda', () => {
+  it('menyeret ke ujung kanan membuka Chat (menu kelima); klik susulan tidak membuka Beranda', () => {
     const { router, nav } = buka();
     fireEvent.pointerDown(nav, { pointerId: 1, clientX: 50, pointerType: 'touch' });
     fireEvent.pointerMove(nav, { pointerId: 1, clientX: 200, pointerType: 'touch' });
@@ -29,7 +29,7 @@ describe('navigasi bawah HP: penanda kaca bisa diseret', () => {
     fireEvent.pointerMove(nav, { pointerId: 1, clientX: 380, pointerType: 'touch' });
     fireEvent.pointerUp(nav, { pointerId: 1, clientX: 380, pointerType: 'touch' });
     fireEvent.click(screen.getByRole('link', { name: /Beranda/ }));
-    expect(router.state.location.pathname).toBe('/belajar');
+    expect(router.state.location.pathname).toBe('/chat');
   });
 
   it('geser kecil tetap dianggap ketukan biasa', () => {
@@ -40,5 +40,24 @@ describe('navigasi bawah HP: penanda kaca bisa diseret', () => {
     expect(router.state.location.pathname).toBe('/beranda');
     fireEvent.click(screen.getByRole('link', { name: /Pesanan/ }));
     expect(router.state.location.pathname).toBe('/pesanan');
+  });
+});
+
+describe('navigasi bawah HP petani: lima menu', () => {
+  it('Chat menjadi menu kelima dengan lencana pesan belum dibaca', () => {
+    const router = createMemoryRouter([{ path: '*', element: <NavigasiBawah lencanaChat={3} /> }], {
+      initialEntries: ['/chat'],
+    });
+    render(<RouterProvider router={router} />);
+    const tautan = screen.getAllByRole('link');
+    expect(tautan.map((t) => t.getAttribute('href'))).toEqual([
+      '/beranda',
+      '/kebun',
+      '/pesanan',
+      '/belajar',
+      '/chat',
+    ]);
+    expect(tautan[4]).toHaveAttribute('aria-current', 'page');
+    expect(tautan[4]).toHaveTextContent('3');
   });
 });

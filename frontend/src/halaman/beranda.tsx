@@ -87,12 +87,12 @@ function Kepala({
   tombolBaru?: boolean;
 }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 pt-1 lg:items-end lg:gap-4 lg:pt-2">
-      <div className="flex flex-col gap-0.5">
+    <header className="flex items-start justify-between gap-2 pt-1 lg:items-end lg:gap-4 lg:pt-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="m-0 text-keterangan text-teks-pendukung">{t.tanggalDesa(tanggal, desa)}</p>
         <h1 className="m-0 text-judul-halaman font-semibold">{t.salam(waktu, nama)}</h1>
       </div>
-      <div className="flex items-center gap-2 lg:hidden">
+      <div className="flex flex-none items-center gap-1.5 lg:hidden">
         <TombolKabar />
         <Link
           to="/chat"
@@ -315,6 +315,7 @@ export function HalamanBeranda() {
           waktu={waktu}
           tanggal={hariIni}
           desa={desa}
+          lencanaChat={nChat}
           tombolBaru={false}
         />
         {penandaRencana}

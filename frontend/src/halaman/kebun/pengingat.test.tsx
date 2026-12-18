@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -27,21 +27,36 @@ describe('pengingat yang diatur sendiri', () => {
     const t = await buka();
     const grupPagi = await screen.findByRole('group', { name: 'Jam pengingat pagi' });
     await userEvent.click(within(grupPagi).getByRole('button', { name: 'Atur sendiri' }));
-    fireEvent.change(screen.getByLabelText('Jam pengingat pagi, ketik sendiri'), {
-      target: { value: '09:15' },
-    });
+    const jamSendiri = screen.getByRole('group', { name: 'Jam pengingat pagi, ketik sendiri' });
+    await userEvent.selectOptions(
+      within(jamSendiri).getByLabelText('Jam', { selector: 'select' }),
+      '09',
+    );
+    await userEvent.selectOptions(
+      within(jamSendiri).getByLabelText('Menit', { selector: 'select' }),
+      '15',
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Simpan pengaturan' }));
     expect(await screen.findByText('Pengaturan pengingat tersimpan.')).toBeInTheDocument();
     expect((await t.klien.kebun.ambilPengingat(SIKLUS)).jam_pagi).toBe('09:15');
   });
 
-  it('jam pagi di luar 04.00–11.00 ditolak sebelum disimpan', async () => {
+  it('jam pagi hanya bisa dipilih antara 04 dan 11; 11.30 tetap ditolak', async () => {
     await buka();
     const grupPagi = await screen.findByRole('group', { name: 'Jam pengingat pagi' });
     await userEvent.click(within(grupPagi).getByRole('button', { name: 'Atur sendiri' }));
-    fireEvent.change(screen.getByLabelText('Jam pengingat pagi, ketik sendiri'), {
-      target: { value: '13:00' },
-    });
+    const jamSendiri = screen.getByRole('group', { name: 'Jam pengingat pagi, ketik sendiri' });
+    const pilihJam = within(jamSendiri).getByLabelText('Jam', { selector: 'select' });
+    const daftar = within(pilihJam as HTMLElement)
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    expect(daftar[0]).toBe('04');
+    expect(daftar.at(-1)).toBe('11');
+    await userEvent.selectOptions(pilihJam, '11');
+    await userEvent.selectOptions(
+      within(jamSendiri).getByLabelText('Menit', { selector: 'select' }),
+      '30',
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Simpan pengaturan' }));
     expect(await screen.findByText('Pilih jam antara 04.00 dan 11.00.')).toBeInTheDocument();
   });

@@ -27,6 +27,7 @@ import { Kartu } from '../../komponen/kartu';
 import { KolomIsian, PesanKolom } from '../../komponen/kolom-isian';
 import { LabelKecil } from '../../komponen/label-kecil';
 import { PilihTanggal } from '../../komponen/pilih-tanggal';
+import { PilihJam as PemilihJam } from '../../komponen/pilih-jam';
 import { PilPilihan, Saklar } from '../../komponen/pilihan';
 import { Tombol } from '../../komponen/tombol';
 import { useLayarLebar } from '../../komponen/use-layar-lebar';
@@ -89,17 +90,13 @@ function PilihJam({
         className="flex-wrap"
       />
       {sendiri ? (
-        <KolomIsian
+        <PemilihJam
           label={t.ketikJam(label)}
-          labelTersembunyi
-          type="time"
+          nilai={nilai}
           min={min}
-          max={maks}
-          step={300}
-          value={nilai}
-          onChange={(e) => onUbah(e.target.value)}
+          maks={maks}
+          onUbah={onUbah}
           galat={galat}
-          className="max-w-60"
         />
       ) : galat ? (
         <PesanKolom id={`galat-${label}`} galat={galat} />
@@ -187,14 +184,10 @@ function FormPengingatPribadi({
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <KolomIsian
-          label={t.pribadi.jam}
-          type="time"
-          step={300}
-          value={jam}
-          onChange={(e) => setJam(e.target.value)}
-          galat={galat.jam}
-        />
+        <div className="flex flex-col gap-2">
+          <span className="text-isi font-medium text-teks">{t.pribadi.jam}</span>
+          <PemilihJam label={t.pribadi.jam} nilai={jam} onUbah={setJam} galat={galat.jam} />
+        </div>
         <PilihTanggal
           label={ulang === 'sekali' ? t.pribadi.tanggalSekali : t.pribadi.tanggalMulai}
           nilai={tanggal}

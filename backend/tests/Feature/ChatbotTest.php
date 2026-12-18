@@ -2,12 +2,14 @@
 
 use App\Domain\AI\JawabanAI;
 use App\Domain\AI\PenyediaAI;
+use App\Http\Controllers\Api\V1\ChatbotController;
 use App\Models\ObrolanBot;
 use App\Models\PengetahuanPotongan;
 use App\Models\PengetahuanSumber;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DataContohSeeder;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -178,4 +180,17 @@ it('pengguna peran pembeli ditolak mengakses chatbot', function () {
     ]);
 
     $res->assertStatus(403);
+});
+
+it('status chatbot: Offline dengan driver tiruan, Online dengan kunci AI, Offline lagi setelah panggilan gagal', function () {
+    masukSebagaiChat('petani-arif');
+
+    config(['ai.driver' => 'tiruan']);
+    test()->getJson('/api/v1/chatbot/status')->assertOk()->assertJsonPath('data.terhubung', false);
+
+    config(['ai.driver' => 'openai', 'ai.api_key' => 'kunci-uji']);
+    test()->getJson('/api/v1/chatbot/status')->assertOk()->assertJsonPath('data.terhubung', true);
+
+    Cache::put(ChatbotController::KUNCI_GAGAL_AI, true, 60);
+    test()->getJson('/api/v1/chatbot/status')->assertOk()->assertJsonPath('data.terhubung', false);
 });

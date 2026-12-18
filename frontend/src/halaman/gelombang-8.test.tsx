@@ -40,10 +40,53 @@ describe('panel admin (T4.29)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Setujui Kedai Sayur Pagi' }));
     expect(await screen.findByText('Kedai Sayur Pagi sudah terverifikasi.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Setujui Kedai Sayur Pagi' })).toBeNull(),
+    );
+    expect(screen.getByText('Warung Makan Pak Tono')).toBeInTheDocument();
+    expect((await t.klien.admin.pembeliMenunggu()).map((p) => p.pengguna_id)).not.toContain(
+      'pembeli-baru',
+    );
+    // Dashboard admin juga merangkum permintaan resep dari petani.
     expect(
-      await screen.findByText('Tidak ada pembeli yang menunggu verifikasi.'),
+      await screen.findByRole('heading', { level: 2, name: 'Permintaan resep' }),
     ).toBeInTheDocument();
-    expect(await t.klien.admin.pembeliMenunggu()).toEqual([]);
+  });
+
+  it('petani: nonaktifkan wajib alasan; permintaan pemulihan ditolak dengan catatan', async () => {
+    const { t } = await buka('/admin/petani', 'admin-tani');
+    expect(
+      await screen.findByRole('heading', { name: 'Permintaan pemulihan akun' }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Buka Budi Santoso' }));
+    expect(await screen.findByText('Alasan dinonaktifkan')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tolak' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Tolak pemulihan Budi Santoso?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Tolak permintaan' }));
+    expect(await within(dialog).findByText('Isi catatan untuk petani')).toBeInTheDocument();
+    await userEvent.type(
+      within(dialog).getByLabelText('Catatan untuk petani'),
+      'Lengkapi jadwal panen.',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Tolak permintaan' }));
+    expect(await screen.findByText('Permintaan Budi Santoso ditolak.')).toBeInTheDocument();
+    expect(await t.klien.admin.pemulihanMenunggu()).toEqual([]);
+
+    // Petani aktif lain: menonaktifkan meminta alasan lebih dulu.
+    await userEvent.click(screen.getByRole('link', { name: /Daftar petani/ }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Lihat Arif Setiawan' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Nonaktifkan sementara' }));
+    const d2 = await screen.findByRole('dialog', { name: 'Nonaktifkan Arif Setiawan?' });
+    await userEvent.click(within(d2).getByRole('button', { name: 'Nonaktifkan akun' }));
+    expect(await within(d2).findByText('Isi alasan menonaktifkan akun')).toBeInTheDocument();
+    await userEvent.type(within(d2).getByLabelText('Alasan menonaktifkan'), 'Uji alasan.');
+    await userEvent.click(within(d2).getByRole('button', { name: 'Nonaktifkan akun' }));
+    expect(
+      await screen.findByText('Status akun sekarang: Dinonaktifkan sementara.'),
+    ).toBeInTheDocument();
+    expect((await t.klien.admin.petani('petani-arif')).pengguna.alasan_nonaktif).toBe(
+      'Uji alasan.',
+    );
   });
 
   it('sengketa: cairkan ke petani dengan catatan, lalu pindah ke Diputuskan', async () => {
@@ -191,5 +234,44 @@ describe('panel mentor (T4.38, T4.39)', () => {
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Simpan sebagai versi baru' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Periksa isian yang ditandai.');
+  });
+});
+
+describe('akun petani dinonaktifkan', () => {
+  it('banner berisi alasan; setelah ditolak, petani bisa mengajukan pemulihan lagi', async () => {
+    const t = buatKlienTiruan({ tampilkanResepContoh: true, kv: null });
+    await t.kontrol.masukSebagai('admin-tani');
+    const [x] = await t.klien.admin.pemulihanMenunggu();
+    await t.klien.admin.putuskanPemulihan(x!.id, {
+      keputusan: 'ditolak',
+      catatan: 'Lengkapi jadwal.',
+    });
+    await t.kontrol.masukSebagai('petani-budi');
+    render(
+      <PenyediaKlienApi klien={t.klien} kontrol={t.kontrol} queryClient={buatQueryClient()}>
+        <RouterProvider router={createMemoryRouter(daftarRute, { initialEntries: ['/beranda'] })} />
+      </PenyediaKlienApi>,
+    );
+    expect(await screen.findByText('Akunmu dinonaktifkan sementara')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Alasan dari admin: Tidak memberi kabar gagal panen/),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Catatan admin: Lengkapi jadwal\./)).toBeInTheDocument();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajukan pemulihan akun' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ajukan pemulihan akun' });
+    await userEvent.type(within(dialog).getByLabelText('Pesan untuk admin'), 'pendek');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Kirim permintaan' }));
+    expect(await within(dialog).findByText('Tulis paling sedikit 10 huruf.')).toBeInTheDocument();
+    await userEvent.type(
+      within(dialog).getByLabelText('Pesan untuk admin'),
+      ' sudah saya perbaiki jadwalnya.',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Kirim permintaan' }));
+    expect(
+      await screen.findByText(/Permintaan pemulihan terkirim\. Admin akan meninjaunya\./),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ajukan pemulihan akun' })).toBeNull();
+    expect((await t.klien.akun.pemulihanSaya())?.status).toBe('menunggu');
   });
 });

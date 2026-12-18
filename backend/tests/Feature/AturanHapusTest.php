@@ -22,6 +22,7 @@ const BOLEH_CASCADE = [
     'jurnal.siklus_id', 'pengaturan_pengingat.siklus_id', 'log_notifikasi.pengguna_id', 'kunci_idempoten.pengguna_id',
     'lencana_pengguna.pengguna_id', 'pengetahuan_potongan.sumber_id', 'obrolan_bot.pengguna_id',
     'pesan.percakapan_id', 'pengingat_pribadi.pengguna_id', 'pengingat_pribadi.siklus_id',
+    'permintaan_pemulihan.pengguna_id',
 ];
 
 /** @return list<object{tabel: string, kolom: string, induk: string, aturan: string}> */

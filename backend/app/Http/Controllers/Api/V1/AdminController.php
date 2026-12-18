@@ -11,6 +11,7 @@ use App\Http\Respons;
 use App\Models\CatatanPetani;
 use App\Models\Pengguna;
 use App\Models\Pengiriman;
+use App\Models\PermintaanPemulihan;
 use App\Models\ProfilPembeli;
 use App\Models\Sengketa;
 use App\Models\SiklusTanam;
@@ -35,7 +36,7 @@ class AdminController extends Controller
     /** GET /admin/pembeli?status=menunggu */
     public function pembeliMenunggu(): JsonResponse
     {
-        return Respons::data(ProfilPembeli::where('status_verifikasi', 'menunggu')->orderBy('dibuat_pada')->get()
+        return Respons::data(ProfilPembeli::where('status_verifikasi', 'menunggu')->orderBy('dibuat_pada')->orderBy('pengguna_id')->get()
             ->map(fn (ProfilPembeli $x) => self::bentuk($x))->all());
     }
 
@@ -177,14 +178,28 @@ class AdminController extends Controller
     {
         $status = $request->input('status_akun');
         $baru = is_string($status) ? StatusAkun::tryFrom($status) : null;
-        $petani = DB::transaction(function () use ($id, $baru) {
+        $alasan = trim((string) $request->input('alasan'));
+        $petani = DB::transaction(function () use ($id, $baru, $alasan) {
             $petani = Pengguna::whereKey($id)->where('peran', 'petani')->lockForUpdate()->first()
                 ?? throw new GalatApi('TIDAK_DITEMUKAN');
             if ($baru === null) {
                 throw GalatApi::validasi(['status_akun' => 'VALIDASI']);
             }
-            if ($petani->status_akun !== $baru) {
-                $petani->forceFill(['status_akun' => $baru])->save();
+            // Menonaktifkan wajib disertai alasan; alasan ini dibaca petani di aplikasinya.
+            if ($baru === StatusAkun::DinonaktifkanSementara && ($alasan === '' || mb_strlen($alasan) > 300)) {
+                throw GalatApi::validasi(['alasan' => 'VALIDASI']);
+            }
+            if ($baru === StatusAkun::DinonaktifkanSementara) {
+                $petani->forceFill([
+                    'status_akun' => $baru,
+                    'alasan_nonaktif' => $alasan,
+                    'dinonaktifkan_pada' => $petani->status_akun === $baru ? $petani->dinonaktifkan_pada : now(),
+                ])->save();
+            } elseif ($petani->status_akun !== $baru) {
+                $petani->forceFill(['status_akun' => $baru, 'alasan_nonaktif' => null, 'dinonaktifkan_pada' => null])->save();
+                // Diaktifkan langsung oleh admin: permintaan pemulihan yang menunggu ikut selesai.
+                PermintaanPemulihan::where('pengguna_id', $petani->id)->where('status', 'menunggu')
+                    ->update(['status' => 'disetujui', 'diproses_pada' => now()]);
             }
 
             return $petani;
@@ -198,7 +213,7 @@ class AdminController extends Controller
         return Pengguna::whereKey($id)->where('peran', 'petani')->first() ?? throw new GalatApi('TIDAK_DITEMUKAN');
     }
 
-    /** @return array{pengguna: array<string, mixed>, catatan: list<array<string, mixed>>} `PetaniUntukAdmin` */
+    /** @return array{pengguna: array<string, mixed>, catatan: list<array<string, mixed>>, pemulihan: array<string, mixed>|null} `PetaniUntukAdmin` */
     private static function bentukPetani(Pengguna $u): array
     {
         $u->refresh();
@@ -207,6 +222,9 @@ class AdminController extends Controller
             'pengguna' => $u->withoutRelations()->toArray(),
             'catatan' => CatatanPetani::where('petani_id', $u->id)->orderBy('dibuat_pada')->get()
                 ->map(fn (CatatanPetani $c) => $c->toArray())->values()->all(),
+            // Permintaan pemulihan terakhir (menunggu atau sudah diputuskan), atau null.
+            'pemulihan' => PermintaanPemulihan::where('pengguna_id', $u->id)
+                ->orderByDesc('dibuat_pada')->orderByDesc('id')->first()?->toArray(),
         ];
     }
 

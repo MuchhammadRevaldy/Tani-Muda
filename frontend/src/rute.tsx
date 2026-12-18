@@ -251,7 +251,7 @@ function RuteChat() {
     );
   }
   return (
-    <KerangkaPetaniSesi menuAktif="pesanan">
+    <KerangkaPetaniSesi menuAktif="chat">
       <JudulDokumen kunci="chat" />
       <Suspense fallback={<Memuat />}>
         <HalamanChat />
